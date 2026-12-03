@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Plan your event · DJ Nick Stene</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap">
+<style>
+/* VOICE: warm, unhurried host; one question at a time, like a planning chat over a drink.
+   IDEA: a DJ's run-of-show card, filled in step by step.
+   PICTURE: the form itself, one calm column, with a progress strip of the night's sections.
+   COLOUR and TYPE: the site's ink on paper with its gold accent; Montserrat + Pinyon Script.
+   LAYOUT: single 640px column, sticky step bar, big touch targets, review sheet at the end. */
+:root{color-scheme:light;--ink:#141414;--muted:#5c5c5c;--paper:#fdfcfa;--soft:#f1eee8;--line:#141414;--accent:#b08d57;--r:14px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--ink)}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+header.h{text-align:center;padding:40px 0 18px}
+header.h .brand{font-weight:600;letter-spacing:.28em;font-size:13px;text-transform:uppercase;color:var(--muted)}
+header.h h1{margin:6px 0 0;font-family:"Pinyon Script","Snell Roundhand",cursive;font-weight:400;font-size:clamp(46px,13vw,64px);line-height:1.05;color:var(--accent)}
+header.h p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.steps{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;gap:6px;padding:12px 0;overflow-x:auto;border-bottom:1px solid #e4e0d8}
+.steps button{flex:none;border:1.5px solid #d8d3c9;background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:13px;line-height:1;font-family:inherit;color:var(--muted);cursor:pointer;min-height:36px}
+.steps button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.steps button.done{border-color:var(--ink);color:var(--ink)}
+section.step{padding:22px 0 8px}
+section.step>h2{font-size:24px;line-height:1.2;margin:0 0 4px;font-weight:600}
+section.step>p.lead{margin:0 0 18px;color:var(--muted);font-size:15px}
+.f{margin:0 0 18px}
+.f>label,.f>.lab{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+.f .help{font-size:13.5px;color:var(--muted);margin:-2px 0 8px}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],input[type=url],select,textarea{width:100%;font-size:16px;line-height:1.4;font-family:inherit;color:var(--ink);background:#fff;border:1.5px solid #cfc9bd;border-radius:10px;padding:12px 14px;min-height:48px}
+textarea{min-height:96px;resize:vertical}
+textarea.song{min-height:0;height:auto;resize:none}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #cfc9bd;background:#fff;border-radius:999px;padding:9px 14px;min-height:44px;font-weight:500;font-size:15px;line-height:1.2;font-family:inherit;cursor:pointer;color:var(--ink)}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip:has(input:checked){background:var(--ink);border-color:var(--ink);color:#fff}
+.chip:has(input:focus-visible){outline:3px solid var(--accent)}
+.sub{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin:26px 0 10px}
+.moment{border:1.5px solid #e1dcd2;border-radius:var(--r);background:#fff;padding:14px 14px 10px;margin:0 0 12px}
+.moment .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.moment .top b{font-size:16px}
+.moment .skip{position:relative;font-size:14px;font-weight:500;color:var(--ink);display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:40px;border:1.5px solid #cfc9bd;border-radius:999px;padding:6px 12px;background:#fff}
+.moment .skip input{position:absolute;opacity:0;pointer-events:none}
+.moment .skip .box{width:18px;height:18px;border:1.5px solid #8a8478;border-radius:5px;display:inline-grid;place-items:center;background:#fff}
+.moment .skip:has(input:checked){background:var(--soft);border-color:var(--ink)}
+.moment .skip:has(input:checked) .box{background:var(--ink);border-color:var(--ink)}
+.moment .skip:has(input:checked) .box::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.moment .skip:has(input:focus-visible){outline:3px solid var(--accent)}
+.moment.off{background:#faf8f4}.moment.off .top b{color:var(--muted)}
+.moment .fl{display:block;font-size:13.5px;font-weight:600;margin:12px 0 5px}
+.moment .fl span{font-weight:400;color:var(--muted)}
+.moment .when{max-width:220px}
+select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 fill=%27none%27 stroke=%27%23141414%27 stroke-width=%272%27%3E%3Cpath d=%27m4 6 4 4 4-4%27/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:40px}
+.moment.off .fields,.moment.off .sugs,.moment.off .note{display:none}
+.moment .note{font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.sugs{list-style:none;margin:10px 0 0;padding:0;border-top:1px dashed #e1dcd2}
+.sugs li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed #e1dcd2;font-size:15px}
+.sugs li .t{flex:1 1 100%}
+.sugs li .t small{color:var(--muted)}
+.sugs .star{color:var(--accent);font-weight:600}
+.sugs a.ls{font-size:12.5px;font-weight:600;text-decoration:none;color:var(--ink);background:#fff;border:1px solid #d8d3c9;border-radius:999px;padding:6px 10px;min-height:32px;display:inline-flex;align-items:center}
+.sugs a.ls:hover{background:var(--soft)}
+.use{border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:34px;font-weight:600;font-size:13px;line-height:1;font-family:inherit;cursor:pointer}
+.use.picked{background:var(--ink);color:#fff}
+.style{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eee9e0}
+.tri{display:flex;border:1.5px solid #cfc9bd;border-radius:999px;overflow:hidden}
+.tri button{border:0;background:#fff;padding:8px 12px;min-height:40px;font-weight:600;font-size:13px;line-height:1;font-family:inherit;cursor:pointer;color:var(--muted)}
+.tri button+button{border-left:1px solid #e1dcd2}
+.tri button.on[data-v=love]{background:var(--ink);color:#fff}
+.tri button.on[data-v=ok]{background:var(--soft);color:var(--ink)}
+.tri button.on[data-v=skip]{background:#efe3e3;color:#7a2b2b}
+.songs{counter-reset:s;display:grid;gap:8px}
+.songs input{padding-left:44px}
+.songs .s{position:relative}
+.songs .s::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:600;color:var(--muted);font-size:14px}
+.nav{display:flex;gap:10px;justify-content:space-between;padding:18px 0 8px}
+.btn{border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:var(--r);padding:14px 22px;min-height:56px;font-weight:600;font-size:17px;line-height:1;font-family:inherit;cursor:pointer}
+.btn.primary{background:var(--ink);color:#fff;flex:1}
+.btn:disabled{opacity:.5;cursor:default}
+.saved{font-size:13px;color:var(--muted);text-align:center;margin:4px 0 0;min-height:20px}
+.review{background:#fff;border:1.5px solid #e1dcd2;border-radius:var(--r);padding:16px 18px;font-size:15px}
+.review h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.review h3:first-child{margin-top:0}
+.review dl{margin:0;display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:4px 12px}
+.review dt{color:var(--muted)}
+.review dd{margin:0;overflow-wrap:anywhere}
+.msg{border-radius:var(--r);padding:16px 18px;margin:14px 0;font-size:15px}
+.msg.ok{background:#e9f2e6}
+.msg.warn{background:#f7efdf}
+.msg.err{background:#f6e4e4}
+.hello{background:var(--soft);border-radius:var(--r);padding:14px 16px;font-size:15px;margin:0 0 18px}
+footer{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}.moment .when{max-width:none}}
+@media print{.steps,.nav,.saved,footer,.sugs,.actions{display:none!important}section.step{display:none!important}#s-review{display:block!important}body{background:#fff}}
+@media (prefers-reduced-motion:no-preference){section.step{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="h wrap">
+  <div class="brand">DJ Nick Stene</div>
+  <h1>Plan your event</h1>
+  <p>About 10 minutes. Your answers save on this device as you go.</p>
+</header>
+
+<main class="wrap">
+  <nav class="steps" id="steps" aria-label="Sections"></nav>
+  <form id="form" novalidate>
+    <div id="hello" class="hello" hidden></div>
+    <div id="body"></div>
+    <div class="nav actions">
+      <button type="button" class="btn" id="back">Back</button>
+      <button type="button" class="btn primary" id="next">Next</button>
+    </div>
+    <p class="saved" id="saved" aria-live="polite"></p>
+  </form>
+</main>
+<footer>Questions? Email <a href="mailto:bookings@djnickstene.com">bookings@djnickstene.com</a> · <a href="https://djnickstene.com/">djnickstene.com</a></footer>
+
+<script>
+{
+/* ---------- settings ---------- */
+const WEB3FORMS_KEY = "PASTE_WEB3FORMS_ACCESS_KEY"; // set after Nick creates the Web3Forms key for bookings@djnickstene.com
+const LIVE = !WEB3FORMS_KEY.startsWith("PASTE");
+const STORE = "nickstene-plan-v1";
+
+/* ---------- data ---------- */
+const TYPES = [
+  ["wedding","Wedding"],["private","Private party"],["villa","Villa party"],["yacht","Yacht or boat party"],
+  ["corporate","Corporate or brand event"],["club","Club, bar or restaurant"],["other","Something else"]];
+const loc = t => t==="villa"?"villa":t==="yacht"?"yacht":"venue";
+const mom = t => t==="wedding"?"wedding":t==="corporate"?"corporate":t==="club"?"none":"party";
+
+const S = (t,a,star) => ({t,a,star});
+const SONGS = {
+  prelude:[S("River Flows in You","Yiruma"),S("Songbird","Fleetwood Mac")],
+  processional:[S("Canon in D","Pachelbel"),S("Spring (The Four Seasons)","Vivaldi"),S("Sea of Love","Cat Power")],
+  bride:[S("A Thousand Years","Christina Perri"),S("Bridal Chorus","Wagner"),S("Turning Page","Sleeping at Last")],
+  recessional:[S("Signed, Sealed, Delivered (I'm Yours)","Stevie Wonder"),S("All You Need Is Love","The Beatles"),S("Wedding March","Mendelssohn"),S("You Make My Dreams","Hall & Oates")],
+  entrance:[S("Battle Without Honor or Humanity","Tomoyasu Hotei",1),S("Higher Love","Kygo & Whitney Houston"),S("Raise Your Glass","P!nk"),S("Crazy Little Thing Called Love","Queen")],
+  first:[S("Can't Help Falling in Love","Elvis Presley"),S("At Last","Etta James"),S("Perfect","Ed Sheeran"),S("Die With A Smile","Lady Gaga & Bruno Mars"),S("Ordinary","Alex Warren")],
+  father:[S("What a Wonderful World","Louis Armstrong",1),S("Sweet Pea","Amos Lee"),S("Dance with My Father","Luther Vandross"),S("Butterfly Kisses","Bob Carlisle")],
+  mother:[S("A Song for Mama","Boyz II Men"),S("Unforgettable","Nat King Cole"),S("You Are the Best Thing","Ray LaMontagne"),S("Humble and Kind","Tim McGraw")],
+  party:[S("September","Earth, Wind & Fire"),S("Don't Stop Me Now","Queen")],
+  cake:[S("Sugar, Sugar","The Archies",1),S("Sugar","Maroon 5"),S("How Sweet It Is (To Be Loved by You)","James Taylor"),S("I Can't Help Myself (Sugar Pie, Honey Bunch)","Four Tops")],
+  bouquet:[S("Girls Just Want to Have Fun","Cyndi Lauper",1),S("Single Ladies (Put a Ring on It)","Beyoncé"),S("I Will Survive","Gloria Gaynor")],
+  garter:[S("Whatta Man","Salt-N-Pepa ft. En Vogue",1),S("Another One Bites the Dust","Queen"),S("Pony","Ginuwine"),S("Pour Some Sugar on Me","Def Leppard")],
+  last:[S("Pink Pony Club","Chappell Roan"),S("You Make My Dreams","Hall & Oates"),S("Don't Stop Me Now","Queen")],
+  exit:[S("Love On Top","Beyoncé"),S("September","Earth, Wind & Fire"),S("Signed, Sealed, Delivered (I'm Yours)","Stevie Wonder")],
+  birthday:[S("Happy Birthday","Stevie Wonder"),S("Birthday","The Beatles"),S("In Da Club","50 Cent"),S("Birthday","Katy Perry"),S("Birthday Girl","Lizzo"),S("Happy Birthday","Altered Images"),S("B-Day Song","Madonna"),S("16 Candles","The Crests")],
+  arrival:[S("Higher Love","Kygo & Whitney Houston"),S("Raise Your Glass","P!nk")]
+};
+const M = (id,label,note) => ({id,label,note});
+const MOMENTS = {
+  wedding:[
+    ["Ceremony (if I'm playing it)",[M("prelude","Guest arrival"),M("processional","Wedding party processional"),M("bride","Bride's entrance"),M("recessional","Recessional (just married!)")]],
+    ["Reception",[M("cocktail","Cocktail hour","Vibe is set in the Music step."),M("entrance","Grand entrance"),M("toasts","Welcome and toasts","Who speaks goes in the box below."),M("dinner","Dinner","Vibe is set in the Music step."),M("first","First dance"),M("father","Father–daughter or parent dance"),M("mother","Mother–son dance"),M("party","Wedding party dance"),M("cake","Cake cutting"),M("bouquet","Bouquet toss"),M("garter","Garter toss"),M("anniv","Money or anniversary dance"),M("last","Last dance"),M("exit","Exit or send-off (sparklers, boat, car)")]]],
+  party:[["Your night",[M("arrival","Arrival or surprise moment"),M("toasts","Toasts or speeches"),M("birthday","Cake or birthday song","Pick a version, or choose the sing-along: the music drops and I lead the room."),M("peak","Peak time","When should the dance floor hit its high? Put the time."),M("sunset","Sunset moment (villa or yacht)","A song for the sun going down, or leave it to me."),M("last","Last song")]]],
+  corporate:[["Agenda",[M("speeches","Speeches or presentations"),M("awards","Awards or walk-up music"),M("turn","When it turns into a party")]]],
+  none:[]
+};
+const STYLES = ["Top 40 and pop","Hip-hop and R&B","House and dance","Afro house","Soca and dancehall","Reggae","Latin","Funk, disco and Motown","80s","90s","2000s","Classic rock","Alternative and new wave","Country","Jazz and lounge","Chill and downtempo"];
+
+/* ---------- state ---------- */
+let st = {a:{}, step:0};
+try { const s = JSON.parse(localStorage.getItem(STORE)||"null"); if (s && s.a) st = s; } catch(e) {}
+const q = new URLSearchParams(location.search);
+const pre = {name:q.get("name"),email:q.get("email"),date:q.get("date"),type:q.get("type"),dest:q.get("dest"),event:q.get("event")};
+for (const [k,v] of Object.entries(pre)) if (v && !st.a[k]) st.a[k] = v;
+const A = st.a;
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(st)); $("saved").textContent = "Saved on this device"; } catch(e) { $("saved").textContent = ""; } };
+function $(id){ return document.getElementById(id); }
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- field builders ---------- */
+const v = k => esc(A[k]||"");
+const text = (k,label,o={}) => `<div class="f"><label for="${k}">${label}</label>${o.help?`<div class="help">${o.help}</div>`:""}<input id="${k}" name="${k}" type="${o.type||"text"}" value="${v(k)}" ${o.ph?`placeholder="${esc(o.ph)}"`:""} ${o.ac?`autocomplete="${o.ac}"`:""}></div>`;
+const area = (k,label,o={}) => `<div class="f"><label for="${k}">${label}</label>${o.help?`<div class="help">${o.help}</div>`:""}<textarea id="${k}" name="${k}" ${o.ph?`placeholder="${esc(o.ph)}"`:""}>${v(k)}</textarea></div>`;
+const LBL = {};
+const radios = (k,label,opts,o={}) => { LBL[k] = Object.fromEntries(opts); return `<div class="f" role="radiogroup" aria-label="${esc(label)}"><div class="lab">${label}</div>${o.help?`<div class="help">${o.help}</div>`:""}<div class="chips">${opts.map(([val,l])=>`<label class="chip"><input type="radio" name="${k}" value="${val}" ${A[k]===val?"checked":""}>${l}</label>`).join("")}</div></div>`; };
+const checks = (k,label,opts,o={}) => { const cur = A[k]||[]; return `<div class="f"><div class="lab">${label}</div>${o.help?`<div class="help">${o.help}</div>`:""}<div class="chips">${opts.map(l=>`<label class="chip"><input type="checkbox" name="${k}" value="${esc(l)}" ${cur.includes(l)?"checked":""}>${l}</label>`).join("")}</div></div>`; };
+const TIMES = (()=>{const o=[];for(let m=6*60;m<=27*60;m+=15){const h=Math.floor(m/60)%24,mm=m%60,v=String(h).padStart(2,"0")+":"+String(mm).padStart(2,"0");const d=((h+11)%12)+1;o.push([v,`${d}:${String(mm).padStart(2,"0")} ${h<12?"AM":"PM"}${m>=24*60?" (after midnight)":""}`]);}return o;})();
+const timeSel = (k,aria) => `<select id="${k}" name="${k}" ${aria?`aria-label="${esc(aria)}"`:""}><option value="">Pick a time</option>${TIMES.map(([val,l])=>`<option value="${val}" ${A[k]===val?"selected":""}>${l}</option>`).join("")}</select>`;
+const time = (k,label,o={}) => `<div class="f"><label for="${k}">${label}</label>${o.help?`<div class="help">${o.help}</div>`:""}${timeSel(k)}</div>`;
+const yn = (k,label,o={}) => radios(k,label,[["yes","Yes"],["no","No"]].concat(o.extra||[]),o);
+
+const yt = s => "https://www.youtube.com/results?search_query="+encodeURIComponent(s.a+" "+s.t);
+const sp = s => "https://open.spotify.com/search/"+encodeURIComponent(s.a+" "+s.t);
+const am = s => "https://music.apple.com/us/search?term="+encodeURIComponent(s.a+" "+s.t);
+function moment(m){
+  const k = "m_"+m.id, cur = A[k+"_song"]||"", off = A[k+"_skip"];
+  const sugs = SONGS[m.id]||[];
+  return `<div class="moment ${off?"off":""}" data-m="${k}">
+    <div class="top"><b>${m.label}</b><label class="skip"><input type="checkbox" name="${k}_skip" ${off?"checked":""}><span class="box"></span>We're not doing this</label></div>
+    <div class="fields">
+    <label class="fl" for="${k}_time">What time? <span>(optional)</span></label><div class="when">${timeSel(k+"_time")}</div>
+    <label class="fl" for="${k}_song">Song <span>(type a song name, paste a link, or tap a suggestion below)</span></label><textarea class="song" id="${k}_song" name="${k}_song" rows="2" placeholder="e.g. At Last – Etta James">${esc(cur)}</textarea>
+    </div>
+    ${m.note?`<p class="note">${m.note}</p>`:""}
+    ${sugs.length?`<ul class="sugs">${sugs.map(s=>{const label=`${s.t} – ${s.a}`;return `<li><span class="t">${s.star?'<span class="star" title="Nick\'s signature pick">★ </span>':""}${esc(s.t)} <small>${esc(s.a)}</small></span><a class="ls" href="${yt(s)}" target="_blank" rel="noopener">YouTube</a><a class="ls" href="${sp(s)}" target="_blank" rel="noopener">Spotify</a><a class="ls" href="${am(s)}" target="_blank" rel="noopener">Apple</a><button type="button" class="use ${cur===label?"picked":""}" data-k="${k}_song" data-v="${esc(label)}">${cur===label?"✓ Chosen":"Use this song"}</button></li>`;}).join("")}</ul>`:""}
+  </div>`;
+}
+
+/* ---------- steps ---------- */
+const STEPS = [
+ {id:"basics", name:"Basics", show:()=>true, html:()=>`
+  <h2>The basics</h2><p class="lead">Who you are and what we're celebrating.</p>
+  <div class="two">${text("name","Your name",{ac:"name"})}${text("email","Email",{type:"email",ac:"email"})}</div>
+  ${text("phone","Phone (for the day of the event only)",{type:"tel",ac:"tel"})}
+  ${radios("role","You are the…",[["couple","Couple"],["host","Host"],["planner","Planner"],["company","Company contact"],["other","Other"]])}
+  ${radios("type","Type of event",TYPES)}
+  ${yn("dest","Is this a destination event? (I travel or fly in)")}
+  <div class="two">${text("date","Event date",{type:"date"})}${text("guests","Number of guests",{type:"number"})}</div>
+  <div class="two">${time("start","Start time")}${time("end","End time")}</div>
+  ${text("event","Name of the event",{ph:"e.g. Sam's 40th, or Ana & Luis"})}
+  ${radios("ages","Crowd",[["young","Mostly 20s–30s"],["mixed","Mixed ages"],["family","Families with kids"]])}
+  ${text("dress","Dress code or theme (if any)")}
+  ${area("dayof","Day-of contact, if not you",{ph:"Name, role (planner, coordinator, captain), phone"})}
+  ${text("heard","How did you hear about me?")}`},
+
+ {id:"place", name:"Location", show:()=>true, html:()=>{
+  const t = A.type||"other", L = loc(t);
+  let h = "";
+  if (L==="venue") h = `<h2>The venue</h2><p class="lead">So I arrive ready and set up smoothly.</p>
+   ${text("v_name","Venue name and address")}${text("v_room","Room or area")}
+   ${radios("v_inout","Indoors or outdoors?",[["in","Indoors"],["out","Outdoors"],["both","Both"]])}
+   ${area("v_weather","Rain or weather backup plan")}
+   ${area("v_load","Load-in",{help:"Stairs, elevator, distance from parking? Earliest setup time?"})}
+   ${yn("v_power","Power outlet within 25 ft of the DJ spot?",{extra:[["unsure","Not sure"]]})}
+   ${text("v_curfew","Noise curfew or volume limit?")}${text("v_contact","Venue or planner contact for setup")}`;
+  if (L==="villa") h = `<h2>The villa</h2><p class="lead">Villas are the best parties, and the trickiest setups.</p>
+   ${text("vi_name","Villa name and address, or a map pin link")}
+   ${area("vi_spot","Where will the DJ set up?",{help:"Pool deck, terrace, indoors? Covered if it rains?"})}
+   ${area("vi_power","Power",{help:"Outlets near the setup, or a generator? Villas often trip breakers: what else runs on that circuit?"})}
+   ${text("vi_rules","Neighbours, noise curfew or villa rules on music?")}
+   ${area("vi_access","Access",{help:"Gate code, steep driveway, steps, parking for gear."})}
+   ${text("vi_contact","Villa manager or host contact")}`;
+  if (L==="yacht") h = `<h2>The boat</h2><p class="lead">Sound on the water needs a little planning.</p>
+   ${text("y_boat","Boat name, type and length; charter company")}
+   ${text("y_dock","Marina or pickup dock")}
+   <div class="two">${time("y_board","Boarding time")}${time("y_return","Return time")}</div>
+   ${text("y_crew","Captain or crew contact")}
+   ${area("y_power","Onboard power",{help:"Outlets near the DJ spot? Inverter or generator?"})}
+   ${text("y_spot","Where will the DJ set up, and is it covered (sun, spray, rain)?")}
+   ${yn("y_sound","Is there an onboard sound system I can plug into?",{extra:[["unsure","Not sure"]]})}
+   ${text("y_weather","Weather backup: a new date, or move ashore?")}`;
+  if (A.dest==="yes") h += `<div class="sub">Travel</div>
+   ${text("t_where","Where is the event? (island, city, country)")}
+   ${radios("t_book","Flights and lodging",[["client","You book them"],["nick","I book them and add them to the quote"],["talk","Let's talk"]])}
+   ${text("t_airport","Nearest airport; ferry or boat transfer needed?")}
+   ${radios("t_gear","Sound gear",[["local","There's local gear I can use"],["bring","Bring or ship yours"],["unsure","Not sure"]])}
+   ${text("t_nights","How many nights would you like me there?",{ph:"e.g. welcome party + wedding"})}
+   ${text("t_permit","Any entry or work-permit requirements your planner knows of?")}`;
+  return h; }},
+
+ {id:"moments", name:"Moments", show:()=>mom(A.type||"other")!=="none", html:()=>{
+  const groups = MOMENTS[mom(A.type||"other")];
+  return `<h2>Key moments</h2><p class="lead">For each moment, pick a time and a song: type it, paste a link, or tap <b>Use this song</b> on a suggestion. Listen first with the YouTube, Spotify or Apple buttons. <span class="star">★</span> = Nick's signature picks. Tap <b>We're not doing this</b> for anything you're skipping.</p>
+  ${groups.map(([g,ms])=>`<div class="sub">${g}</div>${ms.map(moment).join("")}`).join("")}
+  ${A.type==="wedding"?`${area("announce","Grand entrance announcements",{help:"Names in order (parents, wedding party, the two of you), each with how to say it.",ph:"e.g. Siobhan (shi-VAWN), maid of honor"})}${area("traditions","Cultural or family traditions",{help:"e.g. hora, baraat, tea ceremony: what and when."})}`:""}
+  ${area("speakers","Who is speaking, and do they need a mic?")}
+  ${A.type==="corporate"?`${text("mics","Mics needed: how many, wired or wireless, podium?")}${area("brand","Brand guidelines, or music to avoid for the brand")}`:""}
+  ${A.type!=="wedding"&&A.type!=="corporate"?text("honor","Guest of honor and the occasion",{ph:"e.g. Sam's 40th birthday"}):""}`; }},
+
+ {id:"music", name:"Music", show:()=>true, html:()=>{
+  const club = A.type==="club", sv = A.styles||{};
+  return `<h2>Your music</h2><p class="lead">Tell me the vibe; I'll read the room from there.</p>
+  ${text("vibe","The vibe in a few words",{ph:"e.g. sunset house into 2000s throwbacks"})}
+  <div class="f"><div class="lab">Styles</div><div class="help">Tap Love, OK or Skip for each.</div>
+  ${STYLES.map((s,i)=>`<div class="style"><span>${s}</span><div class="tri" data-style="${esc(s)}">${["love","ok","skip"].map(x=>`<button type="button" data-v="${x}" class="${sv[s]===x?"on":""}" aria-pressed="${sv[s]===x}">${x==="love"?"Love":x==="ok"?"OK":"Skip"}</button>`).join("")}</div></div>`).join("")}</div>
+  ${club?"":`
+  ${A.type==="wedding"||A.type==="corporate"?radios("cocktail","Cocktail and dinner music",[["jazz","Jazz and lounge"],["acoustic","Acoustic covers"],["chill","Chill electronic"],["classics","Sinatra and classics"],["nick","Your pick"]]):""}
+  <div class="f"><div class="lab">Must-plays (up to 10)</div><div class="help">A song title or a Spotify / Apple Music / YouTube link in each line.</div>
+   <div class="songs">${Array.from({length:10},(_,i)=>`<div class="s"><input type="text" name="must_${i}" aria-label="Must-play ${i+1}" value="${v("must_"+i)}"></div>`).join("")}</div></div>
+  ${text("playlist","Or paste one playlist link",{type:"url",help:"Spotify or Apple Music. Make one with your favourites and share the link here.",ph:"https://open.spotify.com/playlist/…"})}
+  ${area("dnp","Do-not-play",{help:"Songs, artists or styles to avoid."})}
+  ${radios("clean","Clean edits only?",[["yes","Yes"],["no","No"],["some","Only during dinner or while kids are around"]])}
+  ${radios("requests","Guest requests",[["yes","Yes, use your judgment"],["list","Only from our must-play list"],["no","No requests"]])}`}`; }},
+
+ {id:"dj", name:"Details", show:()=>true, html:()=>`
+  <h2>DJ details and wrap-up</h2><p class="lead">Last bits, then you'll see everything on one page.</p>
+  ${radios("attire","DJ attire",[["formal","Formal"],["semi","Semi-formal"],["smart","Smart casual"],["resort","Beach or resort"],["white","All white"],["other","Other"]])}
+  ${yn("meal","Will a meal and drinks be provided for the DJ?")}
+  ${checks("traits","What matters most in your DJ? (pick up to 3)",["Reads the room","Gets everyone dancing","Strong MC on the mic","Low-key, music only","Deep music knowledge","Interactive with guests"])}
+  ${radios("mc","MC",[["yes","Announce and run the timeline"],["no","Just play the music"]])}
+  ${checks("extras","Extras you're interested in",["Wireless mics for toasts or speeches","Sound for a ceremony or second area","Dance-floor lighting or uplighting","Extra hours or early setup"],{help:"May add to the quote. Nick will confirm what's available for your date."})}
+  ${area("else","Anything else I should know?",{help:"People, surprises, sensitivities, links to a run-of-show or floor plan."})}`},
+
+ {id:"review", name:"Review", show:()=>true, html:()=>`
+  <h2>Review and send</h2><p class="lead">Check your answers, then send them to Nick. You can come back and edit until you send.</p>
+  <div id="msg"></div><div class="review" id="sum"></div>
+  <div class="nav"><button type="button" class="btn" id="print">Print or save as PDF</button><button type="button" class="btn" id="copy">Copy answers</button></div>`}
+];
+
+/* ---------- summary ---------- */
+const LABELS = {name:"Name",email:"Email",phone:"Phone",role:"Role",type:"Event type",dest:"Destination",date:"Date",guests:"Guests",start:"Start",end:"End",event:"Event",ages:"Crowd",dress:"Dress code",dayof:"Day-of contact",heard:"Heard about Nick",
+ v_name:"Venue",v_room:"Room",v_inout:"Indoors/outdoors",v_weather:"Weather plan",v_load:"Load-in",v_power:"Power within 25 ft",v_curfew:"Curfew",v_contact:"Venue contact",
+ vi_name:"Villa",vi_spot:"Setup spot",vi_power:"Power",vi_rules:"Rules",vi_access:"Access",vi_contact:"Villa contact",
+ y_boat:"Boat",y_dock:"Dock",y_board:"Boarding",y_return:"Return",y_crew:"Crew contact",y_power:"Power",y_spot:"Setup spot",y_sound:"Onboard sound",y_weather:"Weather plan",
+ t_where:"Travel: where",t_book:"Flights + lodging",t_airport:"Airport/transfer",t_gear:"Gear",t_nights:"Nights",t_permit:"Permits",
+ announce:"Announcements",traditions:"Traditions",speakers:"Speakers",mics:"Mics",brand:"Brand notes",honor:"Guest of honor",
+ vibe:"Vibe",cocktail:"Cocktail/dinner",playlist:"Playlist",dnp:"Do-not-play",clean:"Clean edits",requests:"Guest requests",
+ attire:"Attire",meal:"DJ meal",traits:"Matters most",mc:"MC",extras:"Extras",else:"Anything else"};
+function sections(){
+  STEPS.forEach(s=>{ if (s.id!=="review") s.html(); });
+  const out = [];
+  const val = k => ["start","end","y_board","y_return"].includes(k) ? (TIMES.find(t=>t[0]===A[k])||[,A[k]])[1] : Array.isArray(A[k]) ? A[k].join(", ") : (LBL[k] && LBL[k][A[k]]) || A[k];
+  const pick = keys => keys.filter(k=>A[k] && (!Array.isArray(A[k])||A[k].length)).map(k=>[LABELS[k]||k, val(k)]);
+  out.push(["Basics", pick(["name","email","phone","role","type","dest","date","start","end","guests","event","ages","dress","dayof","heard"])]);
+  out.push(["Location", pick(Object.keys(LABELS).filter(k=>/^(v|vi|y|t)_/.test(k)))]);
+  const groups = MOMENTS[mom(A.type||"other")]||[], mrows = [];
+  groups.forEach(([,ms])=>ms.forEach(m=>{const k="m_"+m.id; if(A[k+"_skip"]) mrows.push([m.label,"Not doing this"]); else if(A[k+"_song"]||A[k+"_time"]) mrows.push([m.label,[(TIMES.find(t=>t[0]===A[k+"_time"])||[,A[k+"_time"]])[1],A[k+"_song"]].filter(Boolean).join(" · ")]);}));
+  out.push(["Moments", mrows.concat(pick(["announce","traditions","speakers","mics","brand","honor"]))]);
+  const sty = Object.entries(A.styles||{}), must = Array.from({length:10},(_,i)=>A["must_"+i]).filter(Boolean);
+  const mus = pick(["vibe"]);
+  ["love","ok","skip"].forEach(x=>{const l=sty.filter(([,y])=>y===x).map(([s])=>s); if(l.length) mus.push([x==="love"?"Love":x==="ok"?"OK":"Skip", l.join(", ")]);});
+  if (must.length) mus.push(["Must-plays", must.map((s,i)=>(i+1)+". "+s).join("\n")]);
+  out.push(["Music", mus.concat(pick(["cocktail","playlist","dnp","clean","requests"]))]);
+  out.push(["DJ details", pick(["attire","meal","traits","mc","extras","else"])]);
+  return out.filter(([,r])=>r.length);
+}
+const asText = () => sections().map(([h,r])=>h.toUpperCase()+"\n"+r.map(([k,x])=>k+": "+x).join("\n")).join("\n\n");
+
+/* ---------- render ---------- */
+const visible = () => STEPS.filter(s=>s.show());
+function render(){
+  const vs = visible(); if (st.step >= vs.length) st.step = vs.length-1;
+  const cur = vs[st.step];
+  $("steps").innerHTML = vs.map((s,i)=>`<button type="button" data-i="${i}" class="${i===st.step?"on":i<st.step?"done":""}" ${i===st.step?'aria-current="step"':""}>${i+1}. ${s.name}</button>`).join("");
+  $("body").innerHTML = `<section class="step" id="s-${cur.id}">${cur.html()}</section>`;
+  $("back").disabled = st.step===0;
+  $("next").textContent = cur.id==="review" ? (LIVE?"Send to Nick":"Send (preview only)") : "Next";
+  if (cur.id==="review") { $("sum").innerHTML = sections().map(([h,r])=>`<h3>${h}</h3><dl>${r.map(([k,x])=>`<dt>${esc(k)}</dt><dd>${esc(x).replace(/\n/g,"<br>")}</dd>`).join("")}</dl>`).join("") || "<p>Nothing filled in yet.</p>"; bindReview(); }
+  const hello = $("hello");
+  if (pre.name && st.step===0) { hello.hidden=false; hello.textContent = `Hi ${pre.name}! Here's your planning form${pre.date?" for "+new Date(pre.date+"T12:00").toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}):""}. Fill in what you know; skip the rest.`; } else hello.hidden = true;
+  $("steps").querySelector(".on")?.scrollIntoView({inline:"center",block:"nearest"});
+}
+function bindReview(){
+  $("print").onclick = () => { try { window.print(); } catch(e) { msg("warn","Printing isn't available here. Use Copy answers instead."); } };
+  $("copy").onclick = () => { navigator.clipboard?.writeText(asText()).then(()=>msg("ok","Copied. Paste it into an email or note."), ()=>msg("warn","Couldn't copy here.")); };
+}
+const msg = (k,t) => { $("msg").innerHTML = `<div class="msg ${k}">${esc(t)}</div>`; };
+
+/* ---------- events ---------- */
+const form = $("form");
+form.addEventListener("input", e => {
+  const el = e.target; if (!el.name) return;
+  if (el.type==="checkbox" && el.name.endsWith("_skip")) { A[el.name] = el.checked; el.closest(".moment").classList.toggle("off", el.checked); }
+  else if (el.type==="checkbox") { const all = [...form.querySelectorAll(`input[name="${el.name}"]:checked`)].map(x=>x.value); if (el.name==="traits" && all.length>3) { el.checked=false; return; } A[el.name] = all; }
+  else if (el.type==="radio") { A[el.name] = el.value; if (el.name==="type"||el.name==="dest") render(); }
+  else A[el.name] = el.value;
+  save();
+});
+form.addEventListener("click", e => {
+  const u = e.target.closest(".use");
+  if (u) { A[u.dataset.k] = A[u.dataset.k]===u.dataset.v ? "" : u.dataset.v; save(); const sc = scrollY; render(); scrollTo(0,sc); return; }
+  const b = e.target.closest(".tri button");
+  if (b) { const s = b.parentElement.dataset.style; A.styles = A.styles||{}; A.styles[s] = A.styles[s]===b.dataset.v ? undefined : b.dataset.v; [...b.parentElement.children].forEach(x=>{const on=A.styles[s]===x.dataset.v; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on);}); save(); }
+});
+$("steps").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.step = +b.dataset.i; save(); render(); scrollTo(0,0); });
+$("back").onclick = () => { if (st.step>0) { st.step--; save(); render(); scrollTo(0,0); } };
+$("next").onclick = async () => {
+  const vs = visible(), cur = vs[st.step];
+  if (cur.id==="basics" && (!A.name || !/.+@.+\..+/.test(A.email||"") || !A.type)) { $("saved").textContent = "Please add your name, a valid email and the event type."; return; }
+  if (cur.id!=="review") { st.step++; save(); render(); scrollTo(0,0); return; }
+  if (!LIVE) { msg("warn","Preview only: this copy isn't connected yet, so nothing was sent. On djnickstene.com this button emails your answers to Nick."); return; }
+  const btn = $("next"); btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    const r = await fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json",Accept:"application/json"},
+      body: JSON.stringify({access_key:WEB3FORMS_KEY, subject:`Planning form: ${A.name} · ${A.date||"date TBD"} · ${(TYPES.find(t=>t[0]===A.type)||[,""])[1]}`, from_name:"DJ Nick Stene planning form", email:A.email, replyto:A.email, answers:asText(), botcheck:""})});
+    const j = await r.json();
+    if (j.success) { msg("ok","Sent! Nick has your answers and will be in touch. You can still print or copy them for your records."); A.sent = new Date().toLocaleString(); save(); btn.textContent = "Sent"; }
+    else throw new Error(j.message||"failed");
+  } catch(e) { msg("err","That didn't go through. Check your connection and try again, or use Copy answers and email bookings@djnickstene.com."); btn.disabled = false; btn.textContent = "Send to Nick"; }
+};
+render(); if (Object.keys(A).length) save();
+}
+</script>
+</body>
+</html>
