@@ -173,8 +173,9 @@ const STYLES = ["Top 40 and pop","Hip-hop and R&B","House and dance","Afro house
 let st = {a:{}, step:0};
 try { const s = JSON.parse(localStorage.getItem(STORE)||"null"); if (s && s.a) st = s; } catch(e) {}
 const q = new URLSearchParams(location.search);
-const pre = {name:q.get("name"),email:q.get("email"),date:q.get("date"),type:q.get("type"),dest:q.get("dest"),event:q.get("event")};
+const pre = {name:q.get("name"),email:q.get("email"),phone:q.get("phone"),date:q.get("date"),type:q.get("type"),dest:q.get("dest"),event:q.get("event")};
 for (const [k,v] of Object.entries(pre)) if (v && !st.a[k]) st.a[k] = v;
+{ const w = q.get("where"); if (w) { const t = st.a.type||"other", lk = t==="villa"?"vi_name":t==="yacht"?"y_dock":"v_name"; if (!st.a[lk]) st.a[lk] = w; if (st.a.dest==="yes" && !st.a.t_where) st.a.t_where = w; } }
 const A = st.a;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(st)); $("saved").textContent = "Saved on this device"; } catch(e) { $("saved").textContent = ""; } };
 function $(id){ return document.getElementById(id); }

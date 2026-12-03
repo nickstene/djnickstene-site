@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book your event · DJ Nick Stene</title>
+<meta name="description" content="Book DJ Nick Stene for weddings, villa and yacht parties, private and corporate events, at home or as a destination.">
+<meta property="og:title" content="Book DJ Nick Stene">
+<meta property="og:url" content="https://djnickstene.com/book/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap">
+<style>
+/* VOICE: welcoming, quick; one screen, no fuss.
+   IDEA: the first page of a DJ's booking book: pick the night, sign your name.
+   PICTURE: the grid of event cards is the picture; the chosen card goes ink-black.
+   COLOUR and TYPE: the site's ink on paper with gold accent; Montserrat + Pinyon Script.
+   LAYOUT: 640px column; cards 2-up on phones, details below, one big button. */
+:root{color-scheme:light;--ink:#141414;--muted:#5c5c5c;--paper:#fdfcfa;--soft:#f1eee8;--accent:#b08d57;--r:14px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;max-width:960px;margin:0 auto}
+.brand{font-weight:600;letter-spacing:.28em;text-transform:uppercase;font-size:14px;text-decoration:none}
+.top nav a{font-size:13px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;margin-left:18px;font-weight:500}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+header.h{text-align:center;padding:20px 0 14px}
+header.h h1{margin:0;font-family:"Pinyon Script","Snell Roundhand",cursive;font-weight:400;font-size:clamp(48px,14vw,68px);line-height:1.05;color:var(--accent)}
+header.h p{margin:8px 0 0;color:var(--muted);font-size:15.5px;text-wrap:balance}
+h2{font-size:15px;font-weight:600;margin:26px 0 10px}
+h2 span{font-weight:400;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{position:relative;display:flex;flex-direction:column;gap:2px;border:1.5px solid #d8d3c9;border-radius:var(--r);background:#fff;padding:14px 14px 12px;min-height:84px;cursor:pointer}
+.card input{position:absolute;opacity:0;pointer-events:none}
+.card b{font-size:16px;line-height:1.25}
+.card small{font-size:13px;color:var(--muted);line-height:1.35}
+.card:hover{border-color:var(--ink)}
+.card:has(input:checked){background:var(--ink);border-color:var(--ink);color:#fff}
+.card:has(input:checked) small{color:#cfcfcf}
+.card:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.dest{display:flex;gap:12px;align-items:flex-start;border:1.5px solid #d8d3c9;border-radius:var(--r);background:#fff;padding:14px;margin-top:10px;cursor:pointer;position:relative}
+.dest input{position:absolute;opacity:0;pointer-events:none}
+.dest .box{flex:none;width:22px;height:22px;border:1.5px solid #8a8478;border-radius:6px;display:grid;place-items:center;margin-top:2px;background:#fff}
+.dest:has(input:checked){border-color:var(--ink);background:var(--soft)}
+.dest:has(input:checked) .box{background:var(--ink);border-color:var(--ink)}
+.dest:has(input:checked) .box::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.dest:has(input:focus-visible){outline:3px solid var(--accent)}
+.dest small{display:block;color:var(--muted);font-size:13.5px}
+.f{margin:0 0 14px}
+.f label{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+.f label span{font-weight:400;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+input[type=text],input[type=email],input[type=tel],input[type=date]{width:100%;font-size:16px;line-height:1.4;font-family:inherit;color:var(--ink);background:#fff;border:1.5px solid #cfc9bd;border-radius:10px;padding:12px 14px;min-height:50px}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--ink)}
+input.bad{border-color:#a33}
+.err{color:#a33;font-size:13.5px;margin:4px 0 0;min-height:0}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.go{width:100%;margin-top:10px;border:0;background:var(--ink);color:#fff;border-radius:var(--r);min-height:64px;font-family:inherit;font-weight:600;font-size:19px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:default}
+.fine{font-size:13.5px;color:var(--muted);text-align:center;margin:12px 0 0;text-wrap:balance}
+.msg{border-radius:var(--r);padding:14px 16px;margin:14px 0 0;font-size:15px}
+.msg.err2{background:#f6e4e4}.msg.warn{background:#f7efdf}.msg.ok{background:#e9f2e6}
+.msg a{font-weight:600}
+footer{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
+@media(max-width:400px){.two{grid-template-columns:minmax(0,1fr)}.top nav a{margin-left:12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">Nick Stene</a>
+  <nav><a href="/#listen">Listen</a><a href="/book/" aria-current="page">Book</a><a href="/tip/">Tip</a></nav>
+</header>
+<main class="wrap">
+  <header class="h">
+    <h1>Book your event</h1>
+    <p>Tell me what you're planning. You'll go straight to your planning form, and I'll be in touch.</p>
+  </header>
+
+  <form id="f" novalidate>
+    <h2>What are we celebrating?</h2>
+    <div class="cards" role="radiogroup" aria-label="Event type">
+      <label class="card"><input type="radio" name="type" value="wedding"><b>Wedding</b><small>Ceremony, reception or both</small></label>
+      <label class="card"><input type="radio" name="type" value="private"><b>Private party</b><small>Birthday, anniversary, house party</small></label>
+      <label class="card"><input type="radio" name="type" value="villa"><b>Villa party</b><small>Private villa or rental house</small></label>
+      <label class="card"><input type="radio" name="type" value="yacht"><b>Yacht or boat</b><small>Charter, sunset cruise, day sail</small></label>
+      <label class="card"><input type="radio" name="type" value="corporate"><b>Corporate event</b><small>Company party, launch, conference</small></label>
+      <label class="card"><input type="radio" name="type" value="club"><b>Club, bar or restaurant</b><small>Residency, guest set, special night</small></label>
+      <label class="card" style="grid-column:1/-1"><input type="radio" name="type" value="other"><b>Something else</b><small>Tell me about it in the form</small></label>
+    </div>
+    <p class="err" id="e-type"></p>
+    <label class="dest"><input type="checkbox" name="dest" value="yes"><span class="box"></span><span><b>Destination event</b><small>I'd travel or fly in (island, another city or country)</small></span></label>
+
+    <h2>Your details <span>(all required)</span></h2>
+    <div class="f"><label for="name">Full name</label><input id="name" name="name" type="text" autocomplete="name" required><p class="err" id="e-name"></p></div>
+    <div class="two">
+      <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" required><p class="err" id="e-email"></p></div>
+      <div class="f"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Include country code" required><p class="err" id="e-phone"></p></div>
+    </div>
+    <div class="two">
+      <div class="f"><label for="date">Event date</label><input id="date" name="date" type="date" required><p class="err" id="e-date"></p></div>
+      <div class="f"><label for="where">Where <span>(optional)</span></label><input id="where" name="where" type="text" placeholder="e.g. Virgin Gorda, BVI"></div>
+    </div>
+    <div class="trap" aria-hidden="true"><label for="company">Company website</label><input id="company" name="company" type="text" tabindex="-1" autocomplete="off"></div>
+
+    <button class="go" id="go" type="submit">Start planning</button>
+    <div id="msg" aria-live="polite"></div>
+    <p class="fine">Your details go only to Nick. Next you'll see your planning form: about 10 minutes, and it saves as you go.</p>
+  </form>
+</main>
+<footer>Prefer email? <a href="mailto:bookings@djnickstene.com">bookings@djnickstene.com</a> · <a href="/">djnickstene.com</a></footer>
+
+<script>
+{
+const KEY = "b874cb1e-8072-4084-a658-06982c3da762"; // Web3Forms public key (bookings@djnickstene.com)
+const LIVE = /(^|\.)djnickstene\.com$/.test(location.hostname);
+const loaded = Date.now();
+const TYPES = {wedding:"Wedding",private:"Private party",villa:"Villa party",yacht:"Yacht or boat party",corporate:"Corporate event",club:"Club, bar or restaurant",other:"Something else"};
+const f = document.getElementById("f"), go = document.getElementById("go"), msg = document.getElementById("msg");
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today = new Date(); $("date").min = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+try { const p = new URLSearchParams(location.search).get("type"); if (p && TYPES[p]) f.querySelector(`input[name=type][value=${p}]`).checked = true; } catch(e) {}
+
+function check(){
+  const d = Object.fromEntries(new FormData(f)); let ok = true;
+  const set = (id, bad, text) => { $("e-"+id).textContent = bad ? text : ""; const el = $(id); if (el) el.classList.toggle("bad", bad); if (bad && ok) { (el||f.querySelector("input[name=type]")).focus(); ok = false; } };
+  set("type", !d.type, "Pick the type of event.");
+  set("name", !/\S+\s+\S+/.test(d.name||""), "Please enter your first and last name.");
+  set("email", !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email||""), "Please enter a valid email.");
+  set("phone", (d.phone||"").replace(/\D/g,"").length < 7, "Please enter a phone number.");
+  set("date", !d.date, "Pick the event date (a best guess is fine).");
+  return ok ? d : null;
+}
+f.addEventListener("submit", async e => {
+  e.preventDefault(); msg.innerHTML = "";
+  const d = check(); if (!d) return;
+  const q = new URLSearchParams({name:d.name.trim(), email:d.email.trim(), phone:d.phone.trim(), date:d.date, type:d.type});
+  if (d.dest) q.set("dest","yes");
+  if (d.where) q.set("where", d.where.trim());
+  const planUrl = "/plan/?" + q.toString();
+  if (d.company || Date.now() - loaded < 3000) { msg.innerHTML = `<div class="msg err2">Something went wrong. Please wait a moment and try again.</div>`; return; }
+  if (!LIVE) { msg.innerHTML = `<div class="msg warn">Preview only: nothing was sent. On djnickstene.com this emails Nick the inquiry, then opens the planning form at <a href="https://djnickstene.com${esc(planUrl)}">${esc(planUrl.slice(0,48))}…</a></div>`; return; }
+  go.disabled = true; go.textContent = "One moment…";
+  try {
+    const r = await fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json",Accept:"application/json"},
+      body: JSON.stringify({access_key:KEY, subject:`New inquiry: ${d.name.trim()} · ${TYPES[d.type]} · ${d.date}`, from_name:"DJ Nick Stene booking page", replyto:d.email.trim(),
+        name:d.name.trim(), email:d.email.trim(), phone:d.phone.trim(), event_type:TYPES[d.type], destination:d.dest?"Yes":"No", event_date:d.date, where:d.where||"", planning_link:"https://djnickstene.com"+planUrl, botcheck:""})});
+    const j = await r.json(); if (!j.success) throw new Error(j.message||"failed");
+    location.href = planUrl;
+  } catch(err) {
+    go.disabled = false; go.textContent = "Start planning";
+    msg.innerHTML = `<div class="msg err2">That didn't go through. Check your connection and try again, or email <a href="mailto:bookings@djnickstene.com">bookings@djnickstene.com</a>.</div>`;
+  }
+});
+}
+</script>
+</body>
+</html>
