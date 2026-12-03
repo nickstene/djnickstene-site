@@ -114,6 +114,7 @@ footer{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
 <main class="wrap">
   <nav class="steps" id="steps" aria-label="Sections"></nav>
   <form id="form" novalidate>
+    <div id="demo" class="msg warn" hidden>Demo mode: sample answers, nothing is saved or sent. Tap the section names above to jump around.</div>
     <div id="hello" class="hello" hidden></div>
     <div id="body"></div>
     <div class="nav actions">
@@ -170,14 +171,15 @@ const MOMENTS = {
 const STYLES = ["Top 40 and pop","Hip-hop and R&B","House and dance","Afro house","Soca and dancehall","Reggae","Latin","Funk, disco and Motown","80s","90s","2000s","Classic rock","Alternative and new wave","Country","Jazz and lounge","Chill and downtempo"];
 
 /* ---------- state ---------- */
-let st = {a:{}, step:0};
-try { const s = JSON.parse(localStorage.getItem(STORE)||"null"); if (s && s.a) st = s; } catch(e) {}
 const q = new URLSearchParams(location.search);
+const DEMO = q.has("demo");
+let st = {a:{}, step:0};
+if (!DEMO) try { const s = JSON.parse(localStorage.getItem(STORE)||"null"); if (s && s.a) st = s; } catch(e) {}
 const pre = {name:q.get("name"),email:q.get("email"),phone:q.get("phone"),date:q.get("date"),type:q.get("type"),dest:q.get("dest"),event:q.get("event")};
 for (const [k,v] of Object.entries(pre)) if (v && !st.a[k]) st.a[k] = v;
 { const w = q.get("where"); if (w) { const t = st.a.type||"other", lk = t==="villa"?"vi_name":t==="yacht"?"y_dock":"v_name"; if (!st.a[lk]) st.a[lk] = w; if (st.a.dest==="yes" && !st.a.t_where) st.a.t_where = w; } }
 const A = st.a;
-const save = () => { try { localStorage.setItem(STORE, JSON.stringify(st)); $("saved").textContent = "Saved on this device"; } catch(e) { $("saved").textContent = ""; } };
+const save = () => { if (DEMO) { $("saved").textContent = "Demo mode: nothing is saved or sent"; return; } try { localStorage.setItem(STORE, JSON.stringify(st)); $("saved").textContent = "Saved on this device"; } catch(e) { $("saved").textContent = ""; } };
 function $(id){ return document.getElementById(id); }
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -338,7 +340,7 @@ function render(){
   $("steps").innerHTML = vs.map((s,i)=>`<button type="button" data-i="${i}" class="${i===st.step?"on":i<st.step?"done":""}" ${i===st.step?'aria-current="step"':""}>${i+1}. ${s.name}</button>`).join("");
   $("body").innerHTML = `<section class="step" id="s-${cur.id}">${cur.html()}</section>`;
   $("back").disabled = st.step===0;
-  $("next").textContent = cur.id==="review" ? (LIVE?"Send to Nick":"Send (preview only)") : "Next";
+  $("next").textContent = cur.id==="review" ? (DEMO?"Send (demo, not sent)":LIVE?"Send to Nick":"Send (preview only)") : "Next";
   if (cur.id==="review") { $("sum").innerHTML = sections().map(([h,r])=>`<h3>${h}</h3><dl>${r.map(([k,x])=>`<dt>${esc(k)}</dt><dd>${esc(x).replace(/\n/g,"<br>")}</dd>`).join("")}</dl>`).join("") || "<p>Nothing filled in yet.</p>"; bindReview(); }
   const hello = $("hello");
   if (pre.name && st.step===0) { hello.hidden=false; hello.textContent = `Hi ${pre.name}! Here's your planning form${pre.date?" for "+new Date(pre.date+"T12:00").toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}):""}. Fill in what you know; skip the rest.`; } else hello.hidden = true;
@@ -370,8 +372,9 @@ $("steps").addEventListener("click", e => { const b = e.target.closest("button")
 $("back").onclick = () => { if (st.step>0) { st.step--; save(); render(); scrollTo(0,0); } };
 $("next").onclick = async () => {
   const vs = visible(), cur = vs[st.step];
-  if (cur.id==="basics" && (!A.name || !/.+@.+\..+/.test(A.email||"") || !A.type)) { $("saved").textContent = "Please add your name, a valid email and the event type."; return; }
+  if (!DEMO && cur.id==="basics" && (!A.name || !/.+@.+\..+/.test(A.email||"") || !A.type)) { $("saved").textContent = "Please add your name, a valid email and the event type."; return; }
   if (cur.id!=="review") { st.step++; save(); render(); scrollTo(0,0); return; }
+  if (DEMO) { msg("warn","Demo mode: this is what clients see when they send. Nothing was sent."); return; }
   if (!LIVE) { msg("warn","Preview only: this copy isn't connected yet, so nothing was sent. On djnickstene.com this button emails your answers to Nick."); return; }
   const btn = $("next"); btn.disabled = true; btn.textContent = "Sending…";
   try {
@@ -382,6 +385,7 @@ $("next").onclick = async () => {
     else throw new Error(j.message||"failed");
   } catch(e) { msg("err","That didn't go through. Check your connection and try again, or use Copy answers and email bookings@djnickstene.com."); btn.disabled = false; btn.textContent = "Send to Nick"; }
 };
+if (DEMO) $("demo").hidden = false;
 render(); if (Object.keys(A).length) save();
 }
 </script>

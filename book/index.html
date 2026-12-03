@@ -77,6 +77,8 @@ footer{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
   </header>
 
   <form id="f" novalidate>
+    <p id="demo" class="msg warn" hidden>Demo mode: nothing is sent. Fill in anything (or tap "Fill sample") and tap Start planning.</p>
+    <button type="button" id="sample" class="go" style="background:#fff;color:var(--ink);border:1.5px solid var(--ink);margin:0 0 10px" hidden>Fill sample details</button>
     <h2>What are we celebrating?</h2>
     <div class="cards" role="radiogroup" aria-label="Event type">
       <label class="card"><input type="radio" name="type" value="wedding"><b>Wedding</b><small>Ceremony, reception or both</small></label>
@@ -113,12 +115,14 @@ footer{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
 {
 const KEY = "b874cb1e-8072-4084-a658-06982c3da762"; // Web3Forms public key (bookings@djnickstene.com)
 const LIVE = /(^|\.)djnickstene\.com$/.test(location.hostname);
+const DEMO = new URLSearchParams(location.search).has("demo");
 const loaded = Date.now();
 const TYPES = {wedding:"Wedding",private:"Private party",villa:"Villa party",yacht:"Yacht or boat party",corporate:"Corporate event",club:"Club, bar or restaurant",other:"Something else"};
 const f = document.getElementById("f"), go = document.getElementById("go"), msg = document.getElementById("msg");
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today = new Date(); $("date").min = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+if (DEMO) { $("demo").hidden = false; $("sample").hidden = false; $("sample").onclick = () => { f.querySelector('input[name=type][value=wedding]').checked = true; $("name").value = "Sample Client"; $("email").value = "sample@example.com"; $("phone").value = "+1 555 555 0100"; $("date").value = "2027-05-14"; $("where").value = "Virgin Gorda, BVI"; }; }
 try { const p = new URLSearchParams(location.search).get("type"); if (p && TYPES[p]) f.querySelector(`input[name=type][value=${p}]`).checked = true; } catch(e) {}
 
 function check(){
@@ -138,7 +142,8 @@ f.addEventListener("submit", async e => {
   if (d.dest) q.set("dest","yes");
   if (d.where) q.set("where", d.where.trim());
   const planUrl = "/plan/?" + q.toString();
-  if (d.company || Date.now() - loaded < 3000) { msg.innerHTML = `<div class="msg err2">Something went wrong. Please wait a moment and try again.</div>`; return; }
+  if (!DEMO && (d.company || Date.now() - loaded < 3000)) { msg.innerHTML = `<div class="msg err2">Something went wrong. Please wait a moment and try again.</div>`; return; }
+  if (DEMO) { location.href = planUrl + "&demo=1"; return; }
   if (!LIVE) { msg.innerHTML = `<div class="msg warn">Preview only: nothing was sent. On djnickstene.com this emails Nick the inquiry, then opens the planning form at <a href="https://djnickstene.com${esc(planUrl)}">${esc(planUrl.slice(0,48))}…</a></div>`; return; }
   go.disabled = true; go.textContent = "One moment…";
   try {
