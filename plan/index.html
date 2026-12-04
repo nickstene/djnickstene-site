@@ -29,6 +29,7 @@ header.h p{margin:6px 0 0;color:var(--muted);font-size:15px}
 .steps button.done{border-color:var(--ink);color:var(--ink)}
 section.step{padding:22px 0 8px}
 section.step>h2{font-size:24px;line-height:1.2;margin:0 0 4px;font-weight:600}
+.key{background:#fff;border:1.5px solid #e4e0d8;border-left:4px solid var(--ink);border-radius:12px;padding:14px 16px 6px;margin:0 0 18px}.key>b{font-size:15px}.key ul{margin:8px 0 0;padding-left:18px}.key li{margin:0 0 8px;font-size:14.5px;line-height:1.45;color:var(--ink)}
 section.step>p.lead{margin:0 0 18px;color:var(--muted);font-size:15px}
 .f{margin:0 0 18px}
 .f>label,.f>.lab{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
@@ -153,7 +154,7 @@ const SONGS = {
   first:[S("Can't Help Falling in Love","Elvis Presley"),S("At Last","Etta James"),S("Perfect","Ed Sheeran"),S("Die With A Smile","Lady Gaga & Bruno Mars"),S("Ordinary","Alex Warren")],
   father:[S("What a Wonderful World","Louis Armstrong",1),S("Sweet Pea","Amos Lee"),S("Dance with My Father","Luther Vandross"),S("Butterfly Kisses","Bob Carlisle")],
   mother:[S("A Song for Mama","Boyz II Men"),S("Unforgettable","Nat King Cole"),S("You Are the Best Thing","Ray LaMontagne"),S("Humble and Kind","Tim McGraw")],
-  party:[S("September","Earth, Wind & Fire"),S("Don't Stop Me Now","Queen")],
+  party:[S("September","Earth, Wind & Fire"),S("Don't Stop Me Now","Queen"),S("Shut Up and Dance","WALK THE MOON"),S("Levitating","Dua Lipa")],
   cake:[S("Sugar, Sugar","The Archies",1),S("Sugar","Maroon 5"),S("How Sweet It Is (To Be Loved by You)","James Taylor"),S("I Can't Help Myself (Sugar Pie, Honey Bunch)","Four Tops")],
   bouquet:[S("Girls Just Want to Have Fun","Cyndi Lauper",1),S("Single Ladies (Put a Ring on It)","Beyoncé"),S("I Will Survive","Gloria Gaynor")],
   garter:[S("Whatta Man","Salt-N-Pepa ft. En Vogue",1),S("Another One Bites the Dust","Queen"),S("Pony","Ginuwine"),S("Pour Some Sugar on Me","Def Leppard")],
@@ -206,7 +207,7 @@ const am = s => "https://music.apple.com/us/search?term="+encodeURIComponent(s.a
 const SETS = {
   cocktail:{styles:["Trip hop","Downtempo electronica","Chill house","Nu-jazz and lounge","Acoustic and soul","Nick's pick"], note:"Cocktail hour is a set, not one song: I play a mix in the styles you pick for the whole stretch, usually trip hop and downtempo electronica.", ph:"e.g. Massive Attack, Bonobo, Thievery Corporation"},
   peak:t=>{const P={
-    wedding:{styles:["Throwbacks (80s, 90s, 2000s)","Top 40 and pop","Hip-hop and R&B","Funk, disco and Motown","House and dance","Latin and reggaeton","Soca and dancehall","Rock anthems and singalongs","Country","Nick's pick"],note:"This is when the dance floor goes off. Pick the styles you want when everyone's up and dancing.",ph:"e.g. Mr. Brightside – The Killers, Levitating – Dua Lipa"},
+    wedding:{styles:["Throwbacks (80s, 90s, 2000s)","Top 40 and pop","Hip-hop and R&B","Funk, disco and Motown","House and dance","Latin and reggaeton","Soca and dancehall","Rock anthems and singalongs","Country","Nick's pick"],note:"Open dance floor: everyone's up dancing, partying and celebrating. Pick the styles you want when the floor is packed.",ph:"e.g. Mr. Brightside – The Killers, Levitating – Dua Lipa"},
     private:{styles:["Top 40 and pop","Hip-hop and R&B","Throwbacks (80s, 90s, 2000s)","House and dance","Afro house and Afrobeats","Latin and reggaeton","Soca and dancehall","Nick's pick"],note:"The biggest moment of the night, when everyone's dancing. Pick the styles that get your crowd going.",ph:"e.g. Yeah! – Usher, or a playlist link"},
     villa:{styles:["Afro house and Afrobeats","Deep and tech house","Nu-disco and funky house","Hip-hop and R&B","Soca and dancehall","Latin and reggaeton","Throwbacks (80s, 90s, 2000s)","Nick's pick"],note:"When the villa turns into a dance floor. Pick the styles that get your crowd going.",ph:"e.g. Black Coffee, Keinemusik, or a playlist link"},
     yacht:{styles:["Tropical and summer house","House","Afro house and Afrobeats","Tech house","Jungle and drum and bass","Soca and dancehall","Latin and reggaeton","Hip-hop remixes","Reggae","Nick's pick"],note:"On a boat the peak usually hits mid-cruise. Pick the styles that get your crowd going.",ph:"e.g. Keinemusik, Bad Bunny, Machel Montano"},
@@ -223,6 +224,7 @@ function setMoment(m){
     <label class="fl" for="${k}_time">Starts <span>(optional)</span></label><div class="when">${timeSel(k+"_time")}</div>
     <label class="fl" for="${k}_end">Ends <span>(optional)</span></label><div class="when">${timeSel(k+"_end")}</div>
     </div>
+    ${m.id==="cocktail"?`<div style="margin-top:14px"></div>${radios(k+"_where","Where is cocktail hour?",CK_WHERE)}${text(k+"_where_other","If it's somewhere else, where?",{ph:"e.g. the beach bar below the villa"})}`:""}
     <div class="f" style="margin-top:14px"><div class="fl">Styles <span>(pick any)</span></div><div class="chips">${S.styles.map(l=>`<label class="chip"><input type="checkbox" name="${k}_styles" value="${esc(l)}" ${cur.includes(l)?"checked":""}>${esc(l)}</label>`).join("")}</div></div>
     <div class="fields"><label class="fl" for="${k}_song">${S.lab||"Artists you love or a playlist link"} <span>(optional)</span></label><textarea class="song" id="${k}_song" name="${k}_song" rows="2" placeholder="${esc(S.ph)}">${esc(A[k+"_song"]||"")}</textarea></div>
   </div>`;
@@ -238,7 +240,10 @@ function talkMoment(m){
   </div>`;
 }
 const PH = {arrival:"I Gotta Feeling – Black Eyed Peas",peak:"Mr. Brightside – The Killers",sunset:"Sunset Lover – Petit Biscuit",awards:"Eye of the Tiger – Survivor",turn:"Uptown Funk – Mark Ronson ft. Bruno Mars"};
-const phFor = id => mom(A.type||"other")==="wedding" ? "At Last – Etta James" : id==="last" ? "Don't Stop Believin' – Journey" : PH[id] || "I Gotta Feeling – Black Eyed Peas";
+const CK_WHERE = [["reception","At the reception venue"],["ceremony","At the ceremony site"],["other","Somewhere else"]];
+const NOTIME = ["bride","recessional"];
+const WPH = {prelude:"River Flows in You – Yiruma",processional:"Canon in D – Pachelbel",bride:"A Thousand Years – Christina Perri",recessional:"Signed, Sealed, Delivered – Stevie Wonder",entrance:"Crazy in Love – Beyoncé",first:"At Last – Etta James",father:"My Girl – The Temptations",mother:"Simple Man – Lynyrd Skynyrd",party:"Uptown Funk – Mark Ronson ft. Bruno Mars",cake:"Cake by the Ocean – DNCE",bouquet:"Wannabe – Spice Girls",garter:"Hot in Herre – Nelly",anniv:"Can't Help Falling in Love – Elvis Presley",last:"Don't Stop Believin' – Journey",exit:"Mr. Blue Sky – Electric Light Orchestra"};
+const phFor = id => mom(A.type||"other")==="wedding" ? (WPH[id]||"Crazy in Love – Beyoncé") : id==="last" ? "Don't Stop Believin' – Journey" : PH[id] || "I Gotta Feeling – Black Eyed Peas";
 function moment(m){
   if (m.kind==="set") return setMoment(m);
   if (m.kind==="talk") return talkMoment(m);
@@ -247,7 +252,7 @@ function moment(m){
   return `<div class="moment ${off?"off":""}" data-m="${k}">
     <div class="top"><b>${m.label}</b><label class="skip"><input type="checkbox" name="${k}_skip" ${off?"checked":""}><span class="box"></span>We're not doing this</label></div>
     <div class="fields">
-    <label class="fl" for="${k}_time">What time? <span>(optional)</span></label><div class="when">${timeSel(k+"_time")}</div>
+    ${NOTIME.includes(m.id)?"":`<label class="fl" for="${k}_time">What time? <span>(optional)</span></label><div class="when">${timeSel(k+"_time")}</div>`}
     <label class="fl" for="${k}_song">${multi?"Songs":"Song"} <span>(${multi?"one per line: type, paste a link, or add from the suggestions below":"type a song name, paste a link, or tap a suggestion below"})</span></label><textarea class="song" id="${k}_song" name="${k}_song" rows="${multi?Math.max(3,cur.split("\n").filter(Boolean).length*2):2}" placeholder="e.g. ${esc(phFor(m.id))}">${esc(cur)}</textarea>
     </div>
     ${m.note?`<p class="note">${m.note}</p>`:""}
@@ -309,16 +314,20 @@ const STEPS = [
 
  {id:"moments", name:"Moments", show:()=>mom(A.type||"other")!=="none", html:()=>{
   const groups = MOMENTS[mom(A.type||"other")];
-  return `<h2>Key moments</h2><p class="lead">For each moment, pick a time and a song: type it, paste a link, or tap <b>Use this song</b> on a suggestion. Listen first with the YouTube, Spotify or Apple buttons. <span class="star">★</span> = Nick's signature picks. Tap <b>We're not doing this</b> for anything you're skipping.</p>
+  return `<h2>Key moments</h2><p class="lead">The big moments of your event, in order. Fill in what you know; skip the rest.</p>
+  <div class="key"><b>How this page works</b><ul><li><b>Times are optional.</b> Skip any you don't know yet: you can still move on, and we'll fill them in together later.</li><li><b>Pick a song:</b> type it, paste a link, or tap <b>Use this song</b> on a suggestion.</li><li><b>Listen first</b> with the YouTube, Spotify or Apple buttons.</li><li><span class="star">★</span> marks Nick's signature picks.</li><li>Tap <b>We're not doing this</b> for anything you're skipping.</li><li>Not sure? Leave it blank and Nick will suggest something.</li></ul></div>
   ${groups.map(([g,ms])=>`<div class="sub">${g}</div>${ms.map(moment).join("")}`).join("")}
   ${A.type==="wedding"?`${area("announce","Grand entrance announcements",{help:"Names in order (parents, wedding party, the two of you), each with how to say it.",ph:"e.g. Siobhan (shi-VAWN), maid of honor"})}${area("traditions","Cultural or family traditions",{help:"e.g. hora, baraat, tea ceremony: what and when."})}`:""}
   ${A.type==="corporate"?area("speakers","Who is presenting or speaking, and in what order?"):area("speakers","Any toasts or special speeches planned for the evening?",{help:"Who's speaking, roughly when, and do they need a mic?"})}
+  ${area("mo_notes","Anything we missed?",{help:"Timing details, surprises, special requests, or anything else I should plan around."})}
   ${A.type==="corporate"?`${text("mics","Mics needed: how many, wired or wireless, podium?")}${area("brand","Brand guidelines, or music to avoid for the brand")}`:""}
   ${A.type!=="wedding"&&A.type!=="corporate"?text("honor","Guest of honor and the occasion",{ph:"e.g. Sam's 40th birthday"}):""}`; }},
 
  {id:"music", name:"Music", show:()=>true, html:()=>{
   const club = A.type==="club", sv = A.styles||{};
   return `<h2>Your music</h2><p class="lead">Tell me the vibe; I'll read the room from there.</p>
+  ${text("playlist","Already built a playlist?",{type:"url",help:"Paste your Spotify or Apple Music playlist link here.",ph:"https://open.spotify.com/playlist/…"})}
+  <div class="f"><p class="help" style="margin:-10px 0 0">No playlist? No problem: pick from the styles below, or leave it to me. Nick's picks are always a hit.</p></div>
   ${text("vibe","The vibe in a few words",{ph:"e.g. sunset house into 2000s throwbacks"})}
   <div class="f"><div class="lab">Styles</div><div class="help">Tap Love, OK or Skip for each.</div>
   ${STYLES.map((s,i)=>`<div class="style"><span>${s}</span><div class="tri" data-style="${esc(s)}">${["love","ok","skip"].map(x=>`<button type="button" data-v="${x}" class="${sv[s]===x?"on":""}" aria-pressed="${sv[s]===x}">${x==="love"?"Love":x==="ok"?"OK":"Skip"}</button>`).join("")}</div></div>`).join("")}</div>
@@ -326,7 +335,6 @@ const STEPS = [
   ${A.type==="corporate"?radios("cocktail","Cocktail and dinner music",[["jazz","Jazz and lounge"],["acoustic","Acoustic covers"],["chill","Chill electronic"],["classics","Sinatra and classics"],["nick","Your pick"]]):""}
   <div class="f"><div class="lab">Must-plays (up to 10)</div><div class="help">A song title or a Spotify / Apple Music / YouTube link in each line.</div>
    <div class="songs">${Array.from({length:10},(_,i)=>`<div class="s"><input type="text" name="must_${i}" aria-label="Must-play ${i+1}" value="${v("must_"+i)}"></div>`).join("")}</div></div>
-  ${text("playlist","Or paste one playlist link",{type:"url",help:"Spotify or Apple Music. Make one with your favourites and share the link here.",ph:"https://open.spotify.com/playlist/…"})}
   ${area("dnp","Do-not-play",{help:"Songs, artists or styles to avoid."})}
   ${radios("clean","Clean edits only?",[["yes","Yes"],["no","No"],["some","Only during dinner or while kids are around"]])}
   ${radios("requests","Guest requests",[["yes","Yes, use your judgment"],["list","Only from our must-play list"],["no","No requests"]])}`}`; }},
@@ -352,7 +360,7 @@ const LABELS = {name:"Name",email:"Email",phone:"Phone",role:"Role",type:"Event 
  vi_name:"Villa",vi_spot:"Setup spot",vi_power:"Power",vi_rules:"Rules",vi_access:"Access",vi_contact:"Villa contact",
  y_boat:"Boat",y_dock:"Dock",y_board:"Boarding",y_return:"Return",y_crew:"Crew contact",y_power:"Power",y_spot:"Setup spot",y_sound:"Onboard sound",y_weather:"Weather plan",
  t_where:"Travel: where",t_book:"Flights + lodging",t_airport:"Airport/transfer",t_gear:"Gear",t_nights:"Nights",t_permit:"Permits",
- announce:"Announcements",traditions:"Traditions",speakers:"Speakers",mics:"Mics",brand:"Brand notes",honor:"Guest of honor",
+ announce:"Announcements",traditions:"Traditions",speakers:"Speakers",mo_notes:"Notes",mics:"Mics",brand:"Brand notes",honor:"Guest of honor",
  vibe:"Vibe",cocktail:"Cocktail/dinner",playlist:"Playlist",dnp:"Do-not-play",clean:"Clean edits",requests:"Guest requests",
  attire:"Attire",meal:"DJ meal",traits:"Matters most",mc:"MC",extras:"Extras",else:"Anything else"};
 function sections(){
@@ -363,8 +371,8 @@ function sections(){
   out.push(["Basics", pick(["name","email","phone","role","type","dest","date","start","end","guests","event","ages","dress","dayof","heard"])]);
   out.push(["Location", pick(Object.keys(LABELS).filter(k=>/^(v|vi|y|t)_/.test(k)))]);
   const groups = MOMENTS[mom(A.type||"other")]||[], mrows = [];
-  groups.forEach(([,ms])=>ms.forEach(m=>{const k="m_"+m.id; if(A[k+"_skip"]) mrows.push([m.label,"Not doing this"]); else if(m.kind==="set"){const tl=x=>(TIMES.find(t=>t[0]===x)||[,x])[1], from=A[k+"_time"]?tl(A[k+"_time"]):"", to=A[k+"_end"]?tl(A[k+"_end"]):"", when=from&&to?from+" to "+to:from?"from "+from:to?"until "+to:"", sty=(A[k+"_styles"]||[]).join(", "), r=[when,sty,A[k+"_song"]].filter(Boolean).join(" · "); if(r) mrows.push([m.label,r]);} else if(A[k+"_song"]||A[k+"_time"]) mrows.push([m.label,[(TIMES.find(t=>t[0]===A[k+"_time"])||[,A[k+"_time"]])[1],A[k+"_song"]].filter(Boolean).join(" · ")]);}));
-  out.push(["Moments", mrows.concat(pick(["announce","traditions","speakers","mics","brand","honor"]))]);
+  groups.forEach(([,ms])=>ms.forEach(m=>{const k="m_"+m.id; if(A[k+"_skip"]) mrows.push([m.label,"Not doing this"]); else if(m.kind==="set"){const tl=x=>(TIMES.find(t=>t[0]===x)||[,x])[1], from=A[k+"_time"]?tl(A[k+"_time"]):"", to=A[k+"_end"]?tl(A[k+"_end"]):"", when=from&&to?from+" to "+to:from?"from "+from:to?"until "+to:"", sty=(A[k+"_styles"]||[]).join(", "), wh=A[k+"_where"]==="other"?(A[k+"_where_other"]||"Somewhere else"):A[k+"_where"]?(CK_WHERE.find(x=>x[0]===A[k+"_where"])||[,""])[1]:"", r=[wh,when,sty,A[k+"_song"]].filter(Boolean).join(" · "); if(r) mrows.push([m.label,r]);} else if(A[k+"_song"]||A[k+"_time"]) mrows.push([m.label,[(TIMES.find(t=>t[0]===A[k+"_time"])||[,A[k+"_time"]])[1],A[k+"_song"]].filter(Boolean).join(" · ")]);}));
+  out.push(["Moments", mrows.concat(pick(["announce","traditions","speakers","mics","brand","honor","mo_notes"]))]);
   const sty = Object.entries(A.styles||{}), must = Array.from({length:10},(_,i)=>A["must_"+i]).filter(Boolean);
   const mus = pick(["vibe"]);
   ["love","ok","skip"].forEach(x=>{const l=sty.filter(([,y])=>y===x).map(([s])=>s); if(l.length) mus.push([x==="love"?"Love":x==="ok"?"OK":"Skip", l.join(", ")]);});
