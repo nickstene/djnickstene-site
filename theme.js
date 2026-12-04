@@ -40,6 +40,21 @@
     var on = function () { h.classList.toggle("stuck", window.scrollY > 4); };
     window.addEventListener("scroll", on, { passive: true }); on();
   }
-  function start() { addButton(); watchTop(); }
+  // "← Back" on pages without the top bar (tip, request, plan, and any page added later).
+  // Goes back if the visitor came from this site; otherwise to the home page.
+  function addBack() {
+    if (document.querySelector("header.top") || document.getElementById("backLink") || location.pathname === "/") return;
+    var a = document.createElement("a");
+    a.id = "backLink"; a.className = "back-link"; a.href = "/";
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Back</span>';
+    a.setAttribute("aria-label", "Back");
+    a.addEventListener("click", function (e) {
+      var fromHere = false;
+      try { fromHere = document.referrer && new URL(document.referrer).origin === location.origin; } catch (x) {}
+      if (fromHere && history.length > 1) { e.preventDefault(); history.back(); }
+    });
+    document.body.appendChild(a);
+  }
+  function start() { addButton(); addBack(); watchTop(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
