@@ -240,7 +240,7 @@ const STEPS = [
    ${area("v_weather","Rain or weather backup plan")}
    ${area("v_load","Load-in",{help:"Stairs, elevator, distance from parking? Earliest setup time?"})}
    ${yn("v_power","Power outlet within 25 ft of the DJ spot?",{extra:[["unsure","Not sure"]]})}
-   ${text("v_curfew","Noise curfew or volume limit?")}${text("v_contact","Venue or planner contact for setup")}`;
+   ${text("v_curfew","Noise curfew or volume limit?")}${text("v_contact","Venue or event planner contact",{help:"The person I should coordinate setup with: their name, role, and phone or email.",ph:"e.g. Maria, venue coordinator, 555-0100"})}`;
   if (L==="villa") h = `<h2>The villa</h2><p class="lead">Villas are the best parties, and the trickiest setups.</p>
    ${text("vi_name","Villa name and address, or a map pin link")}
    ${area("vi_spot","Where will the DJ set up?",{help:"Pool deck, terrace, indoors? Covered if it rains?"})}
@@ -307,7 +307,7 @@ const STEPS = [
 
 /* ---------- summary ---------- */
 const LABELS = {name:"Name",email:"Email",phone:"Phone",role:"Role",type:"Event type",dest:"Destination",date:"Date",guests:"Guests",start:"Start",end:"End",event:"Event",ages:"Crowd",dress:"Dress code",dayof:"Day-of contact",heard:"Heard about Nick",
- v_name:"Venue",v_room:"Room",v_inout:"Indoors/outdoors",v_weather:"Weather plan",v_load:"Load-in",v_power:"Power within 25 ft",v_curfew:"Curfew",v_contact:"Venue contact",
+ v_name:"Venue",v_room:"Room",v_inout:"Indoors/outdoors",v_weather:"Weather plan",v_load:"Load-in",v_power:"Power within 25 ft",v_curfew:"Curfew",v_contact:"Venue or planner contact",
  vi_name:"Villa",vi_spot:"Setup spot",vi_power:"Power",vi_rules:"Rules",vi_access:"Access",vi_contact:"Villa contact",
  y_boat:"Boat",y_dock:"Dock",y_board:"Boarding",y_return:"Return",y_crew:"Crew contact",y_power:"Power",y_spot:"Setup spot",y_sound:"Onboard sound",y_weather:"Weather plan",
  t_where:"Travel: where",t_book:"Flights + lodging",t_airport:"Airport/transfer",t_gear:"Gear",t_nights:"Nights",t_permit:"Permits",
