@@ -117,8 +117,8 @@ details.panel li { margin-bottom: 6px; }
 .tiphead { text-align: center; padding: 36px 0 24px; }
 .tiphead .feeling { font-size: clamp(28px, 9vw, 40px); font-weight: 500; letter-spacing: 0.3em; padding-left: 0.3em; }
 .tiphead .tipsy { font-size: clamp(64px, 20vw, 96px); line-height: 0.8; display: block; margin-top: -4px; }
-.tiphead p { margin: 18px 0 0; font-size: 13px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted); }
-.tiphead p strong { display: block; color: var(--ink); font-size: 18px; letter-spacing: 0.18em; margin-top: 6px; }
+.tiphead p { margin: 34px 0 0; font-size: 13px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted); }
+.tiphead p strong { color: var(--ink); font-size: 13px; letter-spacing: 0.26em; }
 
 .label { font-size: 12px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); margin: 30px 0 12px; text-align: center; }
 
@@ -159,3 +159,5 @@ footer a { color: var(--muted); }
 .lb-prev { left: 10px; top: 50%; transform: translateY(-50%); }
 .lb-next { right: 10px; top: 50%; transform: translateY(-50%); }
 .hero .based { display: inline-flex; align-items: center; gap: 7px; margin: 14px 0 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+details.panel summary .brand-icon { flex: none; width: 26px; height: 26px; }
+details.panel summary .brand-icon + span { flex: 1; }
