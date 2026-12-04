@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap">
-<link rel="stylesheet" href="/style.css?v=5">
+<link rel="stylesheet" href="/style.css?v=6">
 <link rel="stylesheet" href="/theme.css?v=5">
 <script src="/theme.js?v=5"></script>
 </head>
@@ -92,13 +92,14 @@
       <li><a href="/img/photos/nd-img-3465.jpg" data-i="47"><img src="/img/photos/t/nd-img-3465.jpg" alt="Nick with friends at a rooftop booth" loading="lazy" decoding="async" width="1172" height="1600"></a></li>
       <li><a href="/img/photos/nd-img-8221.jpg" data-i="48"><img src="/img/photos/t/nd-img-8221.jpg" alt="Nick in the booth while a guest dances" loading="lazy" decoding="async" width="1600" height="900"></a></li>
       <li><a href="/img/photos/nd-f747c89c-899b-4070-9.jpg" data-i="49"><img src="/img/photos/t/nd-f747c89c-899b-4070-9.jpg" alt="Nick pointing from the decks under stage lights" loading="lazy" decoding="async" width="720" height="1280"></a></li>
-      <li><a href="/img/photos/nd-img-9744.jpg" data-i="50"><img src="/img/photos/t/nd-img-9744.jpg" alt="Nick and a guest at the booth" loading="lazy" decoding="async" width="1600" height="900"></a></li>
+      <li><a href="/img/photos/nd-img-9744.jpg" data-i="50"><img src="/img/photos/t/nd-img-9744.jpg" alt="Nick and a guest at the booth" style="object-position:88% 50%" loading="lazy" decoding="async" width="1600" height="900"></a></li>
       <li><a href="/img/photos/nd-img-3208.jpg" data-i="51"><img src="/img/photos/t/nd-img-3208.jpg" alt="Nick in purple light at the decks" loading="lazy" decoding="async" width="1200" height="1600"></a></li>
       <li><a href="/img/photos/nd-img-6854.jpg" data-i="52"><img src="/img/photos/t/nd-img-6854.jpg" alt="The beach bar seen from the DJ booth" loading="lazy" decoding="async" width="1600" height="900"></a></li>
       <li><a href="/img/photos/nd-e70d5ece-84e5-4e0b-9.jpg" data-i="53"><img src="/img/photos/t/nd-e70d5ece-84e5-4e0b-9.jpg" alt="Nick at an outdoor sunset set" loading="lazy" decoding="async" width="900" height="1600"></a></li>
       <li><a href="/img/photos/nd-img-7468.jpg" data-i="54"><img src="/img/photos/t/nd-img-7468.jpg" alt="The mixer and controller under colored lights" loading="lazy" decoding="async" width="1600" height="900"></a></li>
       <li><a href="/img/photos/nd-img-6176.jpg" data-i="55"><img src="/img/photos/t/nd-img-6176.jpg" alt="Turntables at an outdoor street fair" loading="lazy" decoding="async" width="1600" height="900"></a></li>
       <li><a href="/img/photos/nd-22cfd278-9a91-4ea4-b.jpg" data-i="56"><img src="/img/photos/t/nd-22cfd278-9a91-4ea4-b.jpg" alt="Neon lights over the DJ booth" loading="lazy" decoding="async" width="1600" height="1200"></a></li>
+      <li class="wide"><a href="/img/photos/sanctuary-lineup.jpg" data-i="57"><img src="/img/photos/t/sanctuary-lineup.jpg" alt="Sanctuary lineup poster with Nick Stene on Tuesday and Thursday at 10p" loading="lazy" decoding="async" width="1600" height="600"></a></li>
     </ul>
     <div class="pager" aria-label="Browse photos">
       <button type="button" id="pgPrev" aria-label="Previous photos" aria-controls="gallery">&lsaquo;</button>
@@ -189,14 +190,15 @@ document.querySelectorAll(".dj-years").forEach(function(e){e.textContent=new Dat
 <script>
 (() => {
   const g = document.getElementById("gallery"), LI = [...g.children], A = LI.map((li) => li.querySelector("a"));
-  const PER = 6, pages = Math.ceil(LI.length / PER), num = document.getElementById("pgNum");
+  const PER = 6, REG = LI.filter((li) => !li.classList.contains("wide")), WIDE = LI.filter((li) => li.classList.contains("wide"));
+  const pages = Math.ceil(REG.length / PER), num = document.getElementById("pgNum");
   const lb = document.getElementById("lightbox"), img = document.getElementById("lbImg");
   let page = 0, at = 0;
   function showPage(p) {
     page = (p + pages) % pages;
-    const idx = Array.from({ length: PER }, (_, k) => (page * PER + k) % LI.length);
+    const show = REG.slice(page * PER, page * PER + PER).concat(page === pages - 1 ? WIDE : []);
     LI.forEach((li) => li.hidden = true);
-    idx.forEach((i, k) => { LI[i].hidden = false; LI[i].style.order = k; });
+    show.forEach((li, k) => { li.hidden = false; li.style.order = k; });
     num.textContent = (page + 1) + " / " + pages;
   }
   document.getElementById("pgPrev").onclick = () => showPage(page - 1);
@@ -207,7 +209,7 @@ document.querySelectorAll(".dj-years").forEach(function(e){e.textContent=new Dat
     const a = e.target.closest("a"); if (!a || !lb.showModal) return;
     e.preventDefault(); show(A.indexOf(a)); lb.showModal();
   });
-  lb.addEventListener("close", () => showPage(Math.floor(at / PER)));
+  lb.addEventListener("close", () => showPage(Math.min(Math.floor(REG.indexOf(LI[at]) < 0 ? pages - 1 : REG.indexOf(LI[at]) / PER), pages - 1)));
   document.getElementById("lbClose").onclick = () => lb.close();
   document.getElementById("lbPrev").onclick = () => show(at - 1);
   document.getElementById("lbNext").onclick = () => show(at + 1);
