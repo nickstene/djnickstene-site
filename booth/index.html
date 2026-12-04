@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Booth · Requests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap">
+<style>
+/* Booth screen: dark, huge type, tipped + paid requests on top. Reads the ntfy.sh channel live. */
+:root { --bg:#0d0d0d; --card:#1a1a1a; --ink:#f5f5f5; --muted:#9a9a9a; --gold:#e0b862; --green:#4cd07d; --line:#2c2c2c; }
+* { box-sizing:border-box; min-width:0; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.45 "Montserrat",system-ui,sans-serif; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:space-between;
+  padding:14px clamp(14px,3vw,28px); background:#000; border-bottom:1px solid var(--line); }
+.brand { font-weight:700; letter-spacing:.24em; text-transform:uppercase; font-size:13px; }
+.status { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted); }
+.dot { width:12px; height:12px; border-radius:50%; background:#c33; }
+.dot.on { background:var(--green); box-shadow:0 0 10px var(--green); }
+.counts { display:flex; gap:14px; font-size:14px; }
+.counts b { font-size:22px; color:var(--ink); }
+.btns { display:flex; gap:8px; flex-wrap:wrap; }
+button { font:inherit; font-weight:600; font-size:15px; min-height:44px; padding:8px 16px; border-radius:12px; border:1.5px solid #444; background:#222; color:var(--ink); cursor:pointer; }
+button:hover { background:#2e2e2e; }
+button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+button.go { background:var(--gold); color:#000; border-color:var(--gold); }
+main { padding:18px clamp(14px,3vw,28px) 60px; max-width:1100px; margin:0 auto; }
+h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(--muted); margin:22px 0 10px; }
+.list { display:grid; gap:12px; }
+.card { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:16px 18px; display:grid; grid-template-columns:1fr auto; gap:6px 16px; align-items:start; }
+.card.tip { border-color:var(--gold); }
+.card.paid { border-color:var(--green); background:#10241a; }
+.card.new { animation:flash 1s ease-in-out 4; }
+@keyframes flash { 50% { background:#5a4a1c; } }
+.song { font-size:clamp(22px,3.2vw,30px); font-weight:700; line-height:1.15; }
+.meta { color:var(--muted); font-size:15px; }
+.shout { font-size:19px; margin-top:4px; }
+.shout::before { content:"Shoutout: "; color:var(--gold); font-weight:600; }
+.badge { display:inline-block; font-weight:700; font-size:15px; padding:4px 12px; border-radius:999px; margin-bottom:6px; white-space:nowrap; }
+.badge.pledge { background:#3a2f12; color:var(--gold); }
+.badge.ok { background:var(--green); color:#000; }
+.actions { display:flex; flex-direction:column; gap:8px; align-items:stretch; }
+.empty { color:var(--muted); padding:22px; border:1.5px dashed var(--line); border-radius:16px; text-align:center; }
+.donelist .card { opacity:.45; }
+.overlay { position:fixed; inset:0; z-index:20; background:rgba(0,0,0,.9); display:flex; align-items:center; justify-content:center; padding:24px; }
+.panel { max-width:520px; text-align:center; }
+.panel h1 { font-size:30px; margin:0 0 10px; }
+.panel p { color:#ccc; }
+.panel button { font-size:19px; min-height:60px; padding:12px 28px; margin-top:12px; }
+[hidden] { display:none !important; }
+.small { font-size:13px; color:var(--muted); }
+@media (max-width:560px){ .card { grid-template-columns:1fr; } .actions { flex-direction:row; } .actions button { flex:1; } }
+</style>
+</head>
+<body>
+<div class="overlay" id="startup">
+  <div class="panel">
+    <h1>Start the night</h1>
+    <p>Turns on the chime, Mac notifications and keeps this screen awake. Leave this tab open while you play.</p>
+    <button class="go" id="startBtn" type="button">Start</button>
+    <p class="small">If Chrome asks to show notifications, click Allow.</p>
+  </div>
+</div>
+
+<header>
+  <span class="brand">Booth · Requests</span>
+  <span class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></span>
+  <span class="counts"><span><b id="nTip">0</b> tipped</span><span><b id="nReq">0</b> waiting</span><span><b id="nPaid">$0</b> paid tonight</span></span>
+  <span class="btns"><button type="button" id="testBtn">Send a test</button></span>
+</header>
+
+<main>
+  <h2>Tips &amp; paid</h2>
+  <div class="list" id="tipList"></div>
+  <h2>Requests</h2>
+  <div class="list" id="reqList"></div>
+  <h2>Played</h2>
+  <div class="list donelist" id="doneList"></div>
+  <p class="small" style="margin-top:28px">Shows the last 12 hours. A gold card means a tip was pledged; green means the payment arrived in Venmo.</p>
+</main>
+
+<script>
+{
+  const TOPIC = "djns-lt2i2ry7nunlxf5p5ocm";
+  const $ = (id) => document.getElementById(id);
+  const opened = Date.now() / 1000;
+  const items = new Map();     // id -> request or standalone tip
+  let done = {};
+  try { done = JSON.parse(localStorage.getItem("booth-done") || "{}"); } catch (e) {}
+  const saveDone = () => { try { localStorage.setItem("booth-done", JSON.stringify(done)); } catch (e) {} };
+  let audio = null, wake = null;
+
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  const lineAfter = (lines, mark) => { const l = lines.find((x) => x.startsWith(mark)); return l ? l.slice(mark.length).trim() : ""; };
+
+  function parse(m) {
+    const tags = m.tags || [];
+    const lines = (m.message || "").split("\n");
+    if (tags.includes("paid")) {
+      const amount = Number((m.title || "").match(/\$([\d,.]+)/)?.[1]?.replace(/,/g, "") || 0);
+      return { kind: "paid", id: m.id, time: m.time, amount, from: lineAfter(lines, "From:"), note: lineAfter(lines, "Note:"), via: (m.title || "").split("·")[1]?.trim() || "Venmo", test: tags.includes("test") };
+    }
+    const tipTag = tags.find((t) => /^tip\d+$/.test(t));
+    const songRaw = lineAfter(lines, "\u{1F3B5}");
+    const parts = songRaw.split(" by ");
+    return { kind: "req", id: m.id, time: m.time, line: songRaw, song: parts[0], artist: parts.slice(1).join(" by "),
+      shout: lineAfter(lines, "\u{1F4E3}"), name: lineAfter(lines, "\u{1F64B}"), event: lineAfter(lines, "\u{1F4CD}"),
+      pledge: tipTag ? Number(tipTag.slice(3)) : 0, paid: 0, test: tags.includes("test") };
+  }
+
+  function applyPaid(p) {
+    const note = (p.note || "").toLowerCase();
+    let match = null;
+    for (const it of items.values()) {
+      if (it.kind !== "req" || it.paid) continue;
+      if (it.song && note.includes(it.song.toLowerCase())) { if (!match || it.time > match.time) match = it; }
+    }
+    if (match) { match.paid = p.amount; match.payer = p.from; match.via = p.via; return match; }
+    const tip = { kind: "tip", id: p.id, time: p.time, paid: p.amount, payer: p.from, note: p.note, via: p.via, test: p.test };
+    items.set(p.id, tip); return tip;
+  }
+
+  function card(it, isNew) {
+    const when = new Date(it.time * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const cls = ["card", it.paid ? "paid" : it.pledge ? "tip" : "", isNew ? "new" : ""].join(" ");
+    let badge = "";
+    if (it.paid) badge = `<span class="badge ok">PAID $${it.paid} · ${esc(it.via)}</span>`;
+    else if (it.pledge) badge = `<span class="badge pledge">$${it.pledge} pledged · not paid yet</span>`;
+    const isDone = !!done[it.id];
+    if (it.kind === "tip") {
+      return `<div class="${cls}" data-id="${esc(it.id)}"><div>${badge}<div class="song">Tip from ${esc(it.payer || "someone")}</div>
+        ${it.note ? `<div class="shout">${esc(it.note)}</div>` : ""}<div class="meta">${when}${it.test ? " · TEST" : ""}</div></div>
+        <div class="actions"><button type="button" data-act="${isDone ? "undo" : "done"}">${isDone ? "Undo" : "Got it"}</button></div></div>`;
+    }
+    return `<div class="${cls}" data-id="${esc(it.id)}"><div>${badge}<div class="song">${esc(it.song)}${it.artist ? ` <span class="meta">· ${esc(it.artist)}</span>` : ""}</div>
+      ${it.shout ? `<div class="shout">${esc(it.shout)}</div>` : ""}
+      <div class="meta">${esc(it.name || "Guest")} · ${when}${it.event ? " · " + esc(it.event) : ""}${it.test ? " · TEST" : ""}</div></div>
+      <div class="actions">${isDone ? `<button type="button" data-act="undo">Undo</button>` :
+        `<button type="button" class="go" data-act="done">Played</button><button type="button" data-act="skip">Skip</button>`}</div></div>`;
+  }
+
+  let fresh = new Set();
+  function render() {
+    const all = [...items.values()];
+    const open = all.filter((i) => !done[i.id]), closed = all.filter((i) => done[i.id]);
+    const money = (i) => i.paid || i.pledge || 0;
+    const tipped = open.filter((i) => money(i) > 0).sort((a, b) => money(b) - money(a) || a.time - b.time);
+    const plain = open.filter((i) => !money(i)).sort((a, b) => a.time - b.time);
+    $("tipList").innerHTML = tipped.map((i) => card(i, fresh.has(i.id))).join("") || `<div class="empty">No tips waiting</div>`;
+    $("reqList").innerHTML = plain.map((i) => card(i, fresh.has(i.id))).join("") || `<div class="empty">No requests waiting</div>`;
+    $("doneList").innerHTML = closed.sort((a, b) => b.time - a.time).slice(0, 30).map((i) => card(i, false)).join("") || `<div class="empty">Nothing played yet</div>`;
+    $("nTip").textContent = tipped.length; $("nReq").textContent = plain.length;
+    $("nPaid").textContent = "$" + all.reduce((s, i) => s + (i.test ? 0 : i.paid || 0), 0);
+    fresh = new Set();
+  }
+
+  document.body.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const id = b.closest(".card").dataset.id;
+    if (b.dataset.act === "undo") delete done[id]; else done[id] = b.dataset.act;
+    saveDone(); render();
+  });
+
+  function chime(rich) {
+    if (!audio) return;
+    const notes = rich ? [784, 988, 1175, 1568] : [880, 1175];
+    notes.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.16;
+      o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.55);
+    });
+  }
+  function notify(title, body) {
+    try { if ("Notification" in window && Notification.permission === "granted") new Notification(title, { body, requireInteraction: true, tag: String(Math.random()) }); } catch (e) {}
+  }
+
+  function handle(m) {
+    if (m.event !== "message" || items.has(m.id)) return;
+    const isNew = m.time >= opened - 5;
+    const x = parse(m);
+    let shown;
+    if (x.kind === "paid") shown = applyPaid(x); else { items.set(x.id, x); shown = x; }
+    if (isNew) {
+      fresh.add(shown.id);
+      if (x.kind === "paid") { chime(true); notify(`PAID $${x.amount} · ${x.via}`, `${x.from}${x.note ? ": " + x.note : ""}`); }
+      else { chime(!!x.pledge); notify(x.pledge ? `$${x.pledge} pledged · ${x.song}` : `Request: ${x.song}`, [x.shout, x.name].filter(Boolean).join(" · ")); }
+      document.title = "● New request · Booth";
+      setTimeout(() => { document.title = "Booth · Requests"; }, 15000);
+    }
+    render();
+  }
+
+  function connect() {
+    const es = new EventSource(`https://ntfy.sh/${TOPIC}/sse?since=12h`);
+    es.onopen = () => { $("dot").classList.add("on"); $("statusText").textContent = "Live"; };
+    es.onerror = () => { $("dot").classList.remove("on"); $("statusText").textContent = "Reconnecting…"; };
+    es.onmessage = (e) => { try { handle(JSON.parse(e.data)); } catch (err) {} };
+  }
+
+  async function keepAwake() {
+    try { if ("wakeLock" in navigator) { wake = await navigator.wakeLock.request("screen"); } } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && audio) keepAwake(); });
+
+  $("startBtn").addEventListener("click", async () => {
+    try { audio = new (window.AudioContext || window.webkitAudioContext)(); await audio.resume(); } catch (e) {}
+    try { if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission(); } catch (e) {}
+    keepAwake(); chime(false); $("startup").hidden = true;
+  });
+
+  $("testBtn").addEventListener("click", () => {
+    fetch("https://ntfy.sh/", { method: "POST", body: JSON.stringify({ topic: TOPIC, title: "$10 TIP PLEDGED · Song request",
+      message: "\u{1F3B5} September by Earth, Wind & Fire\n\u{1F4E3} Happy birthday Maria!\n\u{1F64B} Test guest", priority: 5, tags: ["moneybag", "tip10", "test"] }) });
+  });
+
+  render(); connect();
+}
+</script>
+</body>
+</html>

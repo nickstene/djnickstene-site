@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request a song · DJ Nick Stene</title>
+<meta name="description" content="Request a song from DJ Nick Stene, add a shoutout, and tip to move it up the list.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="/style.css?v=2">
+<style>
+.req label { display: block; font-weight: 600; font-size: 14px; margin: 0 0 6px; }
+.req label small { font-weight: 500; color: var(--muted); }
+.req input, .req textarea {
+  width: 100%; font: inherit; font-size: 17px; padding: 14px 16px;
+  border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--ink);
+}
+.req textarea { min-height: 84px; resize: vertical; }
+.req input:focus, .req textarea:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+.field { margin-bottom: 16px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 420px) { .two { grid-template-columns: 1fr; } }
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.chip {
+  min-height: 56px; border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff;
+  font: inherit; font-weight: 600; font-size: 17px; cursor: pointer; color: var(--ink);
+}
+.chip small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: .04em; }
+.chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.chip[aria-pressed="true"] small { color: #d9d9d9; }
+.chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.hint { font-size: 14px; color: var(--muted); margin: 8px 0 0; text-align: center; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.err { color: #a33; font-size: 14px; margin: 10px 0 0; text-align: center; min-height: 1em; }
+.event { display: inline-block; margin-top: 14px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+.demo { background: var(--soft); border-radius: 10px; padding: 10px 14px; font-size: 13px; text-align: center; margin: 0 0 18px; }
+.done { text-align: center; }
+.done h2 { font-size: 14px; letter-spacing: .3em; text-transform: uppercase; margin: 0 0 6px; }
+.done .song { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+.done .sub { color: var(--muted); margin: 0 0 24px; font-size: 15px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="tiphead">
+    <h1 style="margin:0;font-weight:inherit">
+      <span class="feeling caps">Request</span>
+      <span class="tipsy script">a song</span>
+    </h1>
+    <p>Your DJ<strong>NICK STENE</strong></p>
+    <span class="event" id="eventTag" hidden></span>
+  </header>
+
+  <p class="demo" id="demoNote" hidden>Preview mode: nothing is sent.</p>
+
+  <!-- Step 1: the request -->
+  <form class="req" id="reqForm" novalidate>
+    <div class="two">
+      <div class="field">
+        <label for="song">Song</label>
+        <input id="song" name="song" required autocomplete="off" placeholder="Song title" maxlength="120">
+      </div>
+      <div class="field">
+        <label for="artist">Artist <small>(optional)</small></label>
+        <input id="artist" name="artist" autocomplete="off" placeholder="Who sings it" maxlength="120">
+      </div>
+    </div>
+    <div class="field">
+      <label for="shout">Shoutout or dedication <small>(optional)</small></label>
+      <textarea id="shout" name="shout" maxlength="280" placeholder="“For Maria’s birthday!”"></textarea>
+    </div>
+    <div class="field">
+      <label for="name">Your name <small>(optional)</small></label>
+      <input id="name" name="name" autocomplete="given-name" placeholder="So Nick knows who asked" maxlength="60">
+    </div>
+
+    <div class="trap" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <p class="label" style="margin-top:22px">Move it up the list</p>
+    <div class="chips" role="group" aria-label="Tip amount">
+      <button type="button" class="chip" data-amt="0" aria-pressed="true">$0<small>just ask</small></button>
+      <button type="button" class="chip" data-amt="5" aria-pressed="false">$5</button>
+      <button type="button" class="chip" data-amt="10" aria-pressed="false">$10</button>
+      <button type="button" class="chip" data-amt="20" aria-pressed="false">$20<small>next up</small></button>
+    </div>
+    <p class="hint">Tipped requests go to the top of Nick’s list.</p>
+
+    <div style="margin-top:22px">
+      <button class="btn primary" id="sendBtn" type="submit">
+        <span id="sendText">Send request</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <p class="err" id="err" role="alert"></p>
+    </div>
+  </form>
+
+  <!-- Step 2: sent, then tip -->
+  <section class="done" id="done" hidden>
+    <h2>Request sent</h2>
+    <p class="song" id="doneSong"></p>
+    <p class="sub" id="doneSub">Nick has it. No promises, but he’ll try to fit it in.</p>
+
+    <div class="stack" id="tipBox" hidden>
+      <a class="btn primary" id="venmoBtn" href="https://venmo.com/u/nick-stene">
+        <span id="venmoText">Tip with Venmo<small>Song name is already in the note</small></span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+
+      <details class="panel" style="text-align:left">
+        <summary>
+          <span>Tip with Zelle<small>Send from your bank app</small></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <p style="margin:0 0 10px">In your bank’s app, open Zelle and send to:</p>
+          <div class="copyline">
+            <code id="zelle">nickstene@gmail.com</code>
+            <button class="copy" type="button" data-copy="zelle">Copy</button>
+          </div>
+          <p class="note">Put the song name in the memo. It should show the name Nicholas Stene before you send.</p>
+        </div>
+      </details>
+
+      <details class="panel" style="text-align:left">
+        <summary>
+          <span>iPhone? Tap to Cash<small>Hold your phone near Nick’s at the booth</small></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <ol>
+            <li>Open <strong>Wallet</strong> and tap your <strong>Apple Cash</strong> card.</li>
+            <li>Tap <strong>Send or Request</strong>, then <strong>Tap to Cash</strong>.</li>
+            <li>Enter the amount, tap <strong>Next</strong>, and double-click the side button.</li>
+            <li>Hold the top of your iPhone near Nick’s phone.</li>
+          </ol>
+          <p class="note">Needs iOS 18 or later and Apple Cash (US only).</p>
+        </div>
+      </details>
+    </div>
+
+    <p style="margin-top:26px"><a href="#" id="another">Request another song</a></p>
+  </section>
+
+  <p class="label">Just want to tip?</p>
+  <div class="stack"><a class="btn" href="/tip/"><span>Tip jar<small>Venmo, Zelle, Tap to Cash</small></span></a></div>
+</main>
+
+<footer>Thank you for the love. <a href="/">djnickstene.com</a></footer>
+
+<script>
+(function () {
+  var KEY = "b874cb1e-8072-4084-a658-06982c3da762";       // Web3Forms (bookings@djnickstene.com)
+  var VENMO = "nick-stene";
+  var TOPIC = "djns-lt2i2ry7nunlxf5p5ocm";                 // ntfy.sh alert channel (booth screen + phone + watch)
+  var q = new URLSearchParams(location.search);
+  var DEMO = q.get("demo") === "1" || window.REQUEST_PREVIEW === true;
+  var EVENT = (q.get("event") || "").replace(/[-_]+/g, " ").trim().slice(0, 60);
+  var started = Date.now();
+  var amt = 0;
+
+  var $ = function (id) { return document.getElementById(id); };
+  if (DEMO) $("demoNote").hidden = false;
+  if (EVENT) { $("eventTag").textContent = EVENT; $("eventTag").hidden = false; }
+
+  // Tip chips
+  var chips = document.querySelectorAll(".chip");
+  chips.forEach(function (c) {
+    c.addEventListener("click", function () {
+      chips.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      c.setAttribute("aria-pressed", "true");
+      amt = Number(c.dataset.amt);
+      $("sendText").textContent = amt ? "Send request + $" + amt + " tip" : "Send request";
+    });
+  });
+
+  function songLine(d) { return d.song + (d.artist ? " by " + d.artist : ""); }
+
+  $("reqForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var d = { song: f.song.value.trim(), artist: f.artist.value.trim(), shout: f.shout.value.trim(), name: f.name.value.trim() };
+    $("err").textContent = "";
+    if (!d.song) { $("err").textContent = "Add the song title first."; f.song.focus(); return; }
+    if (f.website.value || Date.now() - started < 3000) { showDone(d); return; } // quiet spam drop
+
+    var btn = $("sendBtn"); btn.classList.add("pending");
+    try {
+      if (!DEMO) {
+        // 1) Instant alert: Mac, iPhone, Apple Watch and the booth screen (ntfy.sh)
+        var lines = ["\uD83C\uDFB5 " + songLine(d)];
+        if (d.shout) lines.push("\uD83D\uDCE3 " + d.shout);
+        if (d.name) lines.push("\uD83D\uDE4B " + d.name);
+        if (EVENT) lines.push("\uD83D\uDCCD " + EVENT);
+        var r = await fetch("https://ntfy.sh/", {
+          method: "POST",
+          body: JSON.stringify({
+            topic: TOPIC,
+            title: amt ? "$" + amt + " TIP PLEDGED \u00B7 Song request" : (d.shout ? "Request + shoutout" : "Song request"),
+            message: lines.join("\n"),
+            priority: amt ? 5 : 4,
+            tags: amt ? ["moneybag", "tip" + amt] : ["musical_note"]
+          })
+        });
+        if (!r.ok) throw new Error("alert failed");
+        // 2) Email record for tipped requests (Web3Forms, free tier)
+        if (amt) {
+          fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              access_key: KEY, subject: "$" + amt + " REQUEST: " + songLine(d) + (EVENT ? " \u00B7 " + EVENT : ""),
+              from_name: "DJ Nick Stene song requests",
+              Song: d.song, Artist: d.artist || "-", Shoutout: d.shout || "-", From: d.name || "-",
+              "Tip pledged": "$" + amt + " (check Venmo/Zelle)", Event: EVENT || "-", botcheck: ""
+            })
+          }).catch(function () {});
+        }
+      }
+      showDone(d);
+    } catch (err) {
+      $("err").textContent = "That didn’t send. Check your signal and try again, or tell Nick at the booth.";
+    } finally { btn.classList.remove("pending"); }
+  });
+
+  function showDone(d) {
+    $("reqForm").hidden = true; $("done").hidden = false;
+    $("doneSong").textContent = "“" + d.song + "”" + (d.artist ? " · " + d.artist : "");
+    if (amt) {
+      $("doneSub").textContent = "Finish your $" + amt + " tip to move it up the list.";
+      var note = "Song request: " + songLine(d) + (d.name ? " (from " + d.name + ")" : "");
+      $("venmoBtn").href = "https://venmo.com/" + VENMO + "?txn=pay&amount=" + amt + "&note=" + encodeURIComponent(note);
+      $("venmoText").innerHTML = "Tip $" + amt + " with Venmo<small>Song name is already in the note</small>";
+      $("tipBox").hidden = false;
+    } else {
+      $("doneSub").textContent = "Nick has it. No promises, but he’ll try to fit it in.";
+      $("tipBox").hidden = true;
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $("another").addEventListener("click", function (e) {
+    e.preventDefault(); $("reqForm").reset(); chips[0].click();
+    $("done").hidden = true; $("reqForm").hidden = false; started = Date.now(); $("song").focus();
+  });
+
+  // Copy button (same as /tip)
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = $(b.dataset.copy).textContent.trim();
+      var ok = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1800); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, fb); else fb();
+      function fb() { var t = document.createElement("textarea"); t.value = text; t.style.position = "absolute"; t.style.left = "-9999px";
+        document.body.appendChild(t); t.select(); try { document.execCommand("copy"); ok(); } catch (x) {} document.body.removeChild(t); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
