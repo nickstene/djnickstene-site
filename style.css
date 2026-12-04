@@ -130,3 +130,7 @@ footer a { color: var(--muted); }
 /* Trusted by: past clients and venues */
 .client-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; text-align: center; }
 .client-list li { font-size: 13px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+/* Brand icons on the SoundCloud / Instagram buttons (Simple Icons, one colour: follows the text) */
+.btn .brand-icon { flex: none; width: 26px; height: 26px; }
+.btn .brand-icon + span { flex: 1; }
