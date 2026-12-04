@@ -158,3 +158,4 @@ footer a { color: var(--muted); }
 .lb-close { top: 14px; right: 14px; }
 .lb-prev { left: 10px; top: 50%; transform: translateY(-50%); }
 .lb-next { right: 10px; top: 50%; transform: translateY(-50%); }
+.hero .based { display: inline-flex; align-items: center; gap: 7px; margin: 14px 0 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
