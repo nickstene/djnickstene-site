@@ -83,3 +83,38 @@ html[data-theme="dark"] .err { color: #f08f8f; }
 html[data-theme="dark"] input.bad { border-color: #f08f8f; }
 html[data-theme="dark"] .linkhint #linkOk { color: #7fd8a1; }
 html[data-theme="dark"] .copyline { background: var(--soft); }
+
+/* Top-nav icons: note · calendar · $ beside Listen / Book / Tip */
+header.top nav { display: flex; align-items: center; }
+header.top nav a { display: inline-flex; align-items: center; gap: 7px; }
+header.top nav .nav-ic { width: 15px; height: 15px; flex: none; opacity: .85; transition: transform .15s ease; }
+header.top nav a:hover .nav-ic { transform: translateY(-1px); opacity: 1; }
+@media (max-width: 480px) { header.top nav a { gap: 5px; } header.top nav .nav-ic { width: 14px; height: 14px; } }
+
+/* Phones: keep the name, menu and switch on one line */
+header.top .brand { white-space: nowrap; }
+@media (max-width: 440px) {
+  header.top { padding-left: 16px; padding-right: 16px; }
+  header.top .brand { font-size: 12px; letter-spacing: .2em; }
+  header.top nav a { font-size: 12px; letter-spacing: .12em; margin-left: 10px; gap: 4px; }
+  header.top nav .nav-ic { display: inline-block; width: 13px; height: 13px; }
+  .theme-switch.in-nav { margin-left: 10px; width: 50px; height: 26px; padding: 0 5px; }
+  .theme-switch.in-nav .ts-knob { width: 18px; height: 18px; top: 2.5px; left: 2.5px; }
+  html[data-theme="dark"] .theme-switch.in-nav .ts-knob { transform: translateX(24px); }
+}
+@media (max-width: 370px) { header.top nav .nav-ic { display: none; } }
+
+/* Top bar stays put while scrolling (home, book). Full-width paper behind it; a hairline once the page moves. */
+html { scroll-padding-top: 76px; }
+header.top {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--paper);
+  box-shadow: 0 0 0 100vmax var(--paper);
+  clip-path: inset(0 -100vmax);
+  transition: box-shadow .2s ease;
+}
+header.top.stuck {
+  box-shadow: 0 0 0 100vmax var(--paper), 0 1px 0 100vmax rgba(20,20,20,.12);
+  clip-path: inset(0 -100vmax -1px);
+}
+html[data-theme="dark"] header.top.stuck { box-shadow: 0 0 0 100vmax var(--paper), 0 1px 0 100vmax rgba(242,239,233,.14); }

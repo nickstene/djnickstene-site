@@ -35,5 +35,11 @@
     else { b.classList.add("corner"); document.body.appendChild(b); }
     apply(current());
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addButton); else addButton();
+  function watchTop() {
+    var h = document.querySelector("header.top"); if (!h) return;
+    var on = function () { h.classList.toggle("stuck", window.scrollY > 4); };
+    window.addEventListener("scroll", on, { passive: true }); on();
+  }
+  function start() { addButton(); watchTop(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
