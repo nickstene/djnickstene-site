@@ -81,6 +81,7 @@ select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/s
 .songs{counter-reset:s;display:grid;gap:8px}
 .songs input{padding-left:44px}
 .songs .s{position:relative}
+.addmust{margin-top:10px;border:1.5px dashed #cfc9bd;background:#fff;border-radius:999px;padding:10px 16px;min-height:44px;font:inherit;font-weight:600;font-size:15px;color:var(--ink);cursor:pointer}
 .songs .s::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:600;color:var(--muted);font-size:14px}
 .nav{display:flex;gap:10px;justify-content:space-between;padding:18px 0 8px}
 .btn{border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:var(--r);padding:14px 22px;min-height:56px;font-weight:600;font-size:17px;line-height:1;font-family:inherit;cursor:pointer}
@@ -261,6 +262,7 @@ function moment(m){
 }
 
 /* ---------- steps ---------- */
+const mustN = () => { let n = Math.max(10, A.must_n||0); Object.keys(A).forEach(k=>{const m=/^must_(\d+)$/.exec(k); if(m && A[k]) n=Math.max(n,+m[1]+1);}); return n; };
 const STEPS = [
  {id:"basics", name:"Basics", show:()=>true, html:()=>`
   <h2>The basics</h2><p class="lead">Who you are and what we're celebrating.</p>
@@ -333,8 +335,8 @@ const STEPS = [
   ${STYLES.map((s,i)=>`<div class="style"><span>${s}</span><div class="tri" data-style="${esc(s)}">${["love","ok","skip"].map(x=>`<button type="button" data-v="${x}" class="${sv[s]===x?"on":""}" aria-pressed="${sv[s]===x}">${x==="love"?"Love":x==="ok"?"OK":"Skip"}</button>`).join("")}</div></div>`).join("")}</div>
   ${club?"":`
   ${A.type==="corporate"?radios("cocktail","Cocktail and dinner music",[["jazz","Jazz and lounge"],["acoustic","Acoustic covers"],["chill","Chill electronic"],["classics","Sinatra and classics"],["nick","Your pick"]]):""}
-  <div class="f"><div class="lab">Must-plays (up to 10)</div><div class="help">A song title or a Spotify / Apple Music / YouTube link in each line.</div>
-   <div class="songs">${Array.from({length:10},(_,i)=>`<div class="s"><input type="text" name="must_${i}" aria-label="Must-play ${i+1}" value="${v("must_"+i)}"></div>`).join("")}</div></div>
+  <div class="f"><div class="lab">Must-plays</div><div class="help">A song title or a Spotify / Apple Music / YouTube link in each line.</div>
+   <div class="songs">${Array.from({length:mustN()},(_,i)=>`<div class="s"><input type="text" name="must_${i}" aria-label="Must-play ${i+1}" value="${v("must_"+i)}"></div>`).join("")}</div><button type="button" class="addmust" id="addmust">+ Add another song</button></div>
   ${area("dnp","Do-not-play",{help:"Songs, artists or styles to avoid."})}
   ${radios("clean","Clean edits only?",[["yes","Yes"],["no","No"],["some","Only during dinner or while kids are around"]])}
   ${radios("requests","Guest requests",[["yes","Yes, use your judgment"],["list","Only from our must-play list"],["no","No requests"]])}`}`; }},
@@ -373,7 +375,7 @@ function sections(){
   const groups = MOMENTS[mom(A.type||"other")]||[], mrows = [];
   groups.forEach(([,ms])=>ms.forEach(m=>{const k="m_"+m.id; if(A[k+"_skip"]) mrows.push([m.label,"Not doing this"]); else if(m.kind==="set"){const tl=x=>(TIMES.find(t=>t[0]===x)||[,x])[1], from=A[k+"_time"]?tl(A[k+"_time"]):"", to=A[k+"_end"]?tl(A[k+"_end"]):"", when=from&&to?from+" to "+to:from?"from "+from:to?"until "+to:"", sty=(A[k+"_styles"]||[]).join(", "), wh=A[k+"_where"]==="other"?(A[k+"_where_other"]||"Somewhere else"):A[k+"_where"]?(CK_WHERE.find(x=>x[0]===A[k+"_where"])||[,""])[1]:"", r=[wh,when,sty,A[k+"_song"]].filter(Boolean).join(" · "); if(r) mrows.push([m.label,r]);} else if(A[k+"_song"]||A[k+"_time"]) mrows.push([m.label,[(TIMES.find(t=>t[0]===A[k+"_time"])||[,A[k+"_time"]])[1],A[k+"_song"]].filter(Boolean).join(" · ")]);}));
   out.push(["Moments", mrows.concat(pick(["announce","traditions","speakers","mics","brand","honor","mo_notes"]))]);
-  const sty = Object.entries(A.styles||{}), must = Array.from({length:10},(_,i)=>A["must_"+i]).filter(Boolean);
+  const sty = Object.entries(A.styles||{}), must = Array.from({length:mustN()},(_,i)=>A["must_"+i]).filter(Boolean);
   const mus = pick(["vibe"]);
   ["love","ok","skip"].forEach(x=>{const l=sty.filter(([,y])=>y===x).map(([s])=>s); if(l.length) mus.push([x==="love"?"Love":x==="ok"?"OK":"Skip", l.join(", ")]);});
   if (must.length) mus.push(["Must-plays", must.map((s,i)=>(i+1)+". "+s).join("\n")]);
@@ -414,6 +416,7 @@ form.addEventListener("input", e => {
   save();
 });
 form.addEventListener("click", e => {
+  if (e.target.closest("#addmust")) { const n = mustN(); A.must_n = n+1; save(); const sc = scrollY; render(); scrollTo(0,sc); const el = form.querySelector(`input[name="must_${n}"]`); if (el) el.focus(); return; }
   const u = e.target.closest(".use");
   if (u) { if (u.dataset.multi) { const L = (A[u.dataset.k]||"").split("\n").map(x=>x.trim()).filter(Boolean), i = L.indexOf(u.dataset.v); if (i>=0) L.splice(i,1); else L.push(u.dataset.v); A[u.dataset.k] = L.join("\n"); } else A[u.dataset.k] = A[u.dataset.k]===u.dataset.v ? "" : u.dataset.v; save(); const sc = scrollY; render(); scrollTo(0,sc); return; }
   const b = e.target.closest(".tri button");
