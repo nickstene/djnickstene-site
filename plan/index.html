@@ -161,18 +161,16 @@ const SONGS = {
   exit:[S("Love On Top","Beyoncé"),S("September","Earth, Wind & Fire"),S("Signed, Sealed, Delivered (I'm Yours)","Stevie Wonder")],
   birthday:[S("Happy Birthday","Stevie Wonder"),S("Birthday","The Beatles"),S("In Da Club","50 Cent"),S("Birthday","Katy Perry"),S("Birthday Girl","Lizzo"),S("Happy Birthday","Altered Images"),S("B-Day Song","Madonna"),S("16 Candles","The Crests")],
   arrival:[S("I Gotta Feeling","Black Eyed Peas"),S("Celebration","Kool & The Gang"),S("Uptown Funk","Mark Ronson ft. Bruno Mars"),S("Raise Your Glass","P!nk")],
-  peak:[S("Mr. Brightside","The Killers"),S("Yeah!","Usher ft. Lil Jon & Ludacris"),S("Levels","Avicii"),S("Don't Stop Me Now","Queen")],
   sunset:[S("Sunset Lover","Petit Biscuit"),S("Three Little Birds","Bob Marley & The Wailers"),S("Here Comes the Sun","The Beatles")],
-  awards:[S("Eye of the Tiger","Survivor"),S("Celebration","Kool & The Gang"),S("Feel It Still","Portugal. The Man")],
-  turn:[S("Uptown Funk","Mark Ronson ft. Bruno Mars"),S("Get Lucky","Daft Punk ft. Pharrell Williams"),S("I Gotta Feeling","Black Eyed Peas")]
+  awards:[S("Eye of the Tiger","Survivor"),S("Celebration","Kool & The Gang"),S("Feel It Still","Portugal. The Man")]
 };
 const M = (id,label,note,kind) => ({id,label,note,kind});
 const MOMENTS = {
   wedding:[
     ["Ceremony (if I'm playing it)",[M("prelude","Guest arrival","Guests arrive over 20 to 30 minutes, so pick a few: each one plays in turn.","multi"),M("processional","Wedding party processional"),M("bride","Bride's entrance"),M("recessional","Recessional (just married!)")]],
-    ["Reception",[M("cocktail","Cocktail hour",null,"set"),M("entrance","Grand entrance","Pick one for everyone, or one for the wedding party and one for the two of you.","multi"),M("toasts","Welcome and toasts","No song needed: I fade the music down and hand over the mic. Who speaks goes in the box below.","talk"),M("dinner","Dinner",null,"set"),M("first","First dance"),M("father","Father–daughter or parent dance"),M("mother","Mother–son dance"),M("party","Wedding party dance"),M("cake","Cake cutting"),M("bouquet","Bouquet toss"),M("garter","Garter toss"),M("anniv","Money or anniversary dance","Pick as many as you like: each one you pick plays in turn.","multi"),M("last","Last dance"),M("exit","Exit or send-off (sparklers, boat, car)")]]],
-  party:[["Your night",[M("arrival","Arrival or surprise moment"),M("toasts","Toasts or speeches","No song needed: I fade the music down and hand over the mic.","talk"),M("birthday","Cake or birthday song","Pick a version, or choose the sing-along: the music drops and I lead the room."),M("peak","Peak time","When should the dance floor hit its high? Put the time, and add the songs you want right then.","multi"),M("sunset","Sunset moment","A song for the sun going down, or leave it to me."),M("last","Last song")]]],
-  corporate:[["Agenda",[M("speeches","Speeches or presentations","No song during the talks: I fade down for each speaker and bring the music back between them. Walk-up songs go in the next box.","talk"),M("awards","Awards or walk-up music","Add a walk-up song for each award or speaker, in order.","multi"),M("turn","When it turns into a party")]]],
+    ["Reception",[M("cocktail","Cocktail hour",null,"set"),M("entrance","Grand entrance","Pick one for everyone, or one for the wedding party and one for the two of you.","multi"),M("toasts","Welcome and toasts","No song needed: I fade the music down and hand over the mic. Who speaks goes in the box below.","talk"),M("dinner","Dinner",null,"set"),M("first","First dance"),M("father","Father–daughter or parent dance"),M("mother","Mother–son dance"),M("party","Wedding party dance"),M("cake","Cake cutting"),M("bouquet","Bouquet toss"),M("garter","Garter toss"),M("anniv","Money or anniversary dance","Pick as many as you like: each one you pick plays in turn.","multi"),M("peak","Peak dance floor",null,"set"),M("last","Last dance"),M("exit","Exit or send-off (sparklers, boat, car)")]]],
+  party:[["Your night",[M("arrival","Arrival or surprise moment"),M("toasts","Toasts or speeches","No song needed: I fade the music down and hand over the mic.","talk"),M("birthday","Cake or birthday song","Pick a version, or choose the sing-along: the music drops and I lead the room."),M("peak","Peak time",null,"set"),M("sunset","Sunset moment","A song for the sun going down, or leave it to me."),M("last","Last song")]]],
+  corporate:[["Agenda",[M("speeches","Speeches or presentations","No song during the talks: I fade down for each speaker and bring the music back between them. Walk-up songs go in the next box.","talk"),M("awards","Awards or walk-up music","Add a walk-up song for each award or speaker, in order.","multi"),M("peak","When it turns into a party",null,"set")]]],
   none:[]
 };
 const STYLES = ["Top 40 and pop","Hip-hop and R&B","House and dance","Afro house","Soca and dancehall","Reggae","Latin","Funk, disco and Motown","80s","90s","2000s","Classic rock","Alternative and new wave","Country","Jazz and lounge","Chill and downtempo"];
@@ -207,10 +205,17 @@ const sp = s => "https://open.spotify.com/search/"+encodeURIComponent(s.a+" "+s.
 const am = s => "https://music.apple.com/us/search?term="+encodeURIComponent(s.a+" "+s.t);
 const SETS = {
   cocktail:{styles:["Trip hop","Downtempo electronica","Chill house","Nu-jazz and lounge","Acoustic and soul","Nick's pick"], note:"Cocktail hour is a set, not one song: I play a mix in the styles you pick for the whole stretch, usually trip hop and downtempo electronica.", ph:"e.g. Massive Attack, Bonobo, Thievery Corporation"},
+  peak:t=>{const P={
+    wedding:{styles:["Throwbacks (80s, 90s, 2000s)","Top 40 and pop","Hip-hop and R&B","Funk, disco and Motown","House and dance","Latin and reggaeton","Soca and dancehall","Rock anthems and singalongs","Country","Nick's pick"],note:"This is when the dance floor goes off. Pick the styles you want when everyone's up and dancing.",ph:"e.g. Mr. Brightside – The Killers, Levitating – Dua Lipa"},
+    private:{styles:["Top 40 and pop","Hip-hop and R&B","Throwbacks (80s, 90s, 2000s)","House and dance","Afro house and Afrobeats","Latin and reggaeton","Soca and dancehall","Nick's pick"],note:"The biggest moment of the night, when everyone's dancing. Pick the styles that get your crowd going.",ph:"e.g. Yeah! – Usher, or a playlist link"},
+    villa:{styles:["Afro house and Afrobeats","Deep and tech house","Nu-disco and funky house","Hip-hop and R&B","Soca and dancehall","Latin and reggaeton","Throwbacks (80s, 90s, 2000s)","Nick's pick"],note:"When the villa turns into a dance floor. Pick the styles that get your crowd going.",ph:"e.g. Black Coffee, Keinemusik, or a playlist link"},
+    yacht:{styles:["Tropical and summer house","House","Afro house and Afrobeats","Tech house","Jungle and drum and bass","Soca and dancehall","Latin and reggaeton","Hip-hop remixes","Reggae","Nick's pick"],note:"On a boat the peak usually hits mid-cruise. Pick the styles that get your crowd going.",ph:"e.g. Keinemusik, Bad Bunny, Machel Montano"},
+    corporate:{styles:["Pop hits","Funk, disco and soul","Throwbacks (80s, 90s, 2000s)","House and dance","Hip-hop (clean edits)","Rock classics","Latin","Nick's pick"],note:"When the program wraps and the dancing starts. Pick the styles that fit your crowd.",ph:"e.g. September – Earth, Wind & Fire, 24K Magic – Bruno Mars"}};
+    return Object.assign({lab:"Must-play songs, artists or a playlist link"}, P[t]||P.private);},
   dinner:{styles:["Love songs and ballads","Classic soul and Motown","R&B slow jams","Jazz standards","Acoustic covers","Bossa nova and Latin lounge","Island and lovers rock","Nick's pick"], note:"Dinner is a set, not one song: warm music, low enough to talk over, in the styles you pick, building toward the dancing.", ph:"e.g. Etta James, Sade, Norah Jones"}
 };
 function setMoment(m){
-  const k = "m_"+m.id, off = A[k+"_skip"], cur = A[k+"_styles"]||[], S = SETS[m.id];
+  const k = "m_"+m.id, off = A[k+"_skip"], cur = A[k+"_styles"]||[], S = typeof SETS[m.id]==="function" ? SETS[m.id](A.type) : SETS[m.id];
   return `<div class="moment ${off?"off":""}" data-m="${k}">
     <div class="top"><b>${m.label}</b><label class="skip"><input type="checkbox" name="${k}_skip" ${off?"checked":""}><span class="box"></span>We're not doing this</label></div>
     <p class="note">${S.note}</p>
@@ -219,7 +224,7 @@ function setMoment(m){
     <label class="fl" for="${k}_end">Ends <span>(optional)</span></label><div class="when">${timeSel(k+"_end")}</div>
     </div>
     <div class="f" style="margin-top:14px"><div class="fl">Styles <span>(pick any)</span></div><div class="chips">${S.styles.map(l=>`<label class="chip"><input type="checkbox" name="${k}_styles" value="${esc(l)}" ${cur.includes(l)?"checked":""}>${esc(l)}</label>`).join("")}</div></div>
-    <div class="fields"><label class="fl" for="${k}_song">Artists you love or a playlist link <span>(optional)</span></label><textarea class="song" id="${k}_song" name="${k}_song" rows="2" placeholder="${esc(S.ph)}">${esc(A[k+"_song"]||"")}</textarea></div>
+    <div class="fields"><label class="fl" for="${k}_song">${S.lab||"Artists you love or a playlist link"} <span>(optional)</span></label><textarea class="song" id="${k}_song" name="${k}_song" rows="2" placeholder="${esc(S.ph)}">${esc(A[k+"_song"]||"")}</textarea></div>
   </div>`;
 }
 function talkMoment(m){
