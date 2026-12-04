@@ -144,6 +144,7 @@ const mom = t => t==="wedding"?"wedding":t==="corporate"?"corporate":t==="club"?
 
 const S = (t,a,star) => ({t,a,star});
 const SONGS = {
+  anniv:[S("Can't Buy Me Love","The Beatles"),S("Money (That's What I Want)","Barrett Strong"),S("For the Love of Money","The O'Jays"),S("Can't Help Falling in Love","Elvis Presley"),S("At Last","Etta James"),S("Unforgettable","Nat King Cole")],
   prelude:[S("River Flows in You","Yiruma"),S("Songbird","Fleetwood Mac")],
   processional:[S("Canon in D","Pachelbel"),S("Spring (The Four Seasons)","Vivaldi"),S("Sea of Love","Cat Power")],
   bride:[S("A Thousand Years","Christina Perri"),S("Bridal Chorus","Wagner"),S("Turning Page","Sleeping at Last")],
@@ -165,7 +166,7 @@ const M = (id,label,note,kind) => ({id,label,note,kind});
 const MOMENTS = {
   wedding:[
     ["Ceremony (if I'm playing it)",[M("prelude","Guest arrival"),M("processional","Wedding party processional"),M("bride","Bride's entrance"),M("recessional","Recessional (just married!)")]],
-    ["Reception",[M("cocktail","Cocktail hour",null,"set"),M("entrance","Grand entrance"),M("toasts","Welcome and toasts","No song needed: I fade the music down and hand over the mic. Who speaks goes in the box below.","talk"),M("dinner","Dinner",null,"set"),M("first","First dance"),M("father","Father–daughter or parent dance"),M("mother","Mother–son dance"),M("party","Wedding party dance"),M("cake","Cake cutting"),M("bouquet","Bouquet toss"),M("garter","Garter toss"),M("anniv","Money or anniversary dance"),M("last","Last dance"),M("exit","Exit or send-off (sparklers, boat, car)")]]],
+    ["Reception",[M("cocktail","Cocktail hour",null,"set"),M("entrance","Grand entrance"),M("toasts","Welcome and toasts","No song needed: I fade the music down and hand over the mic. Who speaks goes in the box below.","talk"),M("dinner","Dinner",null,"set"),M("first","First dance"),M("father","Father–daughter or parent dance"),M("mother","Mother–son dance"),M("party","Wedding party dance"),M("cake","Cake cutting"),M("bouquet","Bouquet toss"),M("garter","Garter toss"),M("anniv","Money or anniversary dance","Pick as many as you like: each one you pick plays in turn.","multi"),M("last","Last dance"),M("exit","Exit or send-off (sparklers, boat, car)")]]],
   party:[["Your night",[M("arrival","Arrival or surprise moment"),M("toasts","Toasts or speeches","No song needed: I fade the music down and hand over the mic.","talk"),M("birthday","Cake or birthday song","Pick a version, or choose the sing-along: the music drops and I lead the room."),M("peak","Peak time","When should the dance floor hit its high? Put the time."),M("sunset","Sunset moment (villa or yacht)","A song for the sun going down, or leave it to me."),M("last","Last song")]]],
   corporate:[["Agenda",[M("speeches","Speeches or presentations"),M("awards","Awards or walk-up music"),M("turn","When it turns into a party")]]],
   none:[]
@@ -231,15 +232,15 @@ function moment(m){
   if (m.kind==="set") return setMoment(m);
   if (m.kind==="talk") return talkMoment(m);
   const k = "m_"+m.id, cur = A[k+"_song"]||"", off = A[k+"_skip"];
-  const sugs = SONGS[m.id]||[];
+  const sugs = SONGS[m.id]||[], multi = m.kind==="multi", picked = l => multi ? cur.split("\n").map(x=>x.trim()).includes(l) : cur===l;
   return `<div class="moment ${off?"off":""}" data-m="${k}">
     <div class="top"><b>${m.label}</b><label class="skip"><input type="checkbox" name="${k}_skip" ${off?"checked":""}><span class="box"></span>We're not doing this</label></div>
     <div class="fields">
     <label class="fl" for="${k}_time">What time? <span>(optional)</span></label><div class="when">${timeSel(k+"_time")}</div>
-    <label class="fl" for="${k}_song">Song <span>(type a song name, paste a link, or tap a suggestion below)</span></label><textarea class="song" id="${k}_song" name="${k}_song" rows="2" placeholder="e.g. At Last – Etta James">${esc(cur)}</textarea>
+    <label class="fl" for="${k}_song">${multi?"Songs":"Song"} <span>(${multi?"one per line: type, paste a link, or add from the suggestions below":"type a song name, paste a link, or tap a suggestion below"})</span></label><textarea class="song" id="${k}_song" name="${k}_song" rows="${multi?3:2}" placeholder="e.g. At Last – Etta James">${esc(cur)}</textarea>
     </div>
     ${m.note?`<p class="note">${m.note}</p>`:""}
-    ${sugs.length?`<ul class="sugs">${sugs.map(s=>{const label=`${s.t} – ${s.a}`;return `<li><span class="t">${s.star?'<span class="star" title="Nick\'s signature pick">★ </span>':""}${esc(s.t)} <small>${esc(s.a)}</small></span><a class="ls" href="${yt(s)}" target="_blank" rel="noopener">YouTube</a><a class="ls" href="${sp(s)}" target="_blank" rel="noopener">Spotify</a><a class="ls" href="${am(s)}" target="_blank" rel="noopener">Apple</a><button type="button" class="use ${cur===label?"picked":""}" data-k="${k}_song" data-v="${esc(label)}">${cur===label?"✓ Chosen":"Use this song"}</button></li>`;}).join("")}</ul>`:""}
+    ${sugs.length?`<ul class="sugs">${sugs.map(s=>{const label=`${s.t} – ${s.a}`;return `<li><span class="t">${s.star?'<span class="star" title="Nick\'s signature pick">★ </span>':""}${esc(s.t)} <small>${esc(s.a)}</small></span><a class="ls" href="${yt(s)}" target="_blank" rel="noopener">YouTube</a><a class="ls" href="${sp(s)}" target="_blank" rel="noopener">Spotify</a><a class="ls" href="${am(s)}" target="_blank" rel="noopener">Apple</a><button type="button" class="use ${picked(label)?"picked":""}" data-k="${k}_song" data-v="${esc(label)}" ${multi?'data-multi="1"':""}>${picked(label)?"✓ Chosen":multi?"Add this song":"Use this song"}</button></li>`;}).join("")}</ul>`:""}
   </div>`;
 }
 
@@ -395,7 +396,7 @@ form.addEventListener("input", e => {
 });
 form.addEventListener("click", e => {
   const u = e.target.closest(".use");
-  if (u) { A[u.dataset.k] = A[u.dataset.k]===u.dataset.v ? "" : u.dataset.v; save(); const sc = scrollY; render(); scrollTo(0,sc); return; }
+  if (u) { if (u.dataset.multi) { const L = (A[u.dataset.k]||"").split("\n").map(x=>x.trim()).filter(Boolean), i = L.indexOf(u.dataset.v); if (i>=0) L.splice(i,1); else L.push(u.dataset.v); A[u.dataset.k] = L.join("\n"); } else A[u.dataset.k] = A[u.dataset.k]===u.dataset.v ? "" : u.dataset.v; save(); const sc = scrollY; render(); scrollTo(0,sc); return; }
   const b = e.target.closest(".tri button");
   if (b) { const s = b.parentElement.dataset.style; A.styles = A.styles||{}; A.styles[s] = A.styles[s]===b.dataset.v ? undefined : b.dataset.v; [...b.parentElement.children].forEach(x=>{const on=A.styles[s]===x.dataset.v; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on);}); save(); }
 });
