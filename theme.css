@@ -1,17 +1,25 @@
 /* Dark mode for djnickstene.com — loaded after each page's own styles.
    Same look at night: near-black paper, warm off-white ink, the gold accent a touch brighter. */
 
-/* Sun/moon button, bottom-right on every page */
-.theme-toggle {
-  position: fixed; right: 16px; bottom: 16px; z-index: 50;
-  width: 48px; height: 48px; border-radius: 50%;
-  display: grid; place-items: center; cursor: pointer;
+/* Dark mode switch: sun · moon pill, top-right of every page */
+.theme-switch {
+  position: relative; display: inline-flex; align-items: center; justify-content: space-between;
+  width: 58px; height: 30px; padding: 0 7px; border-radius: 999px; cursor: pointer;
   border: 1.5px solid var(--ink, #141414); background: var(--paper, #fdfcfa); color: var(--ink, #141414);
-  box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  vertical-align: middle; flex: none;
 }
-.theme-toggle:hover { background: var(--soft, #f1eee8); }
-.theme-toggle:focus-visible { outline: 3px solid var(--accent, #b08d57); outline-offset: 2px; }
-@media print { .theme-toggle { display: none; } }
+.theme-switch .ts-icon { display: grid; place-items: center; opacity: .55; }
+.theme-switch .ts-knob {
+  position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%;
+  background: var(--ink, #141414); transition: transform .2s ease;
+}
+html[data-theme="dark"] .theme-switch .ts-knob { transform: translateX(28px); }
+.theme-switch:focus-visible { outline: 3px solid var(--accent, #b08d57); outline-offset: 2px; }
+.theme-switch.in-nav { margin-left: 18px; }
+.theme-switch.corner { position: absolute; top: 18px; right: 20px; z-index: 50; }
+@media (max-width: 400px) { .theme-switch.in-nav { margin-left: 12px; } }
+@media (prefers-reduced-motion: reduce) { .theme-switch .ts-knob { transition: none; } }
+@media print { .theme-switch { display: none; } }
 
 html[data-theme="dark"] {
   color-scheme: dark;
