@@ -31,6 +31,10 @@
 .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .chip[aria-pressed="true"] small { color: #d9d9d9; }
 .chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.or { display:flex; align-items:center; gap:14px; margin: 2px 0 14px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; }
+.or::before, .or::after { content:""; flex:1; height:1px; background: var(--line); opacity:.25; }
+.linkhint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.linkhint #linkOk { color: #2e7d4f; font-weight: 600; }
 .hint { font-size: 14px; color: var(--muted); margin: 8px 0 0; text-align: center; }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .err { color: #a33; font-size: 14px; margin: 10px 0 0; text-align: center; min-height: 1em; }
@@ -42,6 +46,8 @@
 .done .sub { color: var(--muted); margin: 0 0 24px; font-size: 15px; }
 [hidden] { display: none !important; }
 </style>
+<link rel="stylesheet" href="/theme.css?v=1">
+<script src="/theme.js?v=1"></script>
 </head>
 <body>
 <main class="wrap">
@@ -61,12 +67,18 @@
     <div class="two">
       <div class="field">
         <label for="song">Song</label>
-        <input id="song" name="song" required autocomplete="off" placeholder="Song title" maxlength="120">
+        <input id="song" name="song" autocomplete="off" placeholder="Song title" maxlength="120">
       </div>
       <div class="field">
         <label for="artist">Artist <small>(optional)</small></label>
         <input id="artist" name="artist" autocomplete="off" placeholder="Who sings it" maxlength="120">
       </div>
+    </div>
+    <p class="or"><span>or</span></p>
+    <div class="field">
+      <label for="link">Link to the exact version</label>
+      <input id="link" name="link" type="url" inputmode="url" autocomplete="off" maxlength="300" placeholder="Paste an Apple Music, Spotify or YouTube link">
+      <p class="linkhint">In the app, tap <strong>Share</strong> › <strong>Copy Link</strong>, then paste it here. <span id="linkOk"></span></p>
     </div>
     <div class="field">
       <label for="shout">Shoutout or dedication <small>(optional)</small></label>
@@ -176,14 +188,29 @@
     });
   });
 
-  function songLine(d) { return d.song + (d.artist ? " by " + d.artist : ""); }
+  function musicApp(u) {
+    try {
+      var h = new URL(u).hostname.replace(/^www\.|^m\./, "");
+      if (h === "music.apple.com") return "Apple Music";
+      if (h === "open.spotify.com" || h === "spotify.link") return "Spotify";
+      if (h === "youtube.com" || h === "music.youtube.com" || h === "youtu.be") return "YouTube";
+    } catch (e) {}
+    return "";
+  }
+  $("link").addEventListener("input", function () {
+    var a = musicApp(this.value.trim()); $("linkOk").textContent = a ? "\u2713 " + a + " link" : "";
+  });
+
+  function songLine(d) { return d.song ? d.song + (d.artist ? " by " + d.artist : "") : musicApp(d.link) + " link"; }
 
   $("reqForm").addEventListener("submit", async function (e) {
     e.preventDefault();
     var f = e.target;
     var d = { song: f.song.value.trim(), artist: f.artist.value.trim(), shout: f.shout.value.trim(), name: f.name.value.trim() };
     $("err").textContent = "";
-    if (!d.song) { $("err").textContent = "Add the song title first."; f.song.focus(); return; }
+    d.link = f.link.value.trim();
+    if (!d.song && !d.link) { $("err").textContent = "Add a song title, or paste a link to it."; f.song.focus(); return; }
+    if (d.link && !musicApp(d.link)) { $("err").textContent = "That link isn’t from Apple Music, Spotify or YouTube. Check it, or type the song title instead."; f.link.focus(); return; }
     if (f.website.value || Date.now() - started < 3000) { showDone(d); return; } // quiet spam drop
 
     var btn = $("sendBtn"); btn.classList.add("pending");
@@ -194,6 +221,7 @@
         if (d.shout) lines.push("\uD83D\uDCE3 " + d.shout);
         if (d.name) lines.push("\uD83D\uDE4B " + d.name);
         if (EVENT) lines.push("\uD83D\uDCCD " + EVENT);
+        if (d.link) lines.push("\uD83D\uDD17 " + d.link);
         var r = await fetch("https://ntfy.sh/", {
           method: "POST",
           body: JSON.stringify({
@@ -201,7 +229,8 @@
             title: amt ? "$" + amt + " TIP PLEDGED \u00B7 Song request" : (d.shout ? "Request + shoutout" : "Song request"),
             message: lines.join("\n"),
             priority: amt ? 5 : 4,
-            tags: amt ? ["moneybag", "tip" + amt] : ["musical_note"]
+            tags: amt ? ["moneybag", "tip" + amt] : ["musical_note"],
+            click: d.link || undefined
           })
         });
         if (!r.ok) throw new Error("alert failed");
@@ -213,7 +242,7 @@
             body: JSON.stringify({
               access_key: KEY, subject: "$" + amt + " REQUEST: " + songLine(d) + (EVENT ? " \u00B7 " + EVENT : ""),
               from_name: "DJ Nick Stene song requests",
-              Song: d.song, Artist: d.artist || "-", Shoutout: d.shout || "-", From: d.name || "-",
+              Song: d.song, Artist: d.artist || "-", "Song link": d.link || "-", Shoutout: d.shout || "-", From: d.name || "-",
               "Tip pledged": "$" + amt + " (check Venmo/Zelle)", Event: EVENT || "-", botcheck: ""
             })
           }).catch(function () {});
@@ -227,7 +256,7 @@
 
   function showDone(d) {
     $("reqForm").hidden = true; $("done").hidden = false;
-    $("doneSong").textContent = "“" + d.song + "”" + (d.artist ? " · " + d.artist : "");
+    $("doneSong").textContent = d.song ? "“" + d.song + "”" + (d.artist ? " · " + d.artist : "") + (d.link ? " (" + musicApp(d.link) + " link sent)" : "") : "Your " + musicApp(d.link) + " link";
     if (amt) {
       $("doneSub").textContent = "Finish your $" + amt + " tip to move it up the list.";
       var note = "Song request: " + songLine(d) + (d.name ? " (from " + d.name + ")" : "");

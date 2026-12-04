@@ -1,0 +1,77 @@
+/* Dark mode for djnickstene.com — loaded after each page's own styles.
+   Same look at night: near-black paper, warm off-white ink, the gold accent a touch brighter. */
+
+/* Sun/moon button, bottom-right on every page */
+.theme-toggle {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50;
+  width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  border: 1.5px solid var(--ink, #141414); background: var(--paper, #fdfcfa); color: var(--ink, #141414);
+  box-shadow: 0 4px 14px rgba(0,0,0,.18);
+}
+.theme-toggle:hover { background: var(--soft, #f1eee8); }
+.theme-toggle:focus-visible { outline: 3px solid var(--accent, #b08d57); outline-offset: 2px; }
+@media print { .theme-toggle { display: none; } }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f2efe9; --muted: #a9a49b; --paper: #121212; --soft: #262422; --line: #f2efe9; --accent: #d6b37a;
+}
+html[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
+
+/* White surfaces become charcoal */
+html[data-theme="dark"] .btn, html[data-theme="dark"] details.panel, html[data-theme="dark"] .copy,
+html[data-theme="dark"] .chip, html[data-theme="dark"] .card, html[data-theme="dark"] .dest,
+html[data-theme="dark"] .dest .box, html[data-theme="dark"] .steps button, html[data-theme="dark"] .moment,
+html[data-theme="dark"] .moment .skip, html[data-theme="dark"] .moment .skip .box,
+html[data-theme="dark"] .sugs a.ls, html[data-theme="dark"] .use, html[data-theme="dark"] .tri button,
+html[data-theme="dark"] .review,
+html[data-theme="dark"] input[type=text], html[data-theme="dark"] input[type=email], html[data-theme="dark"] input[type=tel],
+html[data-theme="dark"] input[type=date], html[data-theme="dark"] input[type=time], html[data-theme="dark"] input[type=number],
+html[data-theme="dark"] input[type=url], html[data-theme="dark"] input:not([type]), html[data-theme="dark"] textarea,
+html[data-theme="dark"] .req input, html[data-theme="dark"] .req textarea {
+  background-color: #1d1c1a; color: var(--ink);
+}
+html[data-theme="dark"] .btn:hover, html[data-theme="dark"] .sugs a.ls:hover { background-color: var(--soft); }
+html[data-theme="dark"] select {
+  background: #1d1c1a url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 fill=%27none%27 stroke=%27%23f2efe9%27 stroke-width=%272%27%3E%3Cpath d=%27m4 6 4 4 4-4%27/%3E%3C/svg%3E") no-repeat right 14px center;
+  color: var(--ink);
+}
+
+/* Soft borders */
+html[data-theme="dark"] .card, html[data-theme="dark"] .dest, html[data-theme="dark"] .steps button,
+html[data-theme="dark"] .chip, html[data-theme="dark"] .moment, html[data-theme="dark"] .moment .skip,
+html[data-theme="dark"] .sugs a.ls, html[data-theme="dark"] .tri, html[data-theme="dark"] .review,
+html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { border-color: #44413c; }
+html[data-theme="dark"] .dest .box, html[data-theme="dark"] .moment .skip .box { border-color: #8a8478; }
+html[data-theme="dark"] .steps { border-bottom-color: #2c2a27; }
+html[data-theme="dark"] .sugs, html[data-theme="dark"] .sugs li { border-color: #34312d; }
+html[data-theme="dark"] .style { border-bottom-color: #2c2a27; }
+html[data-theme="dark"] .tri button + button { border-left-color: #34312d; }
+html[data-theme="dark"] .moment.off { background: #171615; }
+
+/* "Selected / primary" pieces flip to light-on-dark */
+html[data-theme="dark"] .btn.primary, html[data-theme="dark"] .go, html[data-theme="dark"] .steps button.on,
+html[data-theme="dark"] .use.picked, html[data-theme="dark"] .tri button.on[data-v=love],
+html[data-theme="dark"] .card:has(input:checked), html[data-theme="dark"] .chip:has(input:checked),
+html[data-theme="dark"] .chip[aria-pressed="true"], html[data-theme="dark"] .copy:hover {
+  background: var(--ink); border-color: var(--ink); color: #121212;
+}
+html[data-theme="dark"] .btn.primary:hover { background: #ffffff; }
+html[data-theme="dark"] .btn.primary small, html[data-theme="dark"] .chip[aria-pressed="true"] small,
+html[data-theme="dark"] .card:has(input:checked) small { color: #3a3835; }
+html[data-theme="dark"] .dest:has(input:checked) .box, html[data-theme="dark"] .moment .skip:has(input:checked) .box {
+  background: var(--ink); border-color: var(--ink);
+}
+html[data-theme="dark"] .dest:has(input:checked) .box::after,
+html[data-theme="dark"] .moment .skip:has(input:checked) .box::after { border-color: #121212; }
+html[data-theme="dark"] .tri button.on[data-v=skip] { background: #3a2222; color: #f0b9b9; }
+
+/* Messages and small accents */
+html[data-theme="dark"] .msg.ok { background: #1c2a1d; }
+html[data-theme="dark"] .msg.warn { background: #2d2617; }
+html[data-theme="dark"] .msg.err, html[data-theme="dark"] .msg.err2 { background: #2f1b1b; }
+html[data-theme="dark"] .err { color: #f08f8f; }
+html[data-theme="dark"] input.bad { border-color: #f08f8f; }
+html[data-theme="dark"] .linkhint #linkOk { color: #7fd8a1; }
+html[data-theme="dark"] .copyline { background: var(--soft); }

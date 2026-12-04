@@ -43,6 +43,7 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
 .badge.pledge { background:#3a2f12; color:var(--gold); }
 .badge.ok { background:var(--green); color:#000; }
 .actions { display:flex; flex-direction:column; gap:8px; align-items:stretch; }
+.openbtn { display:flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; border-radius:12px; border:1.5px solid #6a8cff; color:#cfd9ff; text-decoration:none; font-weight:600; font-size:15px; white-space:nowrap; }
 .empty { color:var(--muted); padding:22px; border:1.5px dashed var(--line); border-radius:16px; text-align:center; }
 .donelist .card { opacity:.45; }
 .overlay { position:fixed; inset:0; z-index:20; background:rgba(0,0,0,.9); display:flex; align-items:center; justify-content:center; padding:24px; }
@@ -96,6 +97,12 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const lineAfter = (lines, mark) => { const l = lines.find((x) => x.startsWith(mark)); return l ? l.slice(mark.length).trim() : ""; };
 
+  function safeLink(u) {
+    try { const x = new URL(u); const h = x.hostname.replace(/^www\.|^m\./, "");
+      const app = h === "music.apple.com" ? "Apple Music" : (h === "open.spotify.com" || h === "spotify.link") ? "Spotify"
+        : (h === "youtube.com" || h === "music.youtube.com" || h === "youtu.be") ? "YouTube" : "";
+      return app && x.protocol === "https:" ? { url: x.href, app } : null; } catch (e) { return null; }
+  }
   function parse(m) {
     const tags = m.tags || [];
     const lines = (m.message || "").split("\n");
@@ -107,7 +114,7 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
     const songRaw = lineAfter(lines, "\u{1F3B5}");
     const parts = songRaw.split(" by ");
     return { kind: "req", id: m.id, time: m.time, line: songRaw, song: parts[0], artist: parts.slice(1).join(" by "),
-      shout: lineAfter(lines, "\u{1F4E3}"), name: lineAfter(lines, "\u{1F64B}"), event: lineAfter(lines, "\u{1F4CD}"),
+      shout: lineAfter(lines, "\u{1F4E3}"), name: lineAfter(lines, "\u{1F64B}"), event: lineAfter(lines, "\u{1F4CD}"), link: safeLink(lineAfter(lines, "\u{1F517}")),
       pledge: tipTag ? Number(tipTag.slice(3)) : 0, paid: 0, test: tags.includes("test") };
   }
 
@@ -139,7 +146,7 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
       ${it.shout ? `<div class="shout">${esc(it.shout)}</div>` : ""}
       <div class="meta">${esc(it.name || "Guest")} · ${when}${it.event ? " · " + esc(it.event) : ""}${it.test ? " · TEST" : ""}</div></div>
       <div class="actions">${isDone ? `<button type="button" data-act="undo">Undo</button>` :
-        `<button type="button" class="go" data-act="done">Played</button><button type="button" data-act="skip">Skip</button>`}</div></div>`;
+        `${it.link ? `<a class="openbtn" href="${esc(it.link.url)}" target="_blank" rel="noopener">Open song · ${esc(it.link.app)}</a>` : ""}<button type="button" class="go" data-act="done">Played</button><button type="button" data-act="skip">Skip</button>`}</div></div>`;
   }
 
   let fresh = new Set();
