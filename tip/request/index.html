@@ -97,7 +97,7 @@
 
     <p class="label" style="margin-top:22px">Move it up the list</p>
     <div class="chips" role="group" aria-label="Tip amount">
-      <button type="button" class="chip" data-amt="0" aria-pressed="true">$0<small>just ask</small></button>
+      <button type="button" class="chip" data-amt="0" aria-pressed="true">$0<small>when it fits</small></button>
       <button type="button" class="chip" data-amt="5" aria-pressed="false">$5<small>moves it up</small></button>
       <button type="button" class="chip" data-amt="10" aria-pressed="false">$10<small>top of the list</small></button>
       <button type="button" class="chip" data-amt="25" data-custom="1" aria-pressed="false">$25+<small>next up</small></button>
@@ -106,7 +106,7 @@
       <label for="customAmt">Your tip for next up (from $25)</label>
       <div class="amt-box"><span>$</span><input id="customAmt" type="number" inputmode="numeric" min="25" max="5000" step="1" value="25"></div>
     </div>
-    <p class="hint">Tipped requests go to the top of Nick’s list.</p>
+    <p class="hint">Free requests play when they fit the flow of the night. Tipped requests jump the list, and $25+ plays next. If a song doesn’t fit the room, your tip comes back.</p>
 
     <div style="margin-top:22px">
       <button class="btn primary" id="sendBtn" type="submit">
@@ -122,7 +122,7 @@
   <section class="done" id="done" hidden>
     <h2>Request sent</h2>
     <p class="song" id="doneSong"></p>
-    <p class="sub" id="doneSub">Nick has it. No promises, but he’ll try to fit it in.</p>
+    <p class="sub" id="doneSub">Nick has it. Free requests play when they fit the flow of the night.</p>
 
     <div class="stack" id="tipBox" hidden>
       <a class="btn primary" id="venmoBtn" href="https://venmo.com/u/nick-stene">
@@ -281,7 +281,7 @@
       $("venmoText").innerHTML = "Tip $" + amt + " with Venmo<small>Song name is already in the note</small>";
       $("tipBox").hidden = false;
     } else {
-      $("doneSub").textContent = "Nick has it. No promises, but he’ll try to fit it in.";
+      $("doneSub").textContent = "Nick has it. Free requests play when they fit the flow of the night.";
       $("tipBox").hidden = true;
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
