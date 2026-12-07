@@ -31,7 +31,16 @@
 .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .chip[aria-pressed="true"] small { color: #d9d9d9; }
 .custom-amt { margin-top: 12px; }
-.custom-amt label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.custom-amt .label-sm { display: block; font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.amts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.amts .chip { min-height: 48px; font-size: 16px; }
+.amt-box { margin-top: 10px; }
+.amt-box input::-webkit-outer-spin-button, .amt-box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.amt-box input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+html[data-theme="dark"] .amt-box input { background: transparent !important; box-shadow: none !important; }
+.chips .chip[data-custom] { border-color: #3d8bfd; box-shadow: inset 0 0 0 1px #3d8bfd; }
+html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border-color: #5b9dff; box-shadow: inset 0 0 0 1px #5b9dff; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .chips .chip[data-custom][aria-pressed="false"] { border-color: #5b9dff; box-shadow: inset 0 0 0 1px #5b9dff; } }
 .amt-box { display: flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--paper, #fff); }
 .amt-box span { font-weight: 700; font-size: 20px; }
 .amt-box input { border: 0 !important; outline: none !important; background: transparent; font: inherit; font-size: 20px; font-weight: 700; width: 100%; min-height: 52px; color: var(--ink); padding: 0 !important; }
@@ -97,14 +106,21 @@
 
     <p class="label" style="margin-top:22px">Move it up the list</p>
     <div class="chips" role="group" aria-label="Tip amount">
-      <button type="button" class="chip" data-amt="0" aria-pressed="true">$0<small>when it fits</small></button>
+      <button type="button" class="chip" data-amt="0" aria-pressed="false">$0<small>when it fits</small></button>
       <button type="button" class="chip" data-amt="5" aria-pressed="false">$5<small>moves it up</small></button>
       <button type="button" class="chip" data-amt="10" aria-pressed="false">$10<small>top of the list</small></button>
       <button type="button" class="chip" data-amt="25" data-custom="1" aria-pressed="false">$25+<small>next up</small></button>
     </div>
     <div class="custom-amt" id="customWrap" hidden>
-      <label for="customAmt">Your tip for next up (from $25)</label>
-      <div class="amt-box"><span>$</span><input id="customAmt" type="number" inputmode="numeric" min="25" max="5000" step="1" value="25"></div>
+      <p class="label-sm" id="amtsLabel">Make it more</p>
+      <div class="amts" role="group" aria-labelledby="amtsLabel">
+        <button type="button" class="chip" data-v="25" aria-pressed="true">$25</button>
+        <button type="button" class="chip" data-v="50" aria-pressed="false">$50</button>
+        <button type="button" class="chip" data-v="100" aria-pressed="false">$100</button>
+        <button type="button" class="chip" data-v="200" aria-pressed="false">$200</button>
+        <button type="button" class="chip" data-v="other" aria-pressed="false">Other</button>
+      </div>
+      <div class="amt-box" id="otherBox" hidden><span>$</span><input id="customAmt" type="number" inputmode="numeric" min="25" max="5000" step="1" placeholder="Any amount from $25" aria-label="Your tip amount"></div>
     </div>
     <p class="hint">Free requests play when they fit the flow of the night. Tipped requests jump the list, and $25+ plays next. If a song doesn’t fit the room, your tip comes back.</p>
 
@@ -189,21 +205,39 @@
   if (EVENT) { $("eventTag").textContent = EVENT; $("eventTag").hidden = false; }
 
   // Tip chips
-  var chips = document.querySelectorAll(".chip");
+  var chips = document.querySelectorAll(".chips .chip");
+  var pick = 25;                                   // the $25+ level: 25, 50, 100, 200 or "other"
   chips.forEach(function (c) {
     c.addEventListener("click", function () {
       chips.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
       c.setAttribute("aria-pressed", "true");
       amt = Number(c.dataset.amt);
       $("customWrap").hidden = !c.dataset.custom;
-      if (c.dataset.custom) { amt = customValue(); $("customAmt").focus(); $("customAmt").select(); }
+      if (c.dataset.custom) amt = customValue();
       setSendText();
     });
   });
-  function customValue() { var v = Math.round(Number($("customAmt").value)); return v >= 25 ? Math.min(v, 5000) : 25; }
-  function setSendText() { $("sendText").textContent = amt ? "Send request + $" + amt + " tip" : "Send request"; }
+  var amts = document.querySelectorAll(".amts .chip");
+  amts.forEach(function (a) {
+    a.addEventListener("click", function () {
+      amts.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      a.setAttribute("aria-pressed", "true");
+      pick = a.dataset.v === "other" ? "other" : Number(a.dataset.v);
+      $("otherBox").hidden = pick !== "other";
+      if (pick === "other") { $("customAmt").focus(); }
+      amt = customValue(); setSendText();
+    });
+  });
+  function customValue() {
+    if (pick !== "other") return pick;
+    var v = Math.round(Number($("customAmt").value));
+    return v >= 25 ? Math.min(v, 5000) : 25;
+  }
+  function setSendText() {
+    $("sendText").textContent = amt ? "Send request + $" + amt + " tip" : "Send request";
+  }
   $("customAmt").addEventListener("input", function () { amt = customValue(); setSendText(); });
-  $("customAmt").addEventListener("blur", function () { $("customAmt").value = customValue(); });
+  $("customAmt").addEventListener("blur", function () { if ($("customAmt").value) $("customAmt").value = customValue(); });
 
   function musicApp(u) {
     try {
@@ -288,7 +322,7 @@
   }
 
   $("another").addEventListener("click", function (e) {
-    e.preventDefault(); $("reqForm").reset(); chips[0].click();
+    e.preventDefault(); $("reqForm").reset(); amts[0].click(); chips.forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); amt = 0; $("customWrap").hidden = true; setSendText();
     $("done").hidden = true; $("reqForm").hidden = false; started = Date.now(); $("song").focus();
   });
 
