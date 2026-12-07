@@ -60,9 +60,8 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
 <div class="overlay" id="startup">
   <div class="panel">
     <h1>Start the night</h1>
-    <p>Turns on the chime, Mac notifications and keeps this screen awake. Leave this tab open while you play.</p>
+    <p>Turns on the chime and keeps this screen awake. Leave this tab open while you play.</p>
     <button class="go" id="startBtn" type="button">Start</button>
-    <p class="small">If Chrome asks to show notifications, click Allow.</p>
   </div>
 </div>
 
@@ -181,9 +180,6 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
       o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.55);
     });
   }
-  function notify(title, body) {
-    try { if ("Notification" in window && Notification.permission === "granted") new Notification(title, { body, requireInteraction: true, tag: String(Math.random()) }); } catch (e) {}
-  }
 
   function handle(m) {
     if (m.event !== "message" || items.has(m.id)) return;
@@ -193,8 +189,7 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
     if (x.kind === "paid") shown = applyPaid(x); else { items.set(x.id, x); shown = x; }
     if (isNew) {
       fresh.add(shown.id);
-      if (x.kind === "paid") { chime(true); notify(`PAID $${x.amount} · ${x.via}`, `${x.from}${x.note ? ": " + x.note : ""}`); }
-      else { chime(!!x.pledge); notify(x.pledge ? `$${x.pledge} pledged · ${x.song}` : `Request: ${x.song}`, [x.shout, x.name].filter(Boolean).join(" · ")); }
+      if (x.kind === "paid") chime(true); else chime(!!x.pledge);   // chime only; the Hammerspoon strip is the on-screen alert
       document.title = "● New request · Booth";
       setTimeout(() => { document.title = "Booth · Requests"; }, 15000);
     }
@@ -215,7 +210,6 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
 
   $("startBtn").addEventListener("click", async () => {
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); await audio.resume(); } catch (e) {}
-    try { if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission(); } catch (e) {}
     keepAwake(); chime(false); $("startup").hidden = true;
   });
 
