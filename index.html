@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap">
-<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/style.css?v=11">
 <link rel="preload" href="/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Marcellus";src:url(/fonts/marcellus.woff2) format("woff2");font-weight:400;font-display:swap}
 .hero h1{font-family:"Marcellus",Georgia,serif;font-weight:400;letter-spacing:.14em;padding-left:.14em}</style>
@@ -139,6 +139,43 @@
 
   <hr class="rule">
 
+  <section class="words" id="kind-words" aria-labelledby="words-h">
+    <h2 id="words-h">Kind words</h2>
+    <div class="qwrap">
+    <button type="button" class="qarrow prev" id="qPrev" aria-label="Previous testimonial" aria-controls="quotes">&lsaquo;</button>
+    <div class="quotes" id="quotes" tabindex="0" aria-label="Testimonials, scroll sideways for more">
+      <figure class="quote">
+        <blockquote>
+          <p>If you are looking for a DJ, look no further because you have found the BEST one! Nick was absolutely AMAZING, and our wedding would not have been half as incredible as it was without him.</p>
+          <p>Nick did so much more than just play music. He kept us on schedule, guided us through our first dance, garter toss, and all the special moments throughout the night, allowing us to truly relax and enjoy our wedding. He was so sweet, had the best personality, and knew exactly how to keep the energy up and everyone on the dance floor!</p>
+          <p>I gave him just a handful of songs we liked, and he took it from there. He knew how to read the crowd and exactly what song to play to keep the party going. Everything flowed so perfectly!</p>
+          <p>You can truly tell that Nick loves what he does, and it shows in every aspect of his work. I cannot thank him enough for helping make our wedding such an unforgettable night. If I could give him more than five stars, I absolutely would!</p>
+          <p>Do yourself a favor and HIRE HIM!!! You will not regret it!</p>
+        </blockquote>
+        <figcaption><b>Angie &amp; Paul</b><span>Wedding, 2018</span></figcaption>
+      </figure>
+      <figure class="quote">
+        <blockquote>
+          <p>My wife and I had the privilege of having Nick as the DJ at our wedding. Having stomped and swayed to Nick's sets for years before, we knew he was the perfect person to lay down the soundtrack for our most important day. In the weeks leading up, we chatted on the vision for the music, the vibe we wished to set, and the stoke that we knew his music would ignite. Indeed, he did not disappoint.</p>
+          <p>Nick threw in our classics and adorned the starlight with tracks that set the night on fire. Thanks to Nick, we grooved so hard we nearly forgot the dance floor was precariously topped upon the pool. Thankfully, we were only wet with sweat.</p>
+          <p>Honestly, I fully expected how great Nick would do but I was nonetheless beyond impressed by his professionalism, his dedication, his stoke, and the love that is conveyed through his sounds. I hope that everyone gets to be a part of the music that Nick creates.</p>
+        </blockquote>
+        <figcaption><b>Griffin &amp; Monique</b><span>Wedding, 2021</span></figcaption>
+      </figure>
+      <figure class="quote">
+        <blockquote>
+          <p>Nick was amazing at our wedding. He played great music and kept our guests entertained and on the dance floor all night. We couldn't have asked for a better DJ!</p>
+        </blockquote>
+        <figcaption><b>Salina &amp; Mario</b><span>Wedding, 2016</span></figcaption>
+      </figure>
+    </div>
+    <button type="button" class="qarrow next" id="qNext" aria-label="Next testimonial" aria-controls="quotes">&rsaquo;</button>
+    </div>
+    <p class="qnum" id="qNum" aria-live="polite">1 / 3</p>
+  </section>
+
+  <hr class="rule">
+
   <section id="listen" aria-labelledby="listen-h">
     <h2 id="listen-h">Listen &amp; follow</h2>
     <div class="stack">
@@ -228,6 +265,29 @@ document.querySelectorAll(".dj-years").forEach(function(e){e.textContent=new Dat
   let x0 = null;
   lb.addEventListener("touchstart", (e) => x0 = e.touches[0].clientX, { passive: true });
   lb.addEventListener("touchend", (e) => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) show(at + (d < 0 ? 1 : -1)); x0 = null; });
+})();
+</script>
+<script>
+/* Kind words: long quotes show a few lines first, with "Read more" */
+(function(){ document.querySelectorAll(".quote blockquote").forEach(function(q){
+  if (q.scrollHeight <= 260) return; q.classList.add("folded");
+  var btn = document.createElement("button"); btn.type = "button"; btn.className = "more"; btn.textContent = "Read more"; btn.setAttribute("aria-expanded","false");
+  btn.onclick = function(){ var open = q.classList.toggle("folded") === false; btn.textContent = open ? "Show less" : "Read more"; btn.setAttribute("aria-expanded", String(open)); };
+  q.after(btn); });
+  /* one testimonial at a time: swipe, arrows, or the pager buttons */
+  var box = document.getElementById("quotes"); if (!box) return;
+  var cards = box.querySelectorAll(".quote"), num = document.getElementById("qNum");
+  function idx(){ return Math.round(box.scrollLeft / box.clientWidth); }
+  function fit(){ var c = cards[idx()]; if (c) box.style.height = c.offsetHeight + "px"; }
+  window.addEventListener("resize", fit);
+  box.querySelectorAll(".more").forEach(function(b){ b.addEventListener("click", function(){ setTimeout(fit, 0); }); });
+  function upd(){ var i = idx(); fit(); num.textContent = (i+1) + " / " + cards.length; document.getElementById("qPrev").disabled = i===0; document.getElementById("qNext").disabled = i===cards.length-1; }
+  function go(d){ var i = Math.max(0, Math.min(cards.length-1, idx()+d)); cards[i].scrollIntoView({behavior:"smooth", block:"nearest", inline:"start"}); }
+  document.getElementById("qPrev").onclick = function(){ go(-1); };
+  document.getElementById("qNext").onclick = function(){ go(1); };
+  box.addEventListener("keydown", function(e){ if (e.key==="ArrowRight"){ e.preventDefault(); go(1); } if (e.key==="ArrowLeft"){ e.preventDefault(); go(-1); } });
+  box.addEventListener("scroll", function(){ window.requestAnimationFrame(upd); }, {passive:true});
+  upd();
 })();
 </script>
 </body>
