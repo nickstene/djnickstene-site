@@ -50,9 +50,10 @@ h2 span{font-weight:400;color:var(--muted)}
 .f label{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
 .f label span{font-weight:400;color:var(--muted)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-input[type=text],input[type=email],input[type=tel],input[type=date]{width:100%;font-size:16px;line-height:1.4;font-family:inherit;color:var(--ink);background:#fff;border:1.5px solid #cfc9bd;border-radius:10px;padding:12px 14px;min-height:50px}
+input[type=text],input[type=email],input[type=tel],input[type=date],select{width:100%;font-size:16px;line-height:1.4;font-family:inherit;color:var(--ink);background:#fff;border:1.5px solid #cfc9bd;border-radius:10px;padding:12px 14px;min-height:50px}
 input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--ink)}
 input.bad{border-color:#a33}
+select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 fill=%27none%27 stroke=%27%23141414%27 stroke-width=%272%27%3E%3Cpath d=%27m4 6 4 4 4-4%27/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:40px}
 .err{color:#a33;font-size:13.5px;margin:4px 0 0;min-height:0}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .go{width:100%;margin-top:10px;border:0;background:var(--ink);color:#fff;border-radius:var(--r);min-height:64px;font-family:inherit;font-weight:600;font-size:19px;cursor:pointer}
@@ -102,8 +103,10 @@ footer{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
     </div>
     <div class="two">
       <div class="f"><label for="date">Event date</label><input id="date" name="date" type="date" required><p class="err" id="e-date"></p></div>
-      <div class="f"><label for="where">Where <span>(optional)</span></label><input id="where" name="where" type="text" placeholder="e.g. Virgin Gorda, BVI"></div>
+      <div class="f" id="f-where"><label for="where">Where <span>(optional)</span></label><input id="where" name="where" type="text" placeholder="e.g. Virgin Gorda, BVI"></div>
     </div>
+    <div class="f" id="f-pickup" hidden><label for="pickup">Where will the boat pick you up? <span>(optional)</span></label><select id="pickup"></select>
+      <input id="pickup_other" type="text" placeholder="e.g. our villa's dock at Savannah Bay" aria-label="Pickup spot" style="margin-top:10px" hidden></div>
     <div class="trap" aria-hidden="true"><label for="company">Company website</label><input id="company" name="company" type="text" tabindex="-1" autocomplete="off"></div>
 
     <button class="go" id="go" type="submit">Start planning</button>
@@ -124,8 +127,20 @@ const f = document.getElementById("f"), go = document.getElementById("go"), msg 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today = new Date(); $("date").min = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
-if (DEMO) { $("demo").hidden = false; $("sample").hidden = false; $("sample").onclick = () => { f.querySelector('input[name=type][value=wedding]').checked = true; $("name").value = "Sample Client"; $("email").value = "sample@example.com"; $("phone").value = "+1 555 555 0100"; $("date").value = "2027-05-14"; $("where").value = "Virgin Gorda, BVI"; }; }
+/* Yacht or boat: Where becomes a pickup picker (BVI marinas and docks), with Other to type their own */
+const PICKUPS = [["Tortola",["Village Cay Marina, Road Town","The Moorings, Road Town","Nanny Cay Marina","Manuel Reef Marina, Sea Cow's Bay","Soper's Hole, West End","Cane Garden Bay","Hodges Creek Marina, East End","Penn's Landing, Fat Hog's Bay","Trellis Bay, Beef Island"]],
+  ["Virgin Gorda",["Yacht Harbour, Spanish Town","Leverick Bay Marina","Gun Creek","YCCS Marina, North Sound","Oil Nut Bay Marina","Bitter End, North Sound","Saba Rock","Biras Creek"]],
+  ["Other islands",["Scrub Island Marina","Great Harbour, Jost Van Dyke","Peter Island"]]];
+$("pickup").innerHTML = `<option value="">Pick a spot</option>${PICKUPS.map(([isl,l])=>`<optgroup label="${isl}">${l.map(x=>`<option>${esc(x)}, ${isl==="Other islands"?"BVI":esc(isl)}</option>`).join("")}</optgroup>`).join("")}<option value="other">Somewhere else (tell me)</option>`;
+const isBoat = () => f.querySelector('input[name=type]:checked')?.value === "yacht";
+const syncPickup = () => { const pk = $("pickup").value, oth = pk === "other"; $("pickup_other").hidden = !oth; $("where").value = oth ? $("pickup_other").value.trim() : pk; };
+const syncWhere = () => { const b = isBoat(); $("f-pickup").hidden = !b; $("f-where").hidden = b; if (b) syncPickup(); else if ([...$("pickup").options].some(o=>o.value && o.value === $("where").value)) $("where").value = ""; };
+$("pickup").addEventListener("change", syncPickup); $("pickup_other").addEventListener("input", syncPickup);
+f.addEventListener("change", e => { if (e.target.name === "type") syncWhere(); });
+const sampleWhere = () => { if (isBoat()) { $("pickup").value = "Yacht Harbour, Spanish Town, Virgin Gorda"; syncPickup(); } else $("where").value = "Mosquito Island, BVI"; };
+if (DEMO) { $("demo").hidden = false; $("sample").hidden = false; $("sample").onclick = () => { if (!f.querySelector('input[name=type]:checked')) f.querySelector('input[name=type][value=wedding]').checked = true; $("name").value = "Sample Client"; $("email").value = "sample@example.com"; $("phone").value = "+1 555 555 0100"; $("date").value = "2027-05-14"; sampleWhere(); }; }
 try { const p = new URLSearchParams(location.search).get("type"); if (p && TYPES[p]) f.querySelector(`input[name=type][value=${p}]`).checked = true; } catch(e) {}
+syncWhere();
 
 function check(){
   const d = Object.fromEntries(new FormData(f)); let ok = true;

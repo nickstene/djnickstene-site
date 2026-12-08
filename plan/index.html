@@ -39,6 +39,8 @@ textarea{min-height:96px;resize:vertical}
 textarea.song{min-height:0;height:auto;resize:none}
 input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--ink)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ann .pair{margin:0 0 10px}
+html[data-theme="dark"] .addmust{background:#1d1c1a;border-color:#8a8478}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #cfc9bd;background:#fff;border-radius:999px;padding:9px 14px;min-height:44px;font-weight:500;font-size:15px;line-height:1.2;font-family:inherit;cursor:pointer;color:var(--ink)}
 .chip input{position:absolute;opacity:0;pointer-events:none}
@@ -163,7 +165,7 @@ const SONGS = {
   exit:[S("Love On Top","Beyoncé"),S("September","Earth, Wind & Fire"),S("Signed, Sealed, Delivered (I'm Yours)","Stevie Wonder")],
   birthday:[S("Happy Birthday","Stevie Wonder"),S("Birthday","The Beatles"),S("In Da Club","50 Cent"),S("Birthday","Katy Perry"),S("Birthday Girl","Lizzo"),S("Happy Birthday","Altered Images"),S("B-Day Song","Madonna"),S("16 Candles","The Crests")],
   arrival:[S("I Gotta Feeling","Black Eyed Peas"),S("Celebration","Kool & The Gang"),S("Uptown Funk","Mark Ronson ft. Bruno Mars"),S("Raise Your Glass","P!nk")],
-  sunset:[S("Sunset Lover","Petit Biscuit"),S("Three Little Birds","Bob Marley & The Wailers"),S("Here Comes the Sun","The Beatles")],
+  sunset:[S("Better Than This","John Summit & Parachute Youth",1),S("Where You Are","John Summit & Hayla"),S("Cola","CamelPhat & Elderbrook"),S("Innerbloom","RÜFÜS DU SOL"),S("Atmosphere","FISHER & Kita Alexander"),S("Sunset Lover","Petit Biscuit")],
   awards:[S("Eye of the Tiger","Survivor"),S("Celebration","Kool & The Gang"),S("Feel It Still","Portugal. The Man")]
 };
 const M = (id,label,note,kind) => ({id,label,note,kind});
@@ -184,7 +186,7 @@ let st = {a:{}, step:0};
 if (!DEMO) try { const s = JSON.parse(localStorage.getItem(STORE)||"null"); if (s && s.a) st = s; } catch(e) {}
 const pre = {name:q.get("name"),email:q.get("email"),phone:q.get("phone"),date:q.get("date"),type:q.get("type"),dest:q.get("dest"),event:q.get("event")};
 for (const [k,v] of Object.entries(pre)) if (v && !st.a[k]) st.a[k] = v;
-{ const w = q.get("where"); if (w) { const t = st.a.type||"other", lk = t==="villa"?"vi_name":t==="yacht"?"y_dock":"v_name"; if (!st.a[lk]) st.a[lk] = w; if (st.a.dest==="yes" && !st.a.t_where) st.a.t_where = w; } }
+{ const w = q.get("where"); if (w) { const t = st.a.type||"other", lk = t==="villa"?"vi_name":t==="yacht"?"y_dock":"v_name"; if (!st.a[lk]) { st.a[lk] = w; if (t==="yacht") st.a.y_dock_bk = 1; } if (st.a.dest==="yes" && !st.a.t_where) st.a.t_where = w; } }
 const A = st.a;
 const save = () => { if (DEMO) { $("saved").textContent = "Demo mode: nothing is saved or sent"; return; } try { localStorage.setItem(STORE, JSON.stringify(st)); $("saved").textContent = "Saved on this device"; } catch(e) { $("saved").textContent = ""; } };
 function $(id){ return document.getElementById(id); }
@@ -198,6 +200,17 @@ const LBL = {};
 const radios = (k,label,opts,o={}) => { LBL[k] = Object.fromEntries(opts); return `<div class="f" role="radiogroup" aria-label="${esc(label)}"><div class="lab">${label}</div>${o.help?`<div class="help">${o.help}</div>`:""}<div class="chips">${opts.map(([val,l])=>`<label class="chip"><input type="radio" name="${k}" value="${val}" ${A[k]===val?"checked":""}>${l}</label>`).join("")}</div></div>`; };
 const checks = (k,label,opts,o={}) => { const cur = A[k]||[]; return `<div class="f"><div class="lab">${label}</div>${o.help?`<div class="help">${o.help}</div>`:""}<div class="chips">${opts.map(l=>`<label class="chip"><input type="checkbox" name="${k}" value="${esc(l)}" ${cur.includes(l)?"checked":""}>${l}</label>`).join("")}</div></div>`; };
 const TIMES = (()=>{const o=[];for(let m=6*60;m<=27*60;m+=15){const h=Math.floor(m/60)%24,mm=m%60,v=String(h).padStart(2,"0")+":"+String(mm).padStart(2,"0");const d=((h+11)%12)+1;o.push([v,`${d}:${String(mm).padStart(2,"0")} ${h<12?"AM":"PM"}${m>=24*60?" (after midnight)":""}`]);}return o;})();
+const DRESS = [["formal","Formal or black tie"],["cocktail","Cocktail or dressy"],["smart","Smart casual"],["tropical","Tropical or island"],["beach","Beach or barefoot"],["white","All white"],["fun","Fun theme or costume"],["none","No dress code"],["other","Other (tell me)"]];
+const PICKUPS = [["Tortola",["Village Cay Marina, Road Town","The Moorings, Road Town","Nanny Cay Marina","Manuel Reef Marina, Sea Cow's Bay","Soper's Hole, West End","Cane Garden Bay","Hodges Creek Marina, East End","Penn's Landing, Fat Hog's Bay","Trellis Bay, Beef Island"]],
+  ["Virgin Gorda",["Yacht Harbour, Spanish Town","Leverick Bay Marina","Gun Creek","YCCS Marina, North Sound","Oil Nut Bay Marina","Bitter End, North Sound","Saba Rock","Biras Creek"]],
+  ["Other islands",["Scrub Island Marina","Great Harbour, Jost Van Dyke","Peter Island"]]];
+const PICK_ALL = PICKUPS.flatMap(([isl,l])=>l.map(x=>`${x}, ${isl==="Other islands"?"BVI":isl}`));
+const dockSel = () => { let cur = A.y_dock||"", oth = A.y_dock_other||""; if (cur && cur!=="other" && !PICK_ALL.includes(cur)) { oth = oth||cur; cur = "other"; }
+  return `<div class="f"><label for="y_dock">Where will the boat pick you up?</label><select id="y_dock" name="y_dock"><option value="">Pick a spot</option>${PICKUPS.map(([isl,l])=>`<optgroup label="${isl}">${l.map(x=>{const val=`${x}, ${isl==="Other islands"?"BVI":isl}`;return `<option value="${esc(val)}" ${cur===val?"selected":""}>${esc(val)}</option>`;}).join("")}</optgroup>`).join("")}<option value="other" ${cur==="other"?"selected":""}>Somewhere else (tell me)</option></select></div>
+  <div class="f" id="f-y_dock_other" ${cur==="other"?"":"hidden"}><label for="y_dock_other">Your pickup spot</label><input id="y_dock_other" name="y_dock_other" type="text" value="${esc(oth)}" placeholder="e.g. our villa's dock at Savannah Bay"></div>`; };
+const dressSel = () => { LBL.dress = Object.fromEntries(DRESS); let cur = A.dress||"", oth = A.dress_other||""; if (cur && !LBL.dress[cur]) { oth = oth||cur; cur = "other"; }
+  return `<div class="f"><label for="dress">Dress code or theme</label><select id="dress" name="dress"><option value="">Pick one</option>${DRESS.map(([val,l])=>`<option value="${val}" ${cur===val?"selected":""}>${l}</option>`).join("")}</select></div>
+  <div class="f" id="f-dress_other" ${cur==="other"?"":"hidden"}><label for="dress_other">Your dress code or theme</label><input id="dress_other" name="dress_other" type="text" value="${esc(oth)}" placeholder="e.g. 70s disco, white and gold"></div>`; };
 const timeSel = (k,aria) => `<select id="${k}" name="${k}" ${aria?`aria-label="${esc(aria)}"`:""}><option value="">Pick a time</option>${TIMES.map(([val,l])=>`<option value="${val}" ${A[k]===val?"selected":""}>${l}</option>`).join("")}</select>`;
 const time = (k,label,o={}) => `<div class="f"><label for="${k}">${label}</label>${o.help?`<div class="help">${o.help}</div>`:""}${timeSel(k)}</div>`;
 const yn = (k,label,o={}) => radios(k,label,[["yes","Yes"],["no","No"]].concat(o.extra||[]),o);
@@ -240,7 +253,7 @@ function talkMoment(m){
     <p class="note">${m.note}</p>
   </div>`;
 }
-const PH = {arrival:"I Gotta Feeling – Black Eyed Peas",peak:"Mr. Brightside – The Killers",sunset:"Sunset Lover – Petit Biscuit",awards:"Eye of the Tiger – Survivor",turn:"Uptown Funk – Mark Ronson ft. Bruno Mars"};
+const PH = {arrival:"I Gotta Feeling – Black Eyed Peas",peak:"Mr. Brightside – The Killers",sunset:"Better Than This – John Summit & Parachute Youth",awards:"Eye of the Tiger – Survivor",turn:"Uptown Funk – Mark Ronson ft. Bruno Mars"};
 const CK_WHERE = [["reception","At the reception venue"],["ceremony","At the ceremony site"],["other","Somewhere else"]];
 const NOTIME = ["bride","recessional"];
 const WPH = {prelude:"River Flows in You – Yiruma",processional:"Canon in D – Pachelbel",bride:"A Thousand Years – Christina Perri",recessional:"Signed, Sealed, Delivered – Stevie Wonder",entrance:"Crazy in Love – Beyoncé",first:"At Last – Etta James",father:"My Girl – The Temptations",mother:"Simple Man – Lynyrd Skynyrd",party:"Uptown Funk – Mark Ronson ft. Bruno Mars",cake:"Cake by the Ocean – DNCE",bouquet:"Wannabe – Spice Girls",garter:"Hot in Herre – Nelly",anniv:"Can't Help Falling in Love – Elvis Presley",last:"Don't Stop Believin' – Journey",exit:"Mr. Blue Sky – Electric Light Orchestra"};
@@ -258,10 +271,27 @@ function moment(m){
     </div>
     ${m.note?`<p class="note">${m.note}</p>`:""}
     ${sugs.length?`<ul class="sugs">${sugs.map(s=>{const label=`${s.t} – ${s.a}`;return `<li><span class="t">${s.star?'<span class="star" title="Nick\'s signature pick">★ </span>':""}${esc(s.t)} <small>${esc(s.a)}</small></span><a class="ls" href="${yt(s)}" target="_blank" rel="noopener">YouTube</a><a class="ls" href="${sp(s)}" target="_blank" rel="noopener">Spotify</a><a class="ls" href="${am(s)}" target="_blank" rel="noopener">Apple</a><button type="button" class="use ${picked(label)?"picked":""}" data-k="${k}_song" data-v="${esc(label)}" ${multi?'data-multi="1"':""}>${picked(label)?"✓ Chosen":multi?"Add this song":"Use this song"}</button></li>`;}).join("")}</ul>`:""}
-  </div>`;
+  </div>${m.id==="entrance"&&A.type==="wedding"?annBlock():""}`;
 }
 
 /* ---------- steps ---------- */
+const pairN = () => { let n = Math.max(3, A.pair_n||0); Object.keys(A).forEach(k=>{const m=/^ann_p(\d+)_[bg]$/.exec(k); if(m && A[k]) n=Math.max(n,+m[1]+1);}); return n; };
+const annBlock = () => `<div class="moment ann" data-m="ann">
+    <div class="top"><b>Grand entrance announcements</b></div>
+    <p class="note">I'll announce everyone in this order. The wedding party walks in as pairs, a bridesmaid with a groomsman, starting with the pair who stood furthest from you at the ceremony and finishing with the maid of honor and best man. Spell tricky names how they sound, e.g. Siobhan (shi-VAWN).</p>
+    ${text("ann_family","Parents or family, if they're announced first",{ph:"e.g. Ana's parents, Maria and José Romero"})}
+    <div class="fl">Wedding party pairs <span>(first pair walks in first)</span></div>
+    ${Array.from({length:pairN()},(_,i)=>`<div class="two pair"><input type="text" name="ann_p${i}_b" aria-label="Pair ${i+1} bridesmaid" placeholder="Pair ${i+1}: bridesmaid" value="${v("ann_p"+i+"_b")}"><input type="text" name="ann_p${i}_g" aria-label="Pair ${i+1} groomsman" placeholder="Pair ${i+1}: groomsman" value="${v("ann_p"+i+"_g")}"></div>`).join("")}
+    <button type="button" class="addmust" id="addpair">+ Add another pair</button>
+    <div class="fl" style="margin-top:16px">Last pair, right before you</div>
+    <div class="two pair"><input type="text" name="ann_moh" aria-label="Maid or matron of honor" placeholder="Maid or matron of honor" value="${v("ann_moh")}"><input type="text" name="ann_bm" aria-label="Best man" placeholder="Best man" value="${v("ann_bm")}"></div>
+    ${text("ann_couple","How should I announce the two of you?",{ph:"e.g. For the first time, Mr. and Mrs. Luis and Ana Romero!"})}
+    ${A.announce?area("announce","Your earlier notes"):""}
+  </div>`;
+const annText = () => { const L = []; if (A.ann_family) L.push("Family: "+A.ann_family);
+  for (let i=0;i<pairN();i++){ const b=A["ann_p"+i+"_b"], g=A["ann_p"+i+"_g"]; if (b||g) L.push(`Pair ${i+1}: ${[b,g].filter(Boolean).join(" & ")}`); }
+  if (A.ann_moh||A.ann_bm) L.push("Maid of honor & best man: "+[A.ann_moh,A.ann_bm].filter(Boolean).join(" & "));
+  if (A.ann_couple) L.push("The couple: "+A.ann_couple); if (A.announce) L.push(A.announce); return L.join("\n"); };
 const mustN = () => { let n = Math.max(10, A.must_n||0); Object.keys(A).forEach(k=>{const m=/^must_(\d+)$/.exec(k); if(m && A[k]) n=Math.max(n,+m[1]+1);}); return n; };
 const STEPS = [
  {id:"basics", name:"Basics", show:()=>true, html:()=>`
@@ -275,7 +305,7 @@ const STEPS = [
   <div class="two">${time("start","Start time")}${time("end","End time")}</div>
   ${text("event","Name of the event",{ph:"e.g. Sam's 40th, or Ana & Luis"})}
   ${radios("ages","Crowd",[["young","Mostly 20s–30s"],["mixed","Mixed ages"],["family","Families with kids"]])}
-  ${text("dress","Dress code or theme (if any)")}
+  ${dressSel()}
   ${area("dayof","Day-of contact, if not you",{ph:"Name, role (planner, coordinator, captain), phone"})}
   ${text("heard","How did you hear about me?")}`},
 
@@ -298,7 +328,7 @@ const STEPS = [
    ${text("vi_contact","Villa manager or host contact")}`;
   if (L==="yacht") h = `<h2>The boat</h2><p class="lead">Sound on the water needs a little planning.</p>
    ${text("y_boat","Boat name, type and length; charter company")}
-   ${text("y_dock","Marina or pickup dock")}
+   ${A.y_dock_bk ? "" : dockSel()}
    <div class="two">${time("y_board","Boarding time")}${time("y_return","Return time")}</div>
    ${text("y_crew","Captain or crew contact")}
    ${area("y_power","Onboard power",{help:"Outlets near the DJ spot? Inverter or generator?"})}
@@ -319,7 +349,7 @@ const STEPS = [
   return `<h2>Key moments</h2><p class="lead">The big moments of your event, in order. Fill in what you know; skip the rest.</p>
   <div class="key"><b>How this page works</b><ul><li><b>Times are optional.</b> Skip any you don't know yet: you can still move on, and we'll fill them in together later.</li><li><b>Pick a song:</b> type it, paste a link, or tap <b>Use this song</b> on a suggestion.</li><li><b>Listen first</b> with the YouTube, Spotify or Apple buttons.</li><li><span class="star">★</span> marks Nick's signature picks.</li><li>Tap <b>We're not doing this</b> for anything you're skipping.</li><li>Not sure? Leave it blank and Nick will suggest something.</li></ul></div>
   ${groups.map(([g,ms])=>`<div class="sub">${g}</div>${ms.map(moment).join("")}`).join("")}
-  ${A.type==="wedding"?`${area("announce","Grand entrance announcements",{help:"Names in order (parents, wedding party, the two of you), each with how to say it.",ph:"e.g. Siobhan (shi-VAWN), maid of honor"})}${area("traditions","Cultural or family traditions",{help:"e.g. hora, baraat, tea ceremony: what and when."})}`:""}
+  ${A.type==="wedding"?`${area("traditions","Cultural or family traditions",{help:"e.g. hora, baraat, tea ceremony: what and when."})}`:""}
   ${A.type==="corporate"?area("speakers","Who is presenting or speaking, and in what order?"):area("speakers","Any toasts or special speeches planned for the evening?",{help:"Who's speaking, roughly when, and do they need a mic?"})}
   ${area("mo_notes","Anything we missed?",{help:"Timing details, surprises, special requests, or anything else I should plan around."})}
   ${A.type==="corporate"?`${text("mics","Mics needed: how many, wired or wireless, podium?")}${area("brand","Brand guidelines, or music to avoid for the brand")}`:""}
@@ -330,7 +360,7 @@ const STEPS = [
   return `<h2>Your music</h2><p class="lead">Tell me the vibe; I'll read the room from there.</p>
   ${text("playlist","Already built a playlist?",{type:"url",help:"Paste your Spotify or Apple Music playlist link here.",ph:"https://open.spotify.com/playlist/…"})}
   <div class="f"><p class="help" style="margin:-10px 0 0">No playlist? No problem: pick from the styles below, or leave it to me. Nick's picks are always a hit.</p></div>
-  ${text("vibe","The vibe in a few words",{ph:"e.g. sunset house into 2000s throwbacks"})}
+  ${area("vibe","Describe the vibe you're picturing",{help:"How should the night feel from start to finish? Think energy, eras, the moment you want everyone on the floor, and anything that's a hard no. A line or a paragraph, whatever's easier.",ph:"e.g. Chill sunset house while everyone arrives, building into 2000s hip-hop and throwbacks after dinner. Classy, never cheesy: no line dances."})}
   <div class="f"><div class="lab">Styles</div><div class="help">Tap Love, OK or Skip for each.</div>
   ${STYLES.map((s,i)=>`<div class="style"><span>${s}</span><div class="tri" data-style="${esc(s)}">${["love","ok","skip"].map(x=>`<button type="button" data-v="${x}" class="${sv[s]===x?"on":""}" aria-pressed="${sv[s]===x}">${x==="love"?"Love":x==="ok"?"OK":"Skip"}</button>`).join("")}</div></div>`).join("")}</div>
   ${club?"":`
@@ -360,7 +390,7 @@ const STEPS = [
 const LABELS = {name:"Name",email:"Email",phone:"Phone",role:"Role",type:"Event type",dest:"Destination",date:"Date",guests:"Guests",start:"Start",end:"End",event:"Event",ages:"Crowd",dress:"Dress code",dayof:"Day-of contact",heard:"Heard about Nick",
  v_name:"Venue",v_room:"Room",v_inout:"Indoors/outdoors",v_weather:"Weather plan",v_load:"Load-in",v_power:"Power within 25 ft",v_curfew:"Curfew",v_contact:"Venue or planner contact",
  vi_name:"Villa",vi_spot:"Setup spot",vi_power:"Power",vi_rules:"Rules",vi_access:"Access",vi_contact:"Villa contact",
- y_boat:"Boat",y_dock:"Dock",y_board:"Boarding",y_return:"Return",y_crew:"Crew contact",y_power:"Power",y_spot:"Setup spot",y_sound:"Onboard sound",y_weather:"Weather plan",
+ y_boat:"Boat",y_dock:"Pickup",y_board:"Boarding",y_return:"Return",y_crew:"Crew contact",y_power:"Power",y_spot:"Setup spot",y_sound:"Onboard sound",y_weather:"Weather plan",
  t_where:"Travel: where",t_book:"Flights + lodging",t_airport:"Airport/transfer",t_gear:"Gear",t_nights:"Nights",t_permit:"Permits",
  announce:"Announcements",traditions:"Traditions",speakers:"Speakers",mo_notes:"Notes",mics:"Mics",brand:"Brand notes",honor:"Guest of honor",
  vibe:"Vibe",cocktail:"Cocktail/dinner",playlist:"Playlist",dnp:"Do-not-play",clean:"Clean edits",requests:"Guest requests",
@@ -368,13 +398,14 @@ const LABELS = {name:"Name",email:"Email",phone:"Phone",role:"Role",type:"Event 
 function sections(){
   STEPS.forEach(s=>{ if (s.id!=="review") s.html(); });
   const out = [];
-  const val = k => ["start","end","y_board","y_return"].includes(k) ? (TIMES.find(t=>t[0]===A[k])||[,A[k]])[1] : Array.isArray(A[k]) ? A[k].join(", ") : (LBL[k] && LBL[k][A[k]]) || A[k];
+  const val = k => k==="y_dock" && A.y_dock==="other" ? (A.y_dock_other||"Somewhere else") : k==="dress" && (A.dress==="other" || !(LBL.dress||{})[A.dress]) ? (A.dress_other || (A.dress==="other" ? "Other" : A.dress)) : ["start","end","y_board","y_return"].includes(k) ? (TIMES.find(t=>t[0]===A[k])||[,A[k]])[1] : Array.isArray(A[k]) ? A[k].join(", ") : (LBL[k] && LBL[k][A[k]]) || A[k];
   const pick = keys => keys.filter(k=>A[k] && (!Array.isArray(A[k])||A[k].length)).map(k=>[LABELS[k]||k, val(k)]);
   out.push(["Basics", pick(["name","email","phone","role","type","dest","date","start","end","guests","event","ages","dress","dayof","heard"])]);
   out.push(["Location", pick(Object.keys(LABELS).filter(k=>/^(v|vi|y|t)_/.test(k)))]);
   const groups = MOMENTS[mom(A.type||"other")]||[], mrows = [];
   groups.forEach(([,ms])=>ms.forEach(m=>{const k="m_"+m.id; if(A[k+"_skip"]) mrows.push([m.label,"Not doing this"]); else if(m.kind==="set"){const tl=x=>(TIMES.find(t=>t[0]===x)||[,x])[1], from=A[k+"_time"]?tl(A[k+"_time"]):"", to=A[k+"_end"]?tl(A[k+"_end"]):"", when=from&&to?from+" to "+to:from?"from "+from:to?"until "+to:"", sty=(A[k+"_styles"]||[]).join(", "), wh=A[k+"_where"]==="other"?(A[k+"_where_other"]||"Somewhere else"):A[k+"_where"]?(CK_WHERE.find(x=>x[0]===A[k+"_where"])||[,""])[1]:"", r=[wh,when,sty,A[k+"_song"]].filter(Boolean).join(" · "); if(r) mrows.push([m.label,r]);} else if(A[k+"_song"]||A[k+"_time"]) mrows.push([m.label,[(TIMES.find(t=>t[0]===A[k+"_time"])||[,A[k+"_time"]])[1],A[k+"_song"]].filter(Boolean).join(" · ")]);}));
-  out.push(["Moments", mrows.concat(pick(["announce","traditions","speakers","mics","brand","honor","mo_notes"]))]);
+  { const at = annText(); if (at) mrows.push(["Announcements", at]); }
+  out.push(["Moments", mrows.concat(pick(["traditions","speakers","mics","brand","honor","mo_notes"]))]);
   const sty = Object.entries(A.styles||{}), must = Array.from({length:mustN()},(_,i)=>A["must_"+i]).filter(Boolean);
   const mus = pick(["vibe"]);
   ["love","ok","skip"].forEach(x=>{const l=sty.filter(([,y])=>y===x).map(([s])=>s); if(l.length) mus.push([x==="love"?"Love":x==="ok"?"OK":"Skip", l.join(", ")]);});
@@ -412,10 +443,11 @@ form.addEventListener("input", e => {
   if (el.type==="checkbox" && el.name.endsWith("_skip")) { A[el.name] = el.checked; el.closest(".moment").classList.toggle("off", el.checked); }
   else if (el.type==="checkbox") { const all = [...form.querySelectorAll(`input[name="${el.name}"]:checked`)].map(x=>x.value); if (el.name==="traits" && all.length>3) { el.checked=false; return; } A[el.name] = all; }
   else if (el.type==="radio") { A[el.name] = el.value; if (el.name==="type"||el.name==="dest") render(); }
-  else A[el.name] = el.value;
+  else { A[el.name] = el.value; if (el.name==="dress"||el.name==="y_dock") { const o = $("f-"+el.name+"_other"); if (o) o.hidden = el.value!=="other"; } }
   save();
 });
 form.addEventListener("click", e => {
+  if (e.target.closest("#addpair")) { const n = pairN(); A.pair_n = n+1; save(); const sc = scrollY; render(); scrollTo(0,sc); const el = form.querySelector(`input[name="ann_p${n}_b"]`); if (el) el.focus(); return; }
   if (e.target.closest("#addmust")) { const n = mustN(); A.must_n = n+1; save(); const sc = scrollY; render(); scrollTo(0,sc); const el = form.querySelector(`input[name="must_${n}"]`); if (el) el.focus(); return; }
   const u = e.target.closest(".use");
   if (u) { if (u.dataset.multi) { const L = (A[u.dataset.k]||"").split("\n").map(x=>x.trim()).filter(Boolean), i = L.indexOf(u.dataset.v); if (i>=0) L.splice(i,1); else L.push(u.dataset.v); A[u.dataset.k] = L.join("\n"); } else A[u.dataset.k] = A[u.dataset.k]===u.dataset.v ? "" : u.dataset.v; save(); const sc = scrollY; render(); scrollTo(0,sc); return; }
