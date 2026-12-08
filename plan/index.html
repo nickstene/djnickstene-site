@@ -391,7 +391,8 @@ const STEPS = [
   ${radios("attire","DJ attire",[["formal","Formal"],["semi","Semi-formal"],["smart","Smart casual"],["resort","Beach or resort"],["white","All white"],["other","Other"]])}
   ${otherBox("attire","Describe the attire you have in mind","e.g. linen shirt, no tie; or all black")}
   ${yn("meal","Will a meal and drinks be provided for the DJ?")}
-  ${checks("traits","What matters most in your DJ? (pick up to 3)",["Reads the room","Gets everyone dancing","Strong MC on the mic","Low-key, music only","Deep music knowledge","Interactive with guests"])}
+  ${checks("traits","What matters most in your DJ? (pick all that apply)",["Reads the room","Gets everyone dancing","Strong MC on the mic","Low-key, music only","Deep music knowledge","Interactive with guests","Other"])}
+  <div id="f-traits_other" ${(A.traits||[]).includes("Other")?"":"hidden"}>${text("traits_other","What else matters to you?",{ph:"e.g. on time and easy to work with, great with older guests"})}</div>
   ${radios("mc","MC",[["yes","Announce and run the timeline"],["no","Just play the music"]])}
   ${checks("extras","Extras you're interested in",["Wireless mics for toasts or speeches",A.type==="wedding"?"Sound for a ceremony or second area":"Sound for a second area","Dance-floor lighting or uplighting","Extra hours or early setup"],{help:"May add to the quote. Nick will confirm what's available for your date."})}
   ${area("else","Anything else I should know?",{help:"People, surprises, sensitivities, links to a run-of-show or floor plan."})}`},
@@ -414,7 +415,7 @@ const LABELS = {name:"Name",email:"Email",phone:"Phone",org:"Company",role:"Role
 function sections(){
   STEPS.forEach(s=>{ if (s.id!=="review") s.html(); });
   const out = [];
-  const val = k => A[k]==="other" && A[k+"_other"] && k!=="dress" && k!=="y_dock" ? A[k+"_other"] : k==="y_dock" && A.y_dock==="other" ? (A.y_dock_other||"Somewhere else") : k==="dress" && (A.dress==="other" || !(LBL.dress||{})[A.dress]) ? (A.dress_other || (A.dress==="other" ? "Other" : A.dress)) : ["start","end","y_board","y_return"].includes(k) ? (TIMES.find(t=>t[0]===A[k])||[,A[k]])[1] : Array.isArray(A[k]) ? A[k].join(", ") : (LBL[k] && LBL[k][A[k]]) || A[k];
+  const val = k => Array.isArray(A[k]) && A[k].includes("Other") && A[k+"_other"] ? A[k].map(x=>x==="Other"?A[k+"_other"]:x).join(", ") : A[k]==="other" && A[k+"_other"] && k!=="dress" && k!=="y_dock" ? A[k+"_other"] : k==="y_dock" && A.y_dock==="other" ? (A.y_dock_other||"Somewhere else") : k==="dress" && (A.dress==="other" || !(LBL.dress||{})[A.dress]) ? (A.dress_other || (A.dress==="other" ? "Other" : A.dress)) : ["start","end","y_board","y_return"].includes(k) ? (TIMES.find(t=>t[0]===A[k])||[,A[k]])[1] : Array.isArray(A[k]) ? A[k].join(", ") : (LBL[k] && LBL[k][A[k]]) || A[k];
   const pick = keys => keys.filter(k=>A[k] && (!Array.isArray(A[k])||A[k].length)).map(k=>[LABELS[k]||k, val(k)]);
   out.push(["Basics", pick(["name","email","phone","org","role","type","dest","date","start","end","guests","event","ages","dress","dayof","heard"])]);
   out.push(["Location", pick(Object.keys(LABELS).filter(k=>/^(v|vi|y|t)_/.test(k)))]);
@@ -457,7 +458,7 @@ const form = $("form");
 form.addEventListener("input", e => {
   const el = e.target; if (!el.name) return;
   if (el.type==="checkbox" && el.name.endsWith("_skip")) { A[el.name] = el.checked; el.closest(".moment").classList.toggle("off", el.checked); }
-  else if (el.type==="checkbox") { const all = [...form.querySelectorAll(`input[name="${el.name}"]:checked`)].map(x=>x.value); if (el.name==="traits" && all.length>3) { el.checked=false; return; } A[el.name] = all; if (el.value==="Other") { const ob = $("f-"+el.name+"_other"); if (ob) ob.hidden = !el.checked; } }
+  else if (el.type==="checkbox") { const all = [...form.querySelectorAll(`input[name="${el.name}"]:checked`)].map(x=>x.value); A[el.name] = all; if (el.value==="Other") { const ob = $("f-"+el.name+"_other"); if (ob) ob.hidden = !el.checked; } }
   else if (el.type==="radio") { A[el.name] = el.value; if (el.name==="type"||el.name==="dest") render(); { const ob = $("f-"+el.name+"_other"); if (ob) ob.hidden = el.value!=="other"; }
     if (el.name==="y_sound") { const c = $("f-y_conn"); if (c) c.hidden = el.value!=="yes"; } }
   else { A[el.name] = el.value; if (el.name==="dress"||el.name==="y_dock") { const o = $("f-"+el.name+"_other"); if (o) o.hidden = el.value!=="other"; } }
