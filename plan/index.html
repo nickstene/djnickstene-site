@@ -100,6 +100,13 @@ select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/s
 .msg.ok{background:#e9f2e6}
 .msg.warn{background:#f7efdf}
 .msg.err{background:#f6e4e4}
+.done{text-align:center;padding:8px 0 4px}
+.done .tick{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:#2f7d4f;color:#fff;display:grid;place-items:center}
+.done h2{margin:0 0 8px;font-size:28px}
+.done p{max-width:34em;margin:0 auto 10px;font-size:16px}
+.done .nav{justify-content:center;margin:18px 0 26px}
+.done .home{display:inline-block;margin-top:4px}
+.done .demo-note{font-size:13px;opacity:.75}
 .hello{background:var(--soft);border-radius:var(--r);padding:14px 16px;font-size:15px;margin:0 0 18px}
 footer{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
 [hidden]{display:none!important}
@@ -474,18 +481,38 @@ form.addEventListener("click", e => {
 });
 $("steps").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.step = +b.dataset.i; save(); render(); scrollTo(0,0); });
 $("back").onclick = () => { if (st.step>0) { st.step--; save(); render(); scrollTo(0,0); } };
+/* After a successful send: replace the form with a thank-you screen (answers below it, so Print keeps a record) */
+function thanks(demo){
+  const when = A.date ? new Date(A.date+"T12:00").toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}) : "";
+  const first = (A.name||"").trim().split(/\s+/)[0];
+  ["steps","hello","body","saved","msg"].forEach(id=>{ const el=$(id); if (el) el.hidden = true; });
+  const nav = form.querySelector(".nav.actions"); if (nav) nav.hidden = true;
+  const d = document.createElement("section"); d.className = "done"; d.setAttribute("role","status");
+  d.innerHTML = `<div class="tick"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>You're all set${first?", "+esc(first):""}!</h2>
+    <p>Your plan${when?" for "+esc(when):""} is with Nick. He'll reply to <b>${esc(A.email||"your email")}</b> within 24 hours.</p>
+    <p>Keep a copy for your records, or email bookings@djnickstene.com anytime with changes.</p>
+    ${demo?'<p class="demo-note">Demo mode: this is what clients see after sending. Nothing was sent.</p>':""}
+    <div class="nav"><button type="button" class="btn" id="dprint">Print or save as PDF</button><button type="button" class="btn" id="dcopy">Copy answers</button></div>
+    <div class="review">${sections().map(([h,r])=>`<h3>${h}</h3><dl>${r.map(([k,x])=>`<dt>${esc(k)}</dt><dd>${esc(x).replace(/\n/g,"<br>")}</dd>`).join("")}</dl>`).join("")}</div>
+    <p><a class="home" href="/">Back to the home page</a></p>`;
+  form.insertBefore(d, form.firstChild);
+  $("dprint").onclick = () => { try { window.print(); } catch(e) {} };
+  $("dcopy").onclick = () => { navigator.clipboard?.writeText(asText()).then(()=>{ $("dcopy").textContent = "Copied"; }, ()=>{}); };
+  scrollTo(0,0);
+}
 $("next").onclick = async () => {
   const vs = visible(), cur = vs[st.step];
   if (!DEMO && cur.id==="basics" && (!A.name || !/.+@.+\..+/.test(A.email||"") || !A.type)) { $("saved").textContent = "Please add your name, a valid email and the event type."; return; }
   if (cur.id!=="review") { st.step++; save(); render(); scrollTo(0,0); return; }
-  if (DEMO) { msg("warn","Demo mode: this is what clients see when they send. Nothing was sent."); return; }
+  if (DEMO) { thanks(true); return; }
   if (!LIVE) { msg("warn","Preview only: this copy isn't connected yet, so nothing was sent. On djnickstene.com this button emails your answers to Nick."); return; }
   const btn = $("next"); btn.disabled = true; btn.textContent = "Sending…";
   try {
     const r = await fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json",Accept:"application/json"},
       body: JSON.stringify({access_key:WEB3FORMS_KEY, subject:`Planning form: ${A.name} · ${A.date||"date TBD"} · ${(TYPES.find(t=>t[0]===A.type)||[,""])[1]}`, from_name:"DJ Nick Stene planning form", email:A.email, replyto:A.email, answers:asText(), botcheck:""})});
     const j = await r.json();
-    if (j.success) { msg("ok","Sent! Nick has your answers and will be in touch. You can still print or copy them for your records."); A.sent = new Date().toLocaleString(); save(); btn.textContent = "Sent"; }
+    if (j.success) { A.sent = new Date().toLocaleString(); save(); btn.textContent = "Sent"; thanks(false); }
     else throw new Error(j.message||"failed");
   } catch(e) { msg("err","That didn't go through. Check your connection and try again, or use Copy answers and email bookings@djnickstene.com."); btn.disabled = false; btn.textContent = "Send to Nick"; }
 };
