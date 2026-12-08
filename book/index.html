@@ -139,7 +139,7 @@ const syncWhere = () => { $("where").placeholder = curType()==="club" ? "Venue n
 $("pickup").addEventListener("change", syncPickup); $("pickup_other").addEventListener("input", syncPickup);
 f.addEventListener("change", e => { if (e.target.name === "type") syncWhere(); });
 /* Where examples that fit each event (grey hint for clients; filled in by the demo sample) */
-const WHERE_EX = {wedding:"Mosquito Island, BVI", private:"Cane Garden Bay, Tortola", villa:"A villa at Oil Nut Bay, Virgin Gorda", corporate:"Rosewood Little Dix Bay, Virgin Gorda", other:"Trellis Bay, Beef Island"};
+const WHERE_EX = {wedding:"Mosquito Island, BVI", private:"Cane Garden Bay, Tortola", villa:"A villa at Oil Nut Bay, Virgin Gorda", corporate:"Rosewood Little Dix Bay, Virgin Gorda", other:"Virgin Gorda Yacht Harbour, Spanish Town"};
 const curType = () => f.querySelector('input[name=type]:checked')?.value;
 const sampleWhere = () => { $("org").value = "Acme Group"; $("where").value = ""; if (isBoat()) { $("pickup").value = ""; syncPickup(); } };
 if (DEMO) { $("demo").hidden = false; $("sample").hidden = false; $("sample").onclick = () => { if (!f.querySelector('input[name=type]:checked')) f.querySelector('input[name=type][value=wedding]').checked = true; $("name").value = "Sample Client"; $("email").value = "sample@example.com"; $("phone").value = "+1 555 555 0100"; $("date").value = "2027-05-14"; sampleWhere(); }; }
