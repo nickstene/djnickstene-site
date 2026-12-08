@@ -97,16 +97,17 @@ footer{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
 
     <h2>Your details <span>(all required)</span></h2>
     <div class="f"><label for="name">Full name</label><input id="name" name="name" type="text" autocomplete="name" required><p class="err" id="e-name"></p></div>
+    <div class="f" id="f-org" hidden><label for="org">Company name</label><input id="org" name="org" type="text" autocomplete="organization" placeholder="e.g. Acme Group"><p class="err" id="e-org"></p></div>
     <div class="two">
       <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" required><p class="err" id="e-email"></p></div>
       <div class="f"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Include country code" required><p class="err" id="e-phone"></p></div>
     </div>
     <div class="two">
       <div class="f"><label for="date">Event date</label><input id="date" name="date" type="date" required><p class="err" id="e-date"></p></div>
-      <div class="f" id="f-where"><label for="where">Where <span>(optional)</span></label><input id="where" name="where" type="text" placeholder="e.g. Virgin Gorda, BVI"></div>
+      <div class="f" id="f-where"><label for="where">Where</label><input id="where" name="where" type="text" placeholder="e.g. Virgin Gorda, BVI"><p class="err" id="e-where"></p></div>
     </div>
-    <div class="f" id="f-pickup" hidden><label for="pickup">Where will the boat pick you up? <span>(optional)</span></label><select id="pickup"></select>
-      <input id="pickup_other" type="text" placeholder="e.g. our villa's dock at Savannah Bay" aria-label="Pickup spot" style="margin-top:10px" hidden></div>
+    <div class="f" id="f-pickup" hidden><label for="pickup">Where will the boat pick you up?</label><select id="pickup"></select>
+      <input id="pickup_other" type="text" placeholder="e.g. our villa's dock at Savannah Bay" aria-label="Pickup spot" style="margin-top:10px" hidden><p class="err" id="e-pickup"></p></div>
     <div class="trap" aria-hidden="true"><label for="company">Company website</label><input id="company" name="company" type="text" tabindex="-1" autocomplete="off"></div>
 
     <button class="go" id="go" type="submit">Start planning</button>
@@ -134,10 +135,13 @@ const PICKUPS = [["Tortola",["Village Cay Marina, Road Town","The Moorings, Road
 $("pickup").innerHTML = `<option value="">Pick a spot</option>${PICKUPS.map(([isl,l])=>`<optgroup label="${isl}">${l.map(x=>`<option>${esc(x)}, ${isl==="Other islands"?"BVI":esc(isl)}</option>`).join("")}</optgroup>`).join("")}<option value="other">Somewhere else (tell me)</option>`;
 const isBoat = () => f.querySelector('input[name=type]:checked')?.value === "yacht";
 const syncPickup = () => { const pk = $("pickup").value, oth = pk === "other"; $("pickup_other").hidden = !oth; $("where").value = oth ? $("pickup_other").value.trim() : pk; };
-const syncWhere = () => { const b = isBoat(); $("f-pickup").hidden = !b; $("f-where").hidden = b; if (b) syncPickup(); else if ([...$("pickup").options].some(o=>o.value && o.value === $("where").value)) $("where").value = ""; };
+const syncWhere = () => { $("where").placeholder = "e.g. " + (WHERE_EX[curType()] || "Virgin Gorda, BVI"); $("f-org").hidden = f.querySelector('input[name=type]:checked')?.value !== "corporate"; const b = isBoat(); $("f-pickup").hidden = !b; $("f-where").hidden = b; if (b) syncPickup(); else if ([...$("pickup").options].some(o=>o.value && o.value === $("where").value)) $("where").value = ""; };
 $("pickup").addEventListener("change", syncPickup); $("pickup_other").addEventListener("input", syncPickup);
 f.addEventListener("change", e => { if (e.target.name === "type") syncWhere(); });
-const sampleWhere = () => { if (isBoat()) { $("pickup").value = "Yacht Harbour, Spanish Town, Virgin Gorda"; syncPickup(); } else $("where").value = "Mosquito Island, BVI"; };
+/* Where examples that fit each event (grey hint for clients; filled in by the demo sample) */
+const WHERE_EX = {wedding:"Mosquito Island, BVI", private:"Cane Garden Bay, Tortola", villa:"A villa at Oil Nut Bay, Virgin Gorda", corporate:"Rosewood Little Dix Bay, Virgin Gorda", club:"Saba Rock, North Sound", other:"Trellis Bay, Beef Island"};
+const curType = () => f.querySelector('input[name=type]:checked')?.value;
+const sampleWhere = () => { $("org").value = "Acme Group"; $("where").value = ""; if (isBoat()) { $("pickup").value = ""; syncPickup(); } };
 if (DEMO) { $("demo").hidden = false; $("sample").hidden = false; $("sample").onclick = () => { if (!f.querySelector('input[name=type]:checked')) f.querySelector('input[name=type][value=wedding]').checked = true; $("name").value = "Sample Client"; $("email").value = "sample@example.com"; $("phone").value = "+1 555 555 0100"; $("date").value = "2027-05-14"; sampleWhere(); }; }
 try { const p = new URLSearchParams(location.search).get("type"); if (p && TYPES[p]) f.querySelector(`input[name=type][value=${p}]`).checked = true; } catch(e) {}
 syncWhere();
@@ -147,9 +151,13 @@ function check(){
   const set = (id, bad, text) => { $("e-"+id).textContent = bad ? text : ""; const el = $(id); if (el) el.classList.toggle("bad", bad); if (bad && ok) { (el||f.querySelector("input[name=type]")).focus(); ok = false; } };
   set("type", !d.type, "Pick the type of event.");
   set("name", !/\S+\s+\S+/.test(d.name||""), "Please enter your first and last name.");
+  set("org", d.type==="corporate" && !(d.org||"").trim(), "Please enter the company name.");
   set("email", !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email||""), "Please enter a valid email.");
   set("phone", (d.phone||"").replace(/\D/g,"").length < 7, "Please enter a phone number.");
   set("date", !d.date, "Pick the event date (a best guess is fine).");
+  const noWhere = !DEMO && !(d.where||"").trim();
+  set("where", noWhere && !isBoat(), "Tell me where the event is (a best guess is fine).");
+  set("pickup", noWhere && isBoat(), "Pick where the boat will pick you up, or choose Somewhere else.");
   return ok ? d : null;
 }
 f.addEventListener("submit", async e => {
@@ -158,6 +166,7 @@ f.addEventListener("submit", async e => {
   const q = new URLSearchParams({name:d.name.trim(), email:d.email.trim(), phone:d.phone.trim(), date:d.date, type:d.type});
   if (d.dest) q.set("dest","yes");
   if (d.where) q.set("where", d.where.trim());
+  if (d.type==="corporate" && d.org) q.set("org", d.org.trim());
   const planUrl = "/plan/?" + q.toString();
   if (!DEMO && (d.company || Date.now() - loaded < 3000)) { msg.innerHTML = `<div class="msg err2">Something went wrong. Please wait a moment and try again.</div>`; return; }
   if (DEMO) { location.href = planUrl + "&demo=1"; return; }
@@ -166,7 +175,7 @@ f.addEventListener("submit", async e => {
   try {
     const r = await fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json",Accept:"application/json"},
       body: JSON.stringify({access_key:KEY, subject:`New inquiry: ${d.name.trim()} · ${TYPES[d.type]} · ${d.date}`, from_name:"DJ Nick Stene booking page", replyto:d.email.trim(),
-        name:d.name.trim(), email:d.email.trim(), phone:d.phone.trim(), event_type:TYPES[d.type], destination:d.dest?"Yes":"No", event_date:d.date, where:d.where||"", planning_link:"https://djnickstene.com"+planUrl, botcheck:""})});
+        name:d.name.trim(), email:d.email.trim(), phone:d.phone.trim(), event_type:TYPES[d.type], destination:d.dest?"Yes":"No", event_date:d.date, where:d.where||"", company_name:d.type==="corporate"?(d.org||"").trim():"", planning_link:"https://djnickstene.com"+planUrl, botcheck:""})});
     const j = await r.json(); if (!j.success) throw new Error(j.message||"failed");
     location.href = planUrl;
   } catch(err) {
