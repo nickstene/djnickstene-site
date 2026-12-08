@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tip DJ Nick Stene</title>
-<meta name="description" content="Feeling tipsy? Tip DJ Nick Stene with cash at the booth, or from your phone with Venmo, Zelle or iPhone (Apple Cash).">
+<meta name="description" content="Feeling tipsy? Tip DJ Nick Stene with cash at the booth, or from your phone with Venmo, Zelle, iPhone (Apple Cash) or crypto.">
 <meta property="og:title" content="Feeling tipsy? Tip DJ Nick Stene">
 <meta property="og:url" content="https://djnickstene.com/tip/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,6 +18,26 @@
 .cashcard small{display:block;font-weight:500;font-size:13px;color:var(--muted);letter-spacing:.02em}
 .cashcard .brand-icon{flex:none;width:26px;height:26px}
 .reqlink{text-align:center;margin:26px 0 0;font-size:15px;color:var(--muted)}
+.coin{margin:0 0 18px}
+.coin:last-child{margin-bottom:0}
+.coin h3{margin:0 0 10px;font-size:15px;font-weight:600;letter-spacing:.02em}
+.coin .pair{display:flex;gap:14px;align-items:center;margin:0 0 10px}
+.coin .qrbox{background:#fff;border-radius:10px;padding:8px;width:150px;height:150px;flex:none}
+.coin .qr{display:block;width:100%;height:auto}
+.coin .embox{position:relative;width:150px;height:150px;flex:none}
+.coin .embox .emb{position:absolute;display:block}
+.coin .embox.one .emb{inset:0;width:100%;height:100%}
+.coin+.coin{margin-top:22px;padding-top:20px;border-top:1.5px solid var(--line)}
+.coin .embox.two .emb{width:96px;height:96px}
+.coin .embox.two .emb:first-child{left:0;top:0}
+.coin .embox.two .emb:last-child{right:0;bottom:0;border-radius:50%;box-shadow:0 0 0 4px #fff}
+html[data-theme="dark"] .coin .embox.two .emb:last-child{box-shadow:0 0 0 4px #1d1c1a}
+.coin .copyline code{font-size:13px}
+.howto{background:var(--soft);border-radius:12px;padding:14px 16px;margin:0 0 22px;font-size:15px}
+.howto-t{margin:0 0 8px;font-weight:600;font-size:16px}
+.howto ol{margin:0;padding-left:20px}
+.howto li{margin-bottom:6px}
+.howto-n{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .reqlink a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
@@ -75,6 +95,52 @@
           <li>Hold the top of your phone against Nick’s phone. Done.</li>
         </ol>
         <p class="note">iPhone only, with iOS 18 or later and Apple Cash (US only). No Apple Cash? Use Venmo or Zelle above.</p>
+      </div>
+    </details>
+
+    <details class="panel">
+      <summary>
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 7.5h4a2.1 2.1 0 0 1 0 4.2h-4zM9.5 11.7h4.6a2.4 2.4 0 0 1 0 4.8H9.5zM9.5 7.5v9M11 6v1.5M13 6v1.5M11 16.5V18M13 16.5V18"/></svg>
+        <span>Tip with crypto<small>Bitcoin, USDC, ETH or Solana</small></span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <div class="body">
+        <div class="howto">
+          <p class="howto-t">How to tip with crypto</p>
+          <ol>
+            <li><strong>Pick your coin</strong> below: Bitcoin, USDC, ETH or Solana.</li>
+            <li>In your wallet app, tap <strong>Send</strong> and <strong>scan its QR code</strong>, or tap <strong>Copy</strong> and paste the address.</li>
+            <li><strong>Use the network shown under that coin.</strong> The wrong network can lose your tip.</li>
+          </ol>
+          <p class="howto-n">Easiest: <strong>USDC on Base</strong>. It holds its dollar value and fees are pennies.</p>
+        </div>
+        <div class="coin">
+          <h3>Bitcoin</h3>
+          <div class="pair"><div class="qrbox"><svg class="qr" role="img" aria-label="QR code for the address below" viewBox="0 0 33 33"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#000" d="M2 2.5h7m3 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h7m-29 1h1m5 0h1m3 0h1m2 0h3m4 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m5 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m2 0h4m1 0h2m2 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h3m4 0h2m5 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h1m1 0h1m1 0h1m2 0h2m1 0h2m-20 1h1m1 0h5m3 0h2m1 0h5m1 0h1m2 0h5m-27 1h2m1 0h1m1 0h1m1 0h2m4 0h1m4 0h3m1 0h3m3 0h1m-27 1h2m1 0h2m4 0h1m1 0h3m1 0h1m5 0h1m1 0h1m-26 1h1m1 0h2m3 0h6m5 0h1m1 0h2m1 0h3m-26 1h3m2 0h2m3 0h1m2 0h1m3 0h1m2 0h1m2 0h1m2 0h2m-28 1h1m6 0h1m3 0h4m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m-28 1h3m2 0h1m1 0h1m1 0h3m2 0h2m1 0h1m1 0h1m6 0h1m-28 1h1m1 0h4m1 0h1m4 0h1m2 0h2m2 0h1m5 0h1m2 0h1m-28 1h1m2 0h1m1 0h3m4 0h5m3 0h1m1 0h1m2 0h2m-28 1h1m1 0h1m7 0h1m1 0h1m3 0h1m1 0h3m1 0h3m2 0h2m-29 1h1m4 0h2m1 0h2m1 0h1m2 0h2m2 0h1m1 0h1m2 0h1m1 0h1m-26 1h1m2 0h3m5 0h2m1 0h3m2 0h1m1 0h1m3 0h1m1 0h2m-29 1h1m1 0h5m1 0h10m2 0h5m1 0h2m-20 1h1m1 0h1m1 0h1m3 0h2m2 0h1m3 0h5m-29 1h7m2 0h2m2 0h1m1 0h6m1 0h1m1 0h1m1 0h1m-27 1h1m5 0h1m1 0h1m1 0h3m1 0h1m3 0h3m3 0h2m1 0h2m-29 1h1m1 0h3m1 0h1m1 0h5m2 0h1m1 0h1m2 0h5m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m2 0h2m2 0h1m1 0h1m1 0h1m5 0h3m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h8m2 0h1m-28 1h1m5 0h1m5 0h1m1 0h2m4 0h1m4 0h1m1 0h1m-28 1h7m1 0h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m2 0h2"/></svg></div><div class="embox one"><svg class="emb" role="img" aria-label="Bitcoin" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="none" fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#F7931A"/><path fill="#FFF" fill-rule="nonzero" d="M23.189 14.02c.314-2.096-1.283-3.223-3.465-3.975l.708-2.84-1.728-.43-.69 2.765c-.454-.114-.92-.22-1.385-.326l.695-2.783L15.596 6l-.708 2.839c-.376-.086-.746-.17-1.104-.26l.002-.009-2.384-.595-.46 1.846s1.283.294 1.256.312c.7.175.826.638.805 1.006l-.806 3.235c.048.012.11.03.18.057l-.183-.045-1.13 4.532c-.086.212-.303.531-.793.41.018.025-1.256-.313-1.256-.313l-.858 1.978 2.25.561c.418.105.828.215 1.231.318l-.715 2.872 1.727.43.708-2.84c.472.127.93.245 1.378.357l-.706 2.828 1.728.43.715-2.866c2.948.558 5.164.333 6.097-2.333.752-2.146-.037-3.385-1.588-4.192 1.13-.26 1.98-1.003 2.207-2.538zm-3.95 5.538c-.533 2.147-4.148.986-5.32.695l.95-3.805c1.172.293 4.929.872 4.37 3.11zm.535-5.569c-.487 1.953-3.495.96-4.47.717l.86-3.45c.975.243 4.118.696 3.61 2.733z"/></g></svg></div></div>
+          <div class="copyline">
+            <code id="btc">bc1qhanhzkz7te4gncc4j3edfqazchctuj5xvxn8ec</code>
+            <button class="copy" type="button" data-copy="btc">Copy</button>
+          </div>
+          <p class="note">Bitcoin network only.</p>
+        </div>
+        <div class="coin">
+          <h3>USDC or ETH</h3>
+          <div class="pair"><div class="qrbox"><svg class="qr" role="img" aria-label="QR code for the address below" viewBox="0 0 33 33"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#000" d="M2 2.5h7m3 0h2m1 0h1m2 0h3m3 0h7m-29 1h1m5 0h1m1 0h6m3 0h1m2 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h4m3 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m3 0h3m6 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h1m3 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m1 0h3m1 0h3m1 0h1m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h1m3 0h1m2 0h2m1 0h1m1 0h1m-21 1h1m5 0h1m1 0h1m1 0h2m1 0h1m1 0h4m1 0h3m2 0h3m-27 1h3m1 0h1m1 0h3m2 0h2m1 0h2m2 0h2m1 0h3m1 0h2m-28 1h4m2 0h1m1 0h1m2 0h1m3 0h2m1 0h1m1 0h1m6 0h1m-26 1h3m2 0h1m1 0h2m3 0h2m2 0h1m1 0h1m2 0h2m2 0h1m-23 1h2m2 0h1m4 0h4m1 0h1m1 0h2m4 0h2m-29 1h1m1 0h4m1 0h1m1 0h4m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h3m-29 1h1m4 0h3m7 0h1m4 0h1m3 0h2m1 0h1m-26 1h1m2 0h1m2 0h2m2 0h1m1 0h3m1 0h3m4 0h2m1 0h1m-29 1h1m3 0h4m1 0h1m1 0h2m1 0h2m4 0h1m2 0h1m2 0h3m-29 1h1m1 0h1m1 0h1m2 0h2m2 0h1m4 0h1m1 0h2m2 0h1m1 0h2m1 0h2m-29 1h2m1 0h1m2 0h1m3 0h1m2 0h5m1 0h1m1 0h3m1 0h2m1 0h1m-29 1h1m2 0h1m1 0h1m3 0h1m4 0h1m6 0h2m1 0h2m-26 1h1m2 0h1m2 0h1m3 0h1m2 0h12m1 0h2m-20 1h1m2 0h1m2 0h3m2 0h2m3 0h1m1 0h2m-28 1h7m4 0h2m1 0h3m2 0h2m1 0h1m1 0h2m1 0h1m-28 1h1m5 0h1m2 0h1m1 0h1m4 0h1m3 0h1m3 0h2m2 0h1m-29 1h1m1 0h3m1 0h1m2 0h9m1 0h7m1 0h1m-28 1h1m1 0h3m1 0h1m4 0h1m3 0h2m1 0h2m5 0h1m2 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m4 0h4m3 0h3m1 0h2m-28 1h1m5 0h1m2 0h1m1 0h4m1 0h1m1 0h2m1 0h4m1 0h1m1 0h1m-29 1h7m1 0h2m2 0h3m1 0h3m2 0h1m3 0h2"/></svg></div><div class="embox two"><svg class="emb" role="img" aria-label="USDC" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g fill="none"><circle fill="#3E73C4" cx="16" cy="16" r="16"/><g fill="#FFF"><path d="M20.022 18.124c0-2.124-1.28-2.852-3.84-3.156-1.828-.243-2.193-.728-2.193-1.578 0-.85.61-1.396 1.828-1.396 1.097 0 1.707.364 2.011 1.275a.458.458 0 00.427.303h.975a.416.416 0 00.427-.425v-.06a3.04 3.04 0 00-2.743-2.489V9.142c0-.243-.183-.425-.487-.486h-.915c-.243 0-.426.182-.487.486v1.396c-1.829.242-2.986 1.456-2.986 2.974 0 2.002 1.218 2.791 3.778 3.095 1.707.303 2.255.668 2.255 1.639 0 .97-.853 1.638-2.011 1.638-1.585 0-2.133-.667-2.316-1.578-.06-.242-.244-.364-.427-.364h-1.036a.416.416 0 00-.426.425v.06c.243 1.518 1.219 2.61 3.23 2.914v1.457c0 .242.183.425.487.485h.915c.243 0 .426-.182.487-.485V21.34c1.829-.303 3.047-1.578 3.047-3.217z"/><path d="M12.892 24.497c-4.754-1.7-7.192-6.98-5.424-11.653.914-2.55 2.925-4.491 5.424-5.402.244-.121.365-.303.365-.607v-.85c0-.242-.121-.424-.365-.485-.061 0-.183 0-.244.06a10.895 10.895 0 00-7.13 13.717c1.096 3.4 3.717 6.01 7.13 7.102.244.121.488 0 .548-.243.061-.06.061-.122.061-.243v-.85c0-.182-.182-.424-.365-.546zm6.46-18.936c-.244-.122-.488 0-.548.242-.061.061-.061.122-.061.243v.85c0 .243.182.485.365.607 4.754 1.7 7.192 6.98 5.424 11.653-.914 2.55-2.925 4.491-5.424 5.402-.244.121-.365.303-.365.607v.85c0 .242.121.424.365.485.061 0 .183 0 .244-.06a10.895 10.895 0 007.13-13.717c-1.096-3.46-3.778-6.07-7.13-7.162z"/></g></g></svg><svg class="emb" role="img" aria-label="Ethereum" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="none" fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#627EEA"/><g fill="#FFF" fill-rule="nonzero"><path fill-opacity=".602" d="M16.498 4v8.87l7.497 3.35z"/><path d="M16.498 4L9 16.22l7.498-3.35z"/><path fill-opacity=".602" d="M16.498 21.968v6.027L24 17.616z"/><path d="M16.498 27.995v-6.028L9 17.616z"/><path fill-opacity=".2" d="M16.498 20.573l7.497-4.353-7.497-3.348z"/><path fill-opacity=".602" d="M9 16.22l7.498 4.353v-7.701z"/></g></g></svg></div></div>
+          <div class="copyline">
+            <code id="evm">0x109daf9b86D6c4193555fB0DE5B9e0BC782690Ad</code>
+            <button class="copy" type="button" data-copy="evm">Copy</button>
+          </div>
+          <p class="note">Send on <strong>Base</strong> or <strong>Ethereum</strong> only. Base has the lowest fees.</p>
+        </div>
+        <div class="coin">
+          <h3>Solana</h3>
+          <div class="pair"><div class="qrbox"><svg class="qr" role="img" aria-label="QR code for the address below" viewBox="0 0 37 37"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#000" d="M2 2.5h7m2 0h3m3 0h2m2 0h1m1 0h3m2 0h7m-33 1h1m5 0h1m1 0h1m1 0h3m1 0h4m3 0h1m1 0h1m2 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h3m3 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m3 0h2m1 0h1m1 0h1m2 0h2m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m5 0h1m2 0h1m3 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h4m2 0h3m1 0h4m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-22 1h10m2 0h2m-24 1h3m1 0h2m2 0h1m6 0h4m4 0h1m5 0h2m-31 1h1m1 0h1m1 0h1m1 0h1m3 0h2m1 0h2m1 0h1m2 0h5m1 0h1m2 0h3m-31 1h3m2 0h2m5 0h2m1 0h1m1 0h1m3 0h2m1 0h8m-33 1h2m1 0h1m6 0h1m1 0h3m1 0h2m1 0h2m3 0h2m2 0h2m1 0h2m-33 1h2m2 0h3m1 0h2m1 0h1m4 0h1m3 0h3m4 0h2m2 0h2m-33 1h1m1 0h1m1 0h1m2 0h1m2 0h1m2 0h2m1 0h2m1 0h2m3 0h2m1 0h1m-27 1h2m1 0h3m2 0h5m3 0h1m1 0h3m7 0h2m-31 1h3m7 0h2m1 0h3m5 0h3m3 0h4m1 0h1m-33 1h1m1 0h1m1 0h4m1 0h2m1 0h4m3 0h1m1 0h10m1 0h1m-32 1h1m1 0h1m4 0h2m1 0h2m3 0h5m2 0h3m2 0h1m1 0h3m-33 1h2m1 0h4m2 0h1m4 0h4m3 0h2m3 0h1m3 0h2m-25 1h2m1 0h1m1 0h2m3 0h2m1 0h1m2 0h1m2 0h2m3 0h2m-31 1h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m3 0h1m2 0h2m2 0h1m2 0h2m1 0h2m-32 1h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h2m2 0h3m7 0h1m-27 1h2m1 0h1m3 0h3m1 0h1m2 0h2m2 0h4m1 0h2m1 0h4m-32 1h1m1 0h1m1 0h1m5 0h3m1 0h1m4 0h1m2 0h1m2 0h4m1 0h1m-32 1h1m3 0h1m1 0h2m1 0h5m6 0h9m2 0h2m-25 1h2m2 0h1m3 0h6m1 0h2m3 0h1m2 0h2m-33 1h7m4 0h2m2 0h1m1 0h3m2 0h1m1 0h1m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h3m1 0h4m3 0h4m-32 1h1m1 0h3m1 0h1m3 0h1m6 0h1m1 0h3m1 0h7m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h1m2 0h1m2 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h3m2 0h1m2 0h1m1 0h3m2 0h2m2 0h2m-31 1h1m5 0h1m1 0h4m1 0h2m3 0h1m1 0h1m1 0h2m8 0h1m-33 1h7m2 0h2m1 0h1m2 0h1m1 0h2m1 0h2m1 0h1m1 0h3m2 0h1"/></svg></div><div class="embox one"><svg class="emb" role="img" aria-label="Solana" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g fill="none"><circle fill="#66F9A1" cx="16" cy="16" r="16"/><path d="M9.925 19.687a.59.59 0 01.415-.17h14.366a.29.29 0 01.207.497l-2.838 2.815a.59.59 0 01-.415.171H7.294a.291.291 0 01-.207-.498l2.838-2.815zm0-10.517A.59.59 0 0110.34 9h14.366c.261 0 .392.314.207.498l-2.838 2.815a.59.59 0 01-.415.17H7.294a.291.291 0 01-.207-.497L9.925 9.17zm12.15 5.225a.59.59 0 00-.415-.17H7.294a.291.291 0 00-.207.498l2.838 2.815c.11.109.26.17.415.17h14.366a.291.291 0 00.207-.498l-2.838-2.815z" fill="#FFF"/></g></svg></div></div>
+          <div class="copyline">
+            <code id="sol">BfhdLu3dC9At4rWwEz8UG3qQnWneeZd8JKVurEDi9Gy3</code>
+            <button class="copy" type="button" data-copy="sol">Copy</button>
+          </div>
+          <p class="note">Send SOL on the <strong>Solana</strong> network only.</p>
+        </div>
       </div>
     </details>
   </div>
