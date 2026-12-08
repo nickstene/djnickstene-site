@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shows · DJ Nick Stene</title>
+<meta name="description" content="Where DJ Nick Stene is playing: his regular nights at Coco Maya on Virgin Gorda, upcoming shows, and open dates for your event.">
+<meta property="og:title" content="Shows · DJ Nick Stene">
+<meta property="og:url" content="https://djnickstene.com/shows/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Pinyon+Script&display=swap">
+<style>
+/* VOICE: a night-out listing; confident, short.
+   IDEA: a club's tour poster: the next night in big type, the regular residency, then the dates.
+   PICTURE: the "Next up" date block, big gold numerals on ink.
+   COLOUR and TYPE: the site's ink, paper and gold; Montserrat + Pinyon Script.
+   LAYOUT: 760px column; next-up poster, residency card, upcoming list, month calendar, booking call. */
+:root{color-scheme:light;--ink:#141414;--muted:#5c5c5c;--paper:#fdfcfa;--soft:#f1eee8;--accent:#b08d57;--r:16px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;max-width:960px;margin:0 auto}
+.brand{font-weight:600;letter-spacing:.28em;text-transform:uppercase;font-size:14px;text-decoration:none}
+.top nav a{font-size:13px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;margin-left:18px;font-weight:500}
+.top nav a[aria-current]{color:var(--accent)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px 40px}
+header.h{text-align:center;padding:18px 0 22px}
+header.h h1{margin:0;font-family:"Pinyon Script","Snell Roundhand",cursive;font-weight:400;font-size:clamp(52px,14vw,76px);line-height:1.05;color:var(--accent)}
+header.h p{margin:6px 0 0;color:var(--muted);font-size:15.5px;text-wrap:balance}
+</style>
+<link rel="stylesheet" href="/theme.css?v=5">
+<script src="/theme.js?v=5"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">Nick Stene</a>
+  <nav><a href="/#listen"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Listen</span></a><a href="/shows/" aria-current="page"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Shows</span></a><a href="/book/"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Book</span></a><a href="/tip/"><svg class="nav-ic" viewBox="1 1 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6.6v10.8M14.6 8.9h-3.5a1.75 1.75 0 0 0 0 3.5h1.8a1.75 1.75 0 0 1 0 3.5H9.2"/></svg><span>Tip</span></a></nav>
+</header>
+<main class="wrap">
+<header class="h"><h1>Shows</h1><p>Where I'm playing, and the nights still open for your event.</p></header>
+
+<style>
+.next{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;background:var(--ink);color:#f4efe6;border-radius:var(--r);padding:22px 24px;margin:0 0 16px;position:relative;overflow:hidden}
+.next::after{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(176,141,87,.35),transparent 70%)}
+.next .day{text-align:center;min-width:92px;border-right:1px solid rgba(244,239,230,.18);padding-right:22px}
+.next .day small{display:block;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#cdb68c}
+.next .day b{display:block;font-size:56px;line-height:1;color:var(--accent);font-weight:700;margin:4px 0}
+.next .label{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#cdb68c;margin:0 0 4px}
+.next h2{margin:0;font-size:24px;line-height:1.2}
+.next p{margin:4px 0 0;color:#d8d1c4;font-size:15px}
+.res{display:flex;gap:14px;align-items:center;border:1.5px dashed rgba(176,141,87,.8);border-radius:var(--r);padding:14px 18px;margin:0 0 26px}
+.res .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 6px rgba(176,141,87,.18)}
+.res b{display:block;font-size:16px}
+.res span{font-size:14.5px;color:var(--muted)}
+@media(max-width:520px){.next{grid-template-columns:minmax(0,1fr);text-align:center}.next .day{border-right:0;border-bottom:1px solid rgba(244,239,230,.18);padding:0 0 12px}}
+</style>
+<section aria-label="Next up">
+  <div class="next" id="next"></div>
+  <div class="res" id="res" hidden><span class="dot" aria-hidden="true"></span><div><b id="res-t"></b><span id="res-p"></span></div></div>
+</section>
+
+<style>
+h3.sec{font-size:13px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;margin:0 0 10px;color:var(--muted)}
+.list{list-style:none;margin:0 0 30px;padding:0;border-top:1px solid #e4dfd5}
+.list li{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 2px;border-bottom:1px solid #e4dfd5}
+.list .d{font-weight:600;font-size:15px;line-height:1.25}
+.list .d small{display:block;font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.list .w b{display:block;font-size:16px}
+.list .w span{font-size:14px;color:var(--muted)}
+.tag{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:3px 9px;color:var(--accent);white-space:nowrap}
+.tag.priv{color:var(--muted)}
+.empty{color:var(--muted);font-size:15px;margin:0 0 30px}
+</style>
+<section aria-label="Upcoming shows">
+  <h3 class="sec">Coming up</h3>
+  <ul class="list" id="list"></ul>
+</section>
+
+<style>
+.cal{border:1.5px solid #e1dcd2;border-radius:var(--r);padding:14px 14px 8px;margin:0 0 26px}
+.cal-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.cal-top b{font-size:16px}
+.cal-nav{width:42px;height:42px;border-radius:50%;border:1.5px solid #cfc9bd;background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+.cal-nav:disabled{opacity:.3;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.grid .dow{font-size:12px;color:var(--muted);text-align:center;padding:2px 0}
+.grid .c{min-height:58px;border-radius:10px;padding:6px 7px;font-size:14px;position:relative;border:1.5px solid transparent}
+.grid .c.past{opacity:.3}
+.grid .c.res{border:1.5px dashed rgba(176,141,87,.6)}
+.grid .c.show{background:var(--ink);color:#f4efe6}
+.grid .c.priv{background:repeating-linear-gradient(135deg,rgba(176,141,87,.28) 0 6px,rgba(176,141,87,.12) 6px 12px)}
+.grid .c i{display:block;font-style:normal;font-size:10.5px;line-height:1.2;margin-top:3px;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid .c.priv i{color:var(--muted)}
+.key{font-size:12.5px;color:var(--muted);margin:10px 2px 4px;display:flex;flex-wrap:wrap;gap:6px 16px}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.key .k1::before{border:1.5px dashed rgba(176,141,87,.9)}
+.key .k2::before{background:var(--ink)}
+.key .k3::before{background:rgba(176,141,87,.35)}
+@media(max-width:520px){.grid .c{min-height:46px;padding:4px}.grid .c i{display:none}}
+.cta{text-align:center;background:var(--soft);border-radius:var(--r);padding:22px 20px}
+.cta p{margin:0 0 12px;font-size:16px}
+.cta a{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:14px 26px;min-height:48px}
+html[data-theme="dark"] .next{background:#1d1c1a}
+html[data-theme="dark"] .grid .c.show{background:#f2efe9;color:#141414}
+html[data-theme="dark"] .key .k2::before{background:#f2efe9}
+html[data-theme="dark"] .list,html[data-theme="dark"] .list li{border-color:#34312d}
+html[data-theme="dark"] .cal{border-color:#44413c}
+html[data-theme="dark"] .cal-nav{border-color:#8a8478}
+html[data-theme="dark"] .cta{background:#1d1c1a}
+html[data-theme="dark"] .cta a{background:#f2efe9;color:#141414}
+</style>
+<section aria-label="Calendar">
+  <h3 class="sec">Calendar</h3>
+  <div class="cal">
+    <div class="cal-top"><button type="button" class="cal-nav" id="prev" aria-label="Previous month">‹</button><b id="mt"></b><button type="button" class="cal-nav" id="nxt" aria-label="Next month">›</button></div>
+    <div class="grid" id="grid"></div>
+    <div class="key"><span class="k1" id="k1">Coco Maya night</span><span class="k2">Show</span><span class="k3">Private event</span></div>
+  </div>
+  <div class="cta"><p>Planning something? Open nights are yours to book.</p><a href="/book/">Book your event</a></div>
+</section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const at = s => new Date(s+"T12:00");
+const today = new Date(); today.setHours(0,0,0,0);
+let RES = null, SHOWS = [], cm = new Date(today.getFullYear(), today.getMonth(), 1);
+const showOn = k => SHOWS.find(s => s.date === k);
+const resOn = d => RES && RES.days.includes(d.getDay()) && !showOn(ymd(d));
+const nameOf = s => s.private ? "Private event" : s.title;
+const placeOf = s => s.private ? "Booked" : (s.place||"");
+
+function drawNext(){
+  // the next night out: the sooner of the next show and the next residency night
+  let best = null;
+  for (let i=0; i<60 && !best; i++){ const d = new Date(today); d.setDate(d.getDate()+i); const k = ymd(d), s = showOn(k);
+    if (s) best = {d, t: nameOf(s), p: s.private ? "A private booking" : (s.place||"")}; else if (resOn(d)) best = {d, t: RES.name, p: RES.place}; }
+  const n = $("next");
+  if (!best) { n.innerHTML = `<div class="day"><small>Next up</small><b>—</b></div><div><p class="label">Next up</p><h2>New dates coming soon</h2><p>Book your event and you could be next.</p></div>`; return; }
+  const isToday = ymd(best.d) === ymd(today);
+  n.innerHTML = `<div class="day"><small>${best.d.toLocaleDateString(undefined,{month:"short"})}</small><b>${best.d.getDate()}</b><small>${SHORT[best.d.getDay()]}</small></div>
+    <div><p class="label">${isToday?"Tonight":"Next up"}</p><h2>${esc(best.t)}</h2><p>${esc(best.p)}</p></div>`;
+}
+function drawRes(){
+  if (!RES || !RES.days.length) return;
+  const L = RES.days.map(i=>DAYS[i]), txt = L.length>1 ? L.slice(0,-1).join(", ")+" and "+L[L.length-1] : L[0];
+  $("res").hidden = false; $("res-t").textContent = `${RES.name} residency · ${RES.place}`; $("res-p").textContent = `Every ${txt}.`;
+}
+function drawList(){
+  const up = SHOWS.filter(s => at(s.date) >= today).sort((a,b)=>a.date<b.date?-1:1);
+  $("list").innerHTML = up.length ? up.map(s => { const d = at(s.date);
+    return `<li><div class="d">${d.toLocaleDateString(undefined,{month:"short",day:"numeric"})}<small>${SHORT[d.getDay()]} ${d.getFullYear()}</small></div>
+      <div class="w"><b>${esc(nameOf(s))}</b><span>${esc(placeOf(s))}</span></div>
+      <span class="tag ${s.private?"priv":""}">${s.private?"Private":"Show"}</span></li>`; }).join("")
+    : "";
+  if (!up.length) $("list").outerHTML = `<p class="empty" id="list">No special shows on the books yet. Catch me at ${esc(RES?RES.name:"my residency")}.</p>`;
+}
+function drawCal(){
+  const y = cm.getFullYear(), m = cm.getMonth(), first = new Date(y,m,1).getDay(), n = new Date(y,m+1,0).getDate();
+  $("mt").textContent = cm.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  $("prev").disabled = y===today.getFullYear() && m===today.getMonth();
+  let h = SHORT.map(x=>`<span class="dow">${x.slice(0,1)}</span>`).join("") + "<span></span>".repeat(first);
+  for (let i=1; i<=n; i++){ const d = new Date(y,m,i), k = ymd(d), s = showOn(k), r = resOn(d), past = d < today;
+    const cls = s ? (s.private?"priv":"show") : r ? "res" : "";
+    const lab = s ? nameOf(s) : r ? RES.name : "";
+    h += `<div class="c ${cls} ${past?"past":""}" role="gridcell" aria-label="${d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}${lab?": "+esc(lab):", open"}">${i}${lab?`<i>${esc(lab)}</i>`:""}</div>`; }
+  $("grid").innerHTML = h;
+}
+$("prev").onclick = () => { cm = new Date(cm.getFullYear(), cm.getMonth()-1, 1); drawCal(); };
+$("nxt").onclick = () => { cm = new Date(cm.getFullYear(), cm.getMonth()+1, 1); drawCal(); };
+fetch("../booked.json?cb="+Date.now(), {cache:"no-store"}).then(r=>r.json()).then(j => {
+  RES = j.residency || (j.residencyDays ? {name:"Coco Maya", place:"Virgin Gorda, BVI", days:j.residencyDays} : null);
+  SHOWS = (j.shows||[]).concat((j.booked||[]).map(date=>({date, title:"Private event", private:true})));
+  if (RES) $("k1").textContent = RES.name + " night";
+}).catch(()=>{}).finally(() => { drawNext(); drawRes(); drawList(); drawCal(); });
+}
+</script>
+</body>
+</html>

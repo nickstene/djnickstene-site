@@ -1,0 +1,8 @@
+{
+  "note": "One list for the whole site. shows: one-off gigs (YYYY-MM-DD). private:true shows only as 'Private event' on the Shows page and 'Booked' on the Book page; never add a secret show here until it's public. residency: Nick's regular nights (days 0=Sun ... 6=Sat); clients can still book those nights for a fee.",
+  "residency": { "name": "Coco Maya", "place": "Virgin Gorda, BVI", "days": [0, 1, 2, 5] },
+  "shows": [
+    { "date": "2027-02-05", "title": "Private event", "place": "", "private": true },
+    { "date": "2027-03-10", "title": "Private event", "place": "", "private": true }
+  ]
+}
