@@ -52,6 +52,23 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
 .panel p { color:#ccc; }
 .panel button { font-size:19px; min-height:60px; padding:12px 28px; margin-top:12px; }
 [hidden] { display:none !important; }
+.tally { max-width:860px; width:100%; max-height:calc(100vh - 48px); overflow:auto; background:#111; border:1.5px solid var(--line); border-radius:18px; padding:22px clamp(16px,3vw,28px); text-align:left; }
+.tally-top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+.tally-top h1 { font-size:26px; margin:0; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin:14px 0 6px; }
+.stat { background:var(--card); border-radius:14px; padding:12px 14px; }
+.stat b { display:block; font-size:30px; line-height:1.1; color:var(--gold); }
+.stat span { font-size:13px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
+.cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:4px 24px; }
+.rank { list-style:none; margin:0; padding:0; counter-reset:r; }
+.rank li { display:grid; grid-template-columns:28px minmax(0,1fr) auto; gap:10px; align-items:baseline; padding:7px 0; border-bottom:1px solid var(--line); counter-increment:r; }
+.rank li::before { content:counter(r); color:var(--muted); font-size:14px; text-align:right; }
+.rank li b { font-weight:600; } .rank li small { color:var(--muted); }
+.rank li em { font-style:normal; font-weight:700; color:var(--gold); }
+table.nights { width:100%; border-collapse:collapse; font-size:15px; }
+table.nights th, table.nights td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+table.nights th { color:var(--muted); font-weight:600; font-size:12.5px; letter-spacing:.1em; text-transform:uppercase; }
+table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table.nights th.n { text-align:right; }
 .small { font-size:13px; color:var(--muted); }
 @media (max-width:560px){ .card { grid-template-columns:1fr; } .actions { flex-direction:row; } .actions button { flex:1; } }
 </style>
@@ -69,8 +86,19 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
   <span class="brand">Booth · Requests</span>
   <span class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></span>
   <span class="counts"><span><b id="nTip">0</b> tipped</span><span><b id="nReq">0</b> waiting</span><span><b id="nPaid">$0</b> paid tonight</span></span>
-  <span class="btns"><button type="button" id="testBtn">Send a test</button></span>
+  <span class="btns"><button type="button" id="tallyBtn">Tally</button><button type="button" id="testBtn">Send a test</button></span>
 </header>
+
+<div class="overlay" id="tallyBox" hidden role="dialog" aria-modal="true" aria-labelledby="tallyH">
+  <div class="tally">
+    <div class="tally-top"><h1 id="tallyH">Request tally</h1><span class="btns"><button type="button" id="csvBtn">Download CSV</button><button type="button" class="go" id="tallyClose">Close</button></span></div>
+    <p class="small">Every request this screen has seen, kept on this computer. Test requests are left out. Download the CSV now and then as a backup.</p>
+    <div class="stats" id="tStats"></div>
+    <div class="cols"><div><h2>Top songs</h2><ol class="rank" id="tSongs"></ol></div><div><h2>Top artists</h2><ol class="rank" id="tArtists"></ol></div></div>
+    <h2>Night by night</h2>
+    <table class="nights"><thead><tr><th>Night</th><th class="n">Requests</th><th class="n">Tipped</th><th class="n">Paid</th></tr></thead><tbody id="tNights"></tbody></table>
+  </div>
+</div>
 
 <main>
   <h2>Tips &amp; paid</h2>
@@ -79,7 +107,7 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
   <div class="list" id="reqList"></div>
   <h2>Played</h2>
   <div class="list donelist" id="doneList"></div>
-  <p class="small" style="margin-top:28px">Shows the last 12 hours. A gold card means a tip was pledged; green means the payment arrived in Venmo.</p>
+  <p class="small" style="margin-top:28px">Shows the last 12 hours. A gold card means a tip was pledged; green means the payment arrived in Venmo. Tap Tally for every request this screen has ever seen.</p>
 </main>
 
 <script>
@@ -92,6 +120,16 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
   try { done = JSON.parse(localStorage.getItem("booth-done") || "{}"); } catch (e) {}
   const saveDone = () => { try { localStorage.setItem("booth-done", JSON.stringify(done)); } catch (e) {} };
   let audio = null, wake = null;
+  /* Running tally: every real (non-test) request and tip, kept on this computer for good */
+  let hist = {};
+  try { hist = JSON.parse(localStorage.getItem("booth-history") || "{}"); } catch (e) {}
+  const saveHist = () => { try { localStorage.setItem("booth-history", JSON.stringify(hist)); } catch (e) {} };
+  function record(it) {
+    if (!it || it.test) return;
+    const h = hist[it.id] || {};
+    hist[it.id] = { t: it.time, k: it.kind, s: it.song || "", a: it.artist || "", p: it.pledge || 0, $: it.paid || 0, e: it.event || "", pl: !!done[it.id] || !!h.pl };
+    saveHist();
+  }
 
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const lineAfter = (lines, mark) => { const l = lines.find((x) => x.startsWith(mark)); return l ? l.slice(mark.length).trim() : ""; };
@@ -167,7 +205,7 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
     const b = e.target.closest("[data-act]"); if (!b) return;
     const id = b.closest(".card").dataset.id;
     if (b.dataset.act === "undo") delete done[id]; else done[id] = b.dataset.act;
-    saveDone(); render();
+    saveDone(); if (hist[id]) { hist[id].pl = !!done[id]; saveHist(); } render();
   });
 
   function chime(rich) {
@@ -187,6 +225,7 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
     const x = parse(m);
     let shown;
     if (x.kind === "paid") shown = applyPaid(x); else { items.set(x.id, x); shown = x; }
+    record(shown);
     if (isNew) {
       fresh.add(shown.id);
       if (x.kind === "paid") chime(true); else chime(!!x.pledge);   // chime only; the Hammerspoon strip is the on-screen alert
@@ -216,6 +255,40 @@ h2 { font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(-
   $("testBtn").addEventListener("click", () => {
     fetch("https://ntfy.sh/", { method: "POST", body: JSON.stringify({ topic: TOPIC, title: "$10 TIP PLEDGED · Song request",
       message: "\u{1F3B5} September by Earth, Wind & Fire\n\u{1F4E3} Happy birthday Maria!\n\u{1F64B} Test guest", priority: 5, tags: ["moneybag", "tip10", "test"] }) });
+  });
+
+  /* Tally panel */
+  const nightOf = (ts) => { const d = new Date((ts - 6 * 3600) * 1000); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+  const nightLabel = (k) => new Date(k + "T12:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  const clean = (s) => s.trim().replace(/\s+/g, " ");
+  function tally() {
+    const rows = Object.values(hist), reqs = rows.filter((r) => r.k === "req" && r.s);
+    const nights = {}, songs = {}, artists = {};
+    rows.forEach((r) => { const n = nightOf(r.t); const x = nights[n] = nights[n] || { req: 0, tip: 0, paid: 0 };
+      if (r.k === "req") x.req++; if (r.p || r.$) x.tip++; x.paid += r.$ || 0; });
+    reqs.forEach((r) => { const key = (clean(r.s) + " | " + clean(r.a)).toLowerCase();
+      (songs[key] = songs[key] || { s: clean(r.s), a: clean(r.a), n: 0 }).n++;
+      if (r.a) { const ak = clean(r.a).toLowerCase(); (artists[ak] = artists[ak] || { a: clean(r.a), n: 0 }).n++; } });
+    const paid = rows.reduce((s, r) => s + (r.$ || 0), 0), nn = Object.keys(nights).length;
+    $("tStats").innerHTML = [[reqs.length, "Requests"], [nn, nn === 1 ? "Night" : "Nights"], [nn ? (reqs.length / nn).toFixed(1) : 0, "Per night"], ["$" + paid, "Tips paid"]]
+      .map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join("");
+    const top = (o) => Object.values(o).sort((x, y) => y.n - x.n).slice(0, 20);
+    $("tSongs").innerHTML = top(songs).map((x) => `<li><span><b>${esc(x.s)}</b>${x.a ? ` <small>· ${esc(x.a)}</small>` : ""}</span><em>${x.n}</em></li>`).join("") || `<li><span class="small">No requests yet</span><em></em></li>`;
+    $("tArtists").innerHTML = top(artists).map((x) => `<li><span><b>${esc(x.a)}</b></span><em>${x.n}</em></li>`).join("") || `<li><span class="small">No requests yet</span><em></em></li>`;
+    $("tNights").innerHTML = Object.keys(nights).sort().reverse().map((k) => { const x = nights[k];
+      return `<tr><td>${esc(nightLabel(k))}</td><td class="n">${x.req}</td><td class="n">${x.tip}</td><td class="n">$${x.paid}</td></tr>`; }).join("") || `<tr><td colspan="4" class="small">Nothing yet. Requests show up here as they come in.</td></tr>`;
+  }
+  $("tallyBtn").addEventListener("click", () => { tally(); $("tallyBox").hidden = false; $("tallyClose").focus(); });
+  $("tallyClose").addEventListener("click", () => { $("tallyBox").hidden = true; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("tallyBox").hidden = true; });
+  $("csvBtn").addEventListener("click", () => {
+    const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+    const lines = [["Night", "Time", "Type", "Song", "Artist", "Tip pledged", "Tip paid", "Played", "Event"].map(q).join(",")];
+    Object.values(hist).sort((a, b) => a.t - b.t).forEach((r) => { const d = new Date(r.t * 1000);
+      lines.push([nightOf(r.t), d.toLocaleString(), r.k === "req" ? "Request" : "Tip", r.s, r.a, r.p || "", r.$ || "", r.pl ? "Yes" : "", r.e].map(q).join(",")); });
+    const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "booth-requests-" + nightOf(Date.now() / 1000) + ".csv";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
 
   render(); connect();
