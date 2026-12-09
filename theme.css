@@ -93,16 +93,24 @@ header.top nav a:hover .nav-ic { transform: translateY(-1px); opacity: 1; }
 
 /* Phones: keep the name, menu and switch on one line */
 header.top .brand { white-space: nowrap; }
-@media (max-width: 440px) {
+@media (max-width: 640px) {
   header.top { padding-left: 16px; padding-right: 16px; }
-  header.top .brand { font-size: 12px; letter-spacing: .2em; }
-  header.top nav a { font-size: 12px; letter-spacing: .12em; margin-left: 10px; gap: 4px; }
-  header.top nav .nav-ic { display: inline-block; width: 13px; height: 13px; }
-  .theme-switch.in-nav { margin-left: 10px; width: 50px; height: 26px; padding: 0 5px; }
+  header.top .brand { font-size: 12px; letter-spacing: .14em; flex: none; }
+  header.top nav a { font-size: 12px; letter-spacing: .1em; margin-left: 0; padding: 13px 11px; gap: 0; flex: none; white-space: nowrap; }
+  header.top nav .nav-ic { display: none; }
+  .theme-switch.in-nav { margin-left: 8px; width: 50px; height: 26px; padding: 0 5px; }
   .theme-switch.in-nav .ts-knob { width: 18px; height: 18px; top: 2.5px; left: 2.5px; }
   html[data-theme="dark"] .theme-switch.in-nav .ts-knob { transform: translateX(24px); }
 }
-@media (max-width: 370px) { header.top nav .nav-ic { display: none; } }
+/* Phones: name and switch on top, menu on its own row with big, evenly spaced tap areas */
+@media (max-width: 480px) {
+  :root { scroll-padding-top: 100px; }
+  header.top { flex-wrap: wrap; padding-top: 12px; padding-bottom: 0; }
+  header.top .brand { line-height: 30px; }
+  header.top nav { flex: 0 0 100%; justify-content: space-between; margin: 4px -8px 0; }
+  header.top nav a { flex: 1 1 0; justify-content: center; padding: 13px 0; }
+  .theme-switch.in-nav { position: absolute; top: 14px; right: 16px; margin: 0; }
+}
 
 /* Top bar stays put while scrolling (home, book). Full-width paper behind it; a hairline once the page moves. */
 html { scroll-padding-top: 76px; }
