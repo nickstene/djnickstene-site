@@ -288,8 +288,9 @@ document.querySelectorAll(".dj-years").forEach(function(e){e.textContent=new Dat
   function fit(){ var c = cards[idx()]; if (c) box.style.height = c.offsetHeight + "px"; }
   window.addEventListener("resize", fit);
   box.querySelectorAll(".more").forEach(function(b){ b.addEventListener("click", function(){ setTimeout(fit, 0); }); });
-  function upd(){ var i = idx(); fit(); num.textContent = (i+1) + " / " + cards.length; document.getElementById("qPrev").disabled = i===0; document.getElementById("qNext").disabled = i===cards.length-1; }
-  function go(d){ var i = Math.max(0, Math.min(cards.length-1, idx()+d)); cards[i].scrollIntoView({behavior:"smooth", block:"nearest", inline:"start"}); }
+  function upd(){ var i = idx(); fit(); num.textContent = (i+1) + " / " + cards.length; }
+  /* continuous loop: past the last one comes back to the first, and back from the first goes to the last */
+  function go(d){ var n = cards.length, i = ((idx()+d) % n + n) % n; box.scrollTo({left: i * box.clientWidth, behavior:"smooth"}); }
   document.getElementById("qPrev").onclick = function(){ go(-1); };
   document.getElementById("qNext").onclick = function(){ go(1); };
   box.addEventListener("keydown", function(e){ if (e.key==="ArrowRight"){ e.preventDefault(); go(1); } if (e.key==="ArrowLeft"){ e.preventDefault(); go(-1); } });
