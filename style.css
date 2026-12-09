@@ -184,12 +184,13 @@ details.panel summary .brand-icon + span { flex: 1; }
   .qarrow:hover { transform: scale(1.08); }
   .qarrow.prev { left: calc(50% - 96px); } .qarrow.next { right: calc(50% - 96px); }
   .qnum { margin-top: -46px; line-height: 46px; position: relative; pointer-events: none; }
+}
 html[data-theme="dark"] .qarrow { background: #d6b37a; color: #141414; box-shadow: 0 0 0 4px rgba(214,179,122,.22), 0 6px 16px rgba(0,0,0,.5); }
 html[data-theme="dark"] .qarrow:hover { background: #e7c891; }
 .pager button:disabled { opacity: .3; cursor: default; background: transparent; color: var(--ink); }
 .quote { margin: 0; background: var(--soft); border-radius: var(--radius); padding: 26px 24px 20px; position: relative; }
-.quote::before { content: "\201C"; position: absolute; top: -6px; left: 18px; font-family: "Pinyon Script", Georgia, serif; font-size: 84px; line-height: 1; color: var(--accent); }
-.quote blockquote { margin: 0; padding-top: 18px; font-size: 16.5px; line-height: 1.65; position: relative; }
+.quote::before { content: "\201C"; position: absolute; top: 6px; left: 18px; font-family: "Pinyon Script", Georgia, serif; font-size: 84px; line-height: 1; color: var(--accent); }
+.quote blockquote { margin: 0; padding-top: 30px; font-size: 16.5px; line-height: 1.65; position: relative; }
 .quote blockquote p { margin: 0 0 12px; text-wrap: pretty; }
 .quote blockquote.folded { max-height: 230px; overflow: hidden; }
 .quote blockquote.folded::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: linear-gradient(rgba(241,238,232,0), var(--soft)); }
