@@ -193,3 +193,5 @@ html[data-theme="dark"] .qarrow:hover { background: #e7c891; }
 .quote figcaption span { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 html[data-theme="dark"] .quote { background: #1d1c1a; }
 html[data-theme="dark"] .quote blockquote.folded::after { background: linear-gradient(rgba(29,28,26,0), #1d1c1a); }
+/* Light mode: a deeper gold so "Read more" is easy to read on the pale page */
+html:not([data-theme="dark"]) .quote .more { color: #85652f; }
