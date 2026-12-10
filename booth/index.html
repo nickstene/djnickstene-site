@@ -70,6 +70,10 @@ table.nights th, table.nights td { text-align:left; padding:8px 6px; border-bott
 table.nights th { color:var(--muted); font-weight:600; font-size:12.5px; letter-spacing:.1em; text-transform:uppercase; }
 table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table.nights th.n { text-align:right; }
 .small { font-size:13px; color:var(--muted); }
+.earn { flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; padding-top:10px; border-top:1px solid var(--line); font-size:14px; color:var(--muted); }
+.earn .lbl { font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); font-weight:700; }
+.earn span b { color:var(--ink); font-size:18px; margin-right:4px; font-variant-numeric:tabular-nums; }
+.earn button { min-height:40px; padding:6px 14px; font-size:14px; margin-left:auto; }
 @media (max-width:560px){ .card { grid-template-columns:1fr; } .actions { flex-direction:row; } .actions button { flex:1; } }
 </style>
 </head>
@@ -87,6 +91,8 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
   <span class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></span>
   <span class="counts"><span><b id="nTip">0</b> tipped</span><span><b id="nReq">0</b> waiting</span><span><b id="nPaid">$0</b> paid tonight</span></span>
   <span class="btns"><button type="button" id="tallyBtn">Tally</button><button type="button" id="testBtn">Send a test</button></span>
+  <div class="earn" aria-label="Tips over time"><span class="lbl">Tips</span><span id="eNight"></span><span id="eWeek"></span><span id="eMonth"></span><span id="eAll"></span>
+    <button type="button" id="moneyBtn" aria-pressed="false">Show $</button></div>
 </header>
 
 <div class="overlay" id="tallyBox" hidden role="dialog" aria-modal="true" aria-labelledby="tallyH">
@@ -131,6 +137,10 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
     saveHist();
   }
 
+  /* Hide or show dollar amounts (remembered on this computer). Hidden by default so people near the booth can't read them. */
+  let hideMoney = true;
+  try { hideMoney = localStorage.getItem("booth-hide-money") !== "0"; } catch (e) {}
+  const M = (n) => hideMoney ? "$•••" : "$" + Number(n || 0).toLocaleString();
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const lineAfter = (lines, mark) => { const l = lines.find((x) => x.startsWith(mark)); return l ? l.slice(mark.length).trim() : ""; };
 
@@ -171,8 +181,8 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
     const when = new Date(it.time * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     const cls = ["card", it.paid ? "paid" : it.pledge ? "tip" : "", isNew ? "new" : ""].join(" ");
     let badge = "";
-    if (it.paid) badge = `<span class="badge ok">PAID $${it.paid} · ${esc(it.via)}</span>`;
-    else if (it.pledge) badge = `<span class="badge pledge">$${it.pledge} pledged · not paid yet</span>`;
+    if (it.paid) badge = `<span class="badge ok">PAID ${M(it.paid)} · ${esc(it.via)}</span>`;
+    else if (it.pledge) badge = `<span class="badge pledge">${M(it.pledge)} pledged · not paid yet</span>`;
     const isDone = !!done[it.id];
     if (it.kind === "tip") {
       return `<div class="${cls}" data-id="${esc(it.id)}"><div>${badge}<div class="song">Tip from ${esc(it.payer || "someone")}</div>
@@ -197,7 +207,8 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
     $("reqList").innerHTML = plain.map((i) => card(i, fresh.has(i.id))).join("") || `<div class="empty">No requests waiting</div>`;
     $("doneList").innerHTML = closed.sort((a, b) => b.time - a.time).slice(0, 30).map((i) => card(i, false)).join("") || `<div class="empty">Nothing played yet</div>`;
     $("nTip").textContent = tipped.length; $("nReq").textContent = plain.length;
-    $("nPaid").textContent = "$" + all.reduce((s, i) => s + (i.test ? 0 : i.paid || 0), 0);
+    $("nPaid").textContent = M(all.reduce((s, i) => s + (i.test ? 0 : i.paid || 0), 0));
+    earnings();
     fresh = new Set();
   }
 
@@ -257,6 +268,28 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
       message: "\u{1F3B5} September by Earth, Wind & Fire\n\u{1F4E3} Happy birthday Maria!\n\u{1F64B} Test guest", priority: 5, tags: ["moneybag", "tip10", "test"] }) });
   });
 
+  /* Tips over time, from every paid tip this computer has recorded */
+  function earnings() {
+    const now = Date.now() / 1000, tonight = nightOf(now);
+    const d = new Date(tonight + "T12:00"), dow = (d.getDay() + 6) % 7;   // Monday = 0
+    const wk = new Date(d); wk.setDate(d.getDate() - dow);
+    const weekStart = `${wk.getFullYear()}-${String(wk.getMonth()+1).padStart(2,"0")}-${String(wk.getDate()).padStart(2,"0")}`;
+    const month = tonight.slice(0, 7);
+    const sum = { n: [0, 0], w: [0, 0], m: [0, 0], a: [0, 0] };
+    Object.values(hist).forEach((r) => { if (!(r.$ > 0)) return; const k = nightOf(r.t);
+      const add = (x) => { x[0] += r.$; x[1]++; };
+      add(sum.a); if (k.slice(0, 7) === month) add(sum.m); if (k >= weekStart && k <= tonight) add(sum.w); if (k === tonight) add(sum.n); });
+    const show = (id, label, x) => { $(id).innerHTML = `<b>${esc(M(x[0]))}</b>${label} · ${x[1]} ${x[1] === 1 ? "tip" : "tips"}`; };
+    show("eNight", "tonight", sum.n); show("eWeek", "this week", sum.w); show("eMonth", "this month", sum.m); show("eAll", "all time", sum.a);
+    $("moneyBtn").textContent = hideMoney ? "Show $" : "Hide $";
+    $("moneyBtn").setAttribute("aria-pressed", String(!hideMoney));
+  }
+  $("moneyBtn").addEventListener("click", () => {
+    hideMoney = !hideMoney;
+    try { localStorage.setItem("booth-hide-money", hideMoney ? "1" : "0"); } catch (e) {}
+    render(); if (!$("tallyBox").hidden) tally();
+  });
+
   /* Tally panel */
   const nightOf = (ts) => { const d = new Date((ts - 6 * 3600) * 1000); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
   const nightLabel = (k) => new Date(k + "T12:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" });
@@ -270,13 +303,13 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
       (songs[key] = songs[key] || { s: clean(r.s), a: clean(r.a), n: 0 }).n++;
       if (r.a) { const ak = clean(r.a).toLowerCase(); (artists[ak] = artists[ak] || { a: clean(r.a), n: 0 }).n++; } });
     const paid = rows.reduce((s, r) => s + (r.$ || 0), 0), nn = Object.keys(nights).length;
-    $("tStats").innerHTML = [[reqs.length, "Requests"], [nn, nn === 1 ? "Night" : "Nights"], [nn ? (reqs.length / nn).toFixed(1) : 0, "Per night"], ["$" + paid, "Tips paid"]]
+    $("tStats").innerHTML = [[reqs.length, "Requests"], [nn, nn === 1 ? "Night" : "Nights"], [nn ? (reqs.length / nn).toFixed(1) : 0, "Per night"], [M(paid), "Tips paid"], [rows.filter((r) => r.$ > 0).length, "Tips"]]
       .map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join("");
     const top = (o) => Object.values(o).sort((x, y) => y.n - x.n).slice(0, 20);
     $("tSongs").innerHTML = top(songs).map((x) => `<li><span><b>${esc(x.s)}</b>${x.a ? ` <small>· ${esc(x.a)}</small>` : ""}</span><em>${x.n}</em></li>`).join("") || `<li><span class="small">No requests yet</span><em></em></li>`;
     $("tArtists").innerHTML = top(artists).map((x) => `<li><span><b>${esc(x.a)}</b></span><em>${x.n}</em></li>`).join("") || `<li><span class="small">No requests yet</span><em></em></li>`;
     $("tNights").innerHTML = Object.keys(nights).sort().reverse().map((k) => { const x = nights[k];
-      return `<tr><td>${esc(nightLabel(k))}</td><td class="n">${x.req}</td><td class="n">${x.tip}</td><td class="n">$${x.paid}</td></tr>`; }).join("") || `<tr><td colspan="4" class="small">Nothing yet. Requests show up here as they come in.</td></tr>`;
+      return `<tr><td>${esc(nightLabel(k))}</td><td class="n">${x.req}</td><td class="n">${x.tip}</td><td class="n">${esc(M(x.paid))}</td></tr>`; }).join("") || `<tr><td colspan="4" class="small">Nothing yet. Requests show up here as they come in.</td></tr>`;
   }
   $("tallyBtn").addEventListener("click", () => { tally(); $("tallyBox").hidden = false; $("tallyClose").focus(); });
   $("tallyClose").addEventListener("click", () => { $("tallyBox").hidden = true; });
