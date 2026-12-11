@@ -73,7 +73,18 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
 .earn { flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; padding-top:10px; border-top:1px solid var(--line); font-size:14px; color:var(--muted); }
 .earn .lbl { font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); font-weight:700; }
 .earn span b { color:var(--ink); font-size:18px; margin-right:4px; font-variant-numeric:tabular-nums; }
-.earn button { min-height:40px; padding:6px 14px; font-size:14px; margin-left:auto; }
+.earn button { min-height:40px; padding:6px 14px; font-size:14px; }
+.earn #cashBtn { margin-left:auto; border-color:var(--green); color:var(--green); }
+.cash { max-width:460px; width:100%; background:#111; border:1.5px solid var(--line); border-radius:18px; padding:22px; text-align:left; }
+.cash h1 { font-size:24px; margin:0 0 4px; }
+.amts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:14px 0; }
+.amts button { min-height:64px; font-size:22px; font-weight:700; }
+.via { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 4px; }
+.via button { min-height:40px; font-size:14px; padding:6px 14px; }
+.via button[aria-pressed="true"] { background:var(--green); color:#000; border-color:var(--green); }
+.custom { display:flex; gap:8px; margin-top:4px; }
+.custom input { flex:1; font:inherit; font-size:18px; min-height:48px; padding:8px 12px; border-radius:12px; border:1.5px solid #444; background:#1a1a1a; color:var(--ink); }
+.toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:30; background:#10241a; border:2px solid var(--green); border-radius:14px; padding:10px 12px 10px 18px; display:flex; gap:14px; align-items:center; font-weight:600; }
 @media (max-width:560px){ .card { grid-template-columns:1fr; } .actions { flex-direction:row; } .actions button { flex:1; } }
 </style>
 </head>
@@ -92,7 +103,7 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
   <span class="counts"><span><b id="nTip">0</b> tipped</span><span><b id="nReq">0</b> waiting</span><span><b id="nPaid">$0</b> paid tonight</span></span>
   <span class="btns"><button type="button" id="tallyBtn">Tally</button><button type="button" id="testBtn">Send a test</button></span>
   <div class="earn" aria-label="Tips over time"><span class="lbl">Tips</span><span id="eNight"></span><span id="eWeek"></span><span id="eMonth"></span><span id="eAll"></span>
-    <button type="button" id="moneyBtn" aria-pressed="false">Show $</button></div>
+    <button type="button" id="cashBtn">+ Cash tip</button><button type="button" id="moneyBtn" aria-pressed="false">Show $</button></div>
 </header>
 
 <div class="overlay" id="tallyBox" hidden role="dialog" aria-modal="true" aria-labelledby="tallyH">
@@ -106,6 +117,18 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
   </div>
 </div>
 
+<div class="overlay" id="cashBox" hidden role="dialog" aria-modal="true" aria-labelledby="cashH">
+  <div class="cash">
+    <h1 id="cashH">Log a tip</h1>
+    <p class="small">For tips the screen can't see. One tap logs it.</p>
+    <div class="via" id="viaRow"><button type="button" data-via="Cash" aria-pressed="true">Cash</button><button type="button" data-via="Zelle" aria-pressed="false">Zelle</button><button type="button" data-via="Crypto" aria-pressed="false">Crypto</button><button type="button" data-via="Apple Pay" aria-pressed="false">Apple Pay</button></div>
+    <div class="amts"><button type="button" data-amt="1">$1</button><button type="button" data-amt="5">$5</button><button type="button" data-amt="10">$10</button><button type="button" data-amt="20">$20</button><button type="button" data-amt="50">$50</button><button type="button" data-amt="100">$100</button></div>
+    <form class="custom" id="customForm"><label for="customAmt" class="small" style="position:absolute;left:-9999px">Other amount</label><input id="customAmt" type="number" inputmode="decimal" min="1" step="1" placeholder="Other amount"><button type="submit" class="go">Log</button></form>
+    <p style="text-align:right;margin:14px 0 0"><button type="button" id="cashClose">Close</button></p>
+  </div>
+</div>
+<div class="toast" id="toast" hidden role="status"><span id="toastText"></span><button type="button" id="undoBtn">Undo</button></div>
+
 <main>
   <h2>Tips &amp; paid</h2>
   <div class="list" id="tipList"></div>
@@ -113,7 +136,7 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
   <div class="list" id="reqList"></div>
   <h2>Played</h2>
   <div class="list donelist" id="doneList"></div>
-  <p class="small" style="margin-top:28px">Shows the last 12 hours. A gold card means a tip was pledged; green means the payment arrived in Venmo. Tap Tally for every request this screen has ever seen.</p>
+  <p class="small" style="margin-top:28px">Shows the last 12 hours. A gold card means a tip was pledged; green means the payment arrived in Venmo. Tap Tally for every request this screen has ever seen. Use + Cash tip for tips the screen can’t see; they count in the Tips totals.</p>
 </main>
 
 <script>
@@ -133,7 +156,7 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
   function record(it) {
     if (!it || it.test) return;
     const h = hist[it.id] || {};
-    hist[it.id] = { t: it.time, k: it.kind, s: it.song || "", a: it.artist || "", p: it.pledge || 0, $: it.paid || 0, e: it.event || "", pl: !!done[it.id] || !!h.pl };
+    hist[it.id] = { t: it.time, k: it.kind, s: it.song || "", a: it.artist || "", p: it.pledge || 0, $: it.paid || 0, e: it.event || "", pl: !!done[it.id] || !!h.pl, v: it.via || h.v || "" };
     saveHist();
   }
 
@@ -207,7 +230,6 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
     $("reqList").innerHTML = plain.map((i) => card(i, fresh.has(i.id))).join("") || `<div class="empty">No requests waiting</div>`;
     $("doneList").innerHTML = closed.sort((a, b) => b.time - a.time).slice(0, 30).map((i) => card(i, false)).join("") || `<div class="empty">Nothing played yet</div>`;
     $("nTip").textContent = tipped.length; $("nReq").textContent = plain.length;
-    $("nPaid").textContent = M(all.reduce((s, i) => s + (i.test ? 0 : i.paid || 0), 0));
     earnings();
     fresh = new Set();
   }
@@ -280,6 +302,7 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
       const add = (x) => { x[0] += r.$; x[1]++; };
       add(sum.a); if (k.slice(0, 7) === month) add(sum.m); if (k >= weekStart && k <= tonight) add(sum.w); if (k === tonight) add(sum.n); });
     const show = (id, label, x) => { $(id).innerHTML = `<b>${esc(M(x[0]))}</b>${label} · ${x[1]} ${x[1] === 1 ? "tip" : "tips"}`; };
+    $("nPaid").textContent = M(sum.n[0]);
     show("eNight", "tonight", sum.n); show("eWeek", "this week", sum.w); show("eMonth", "this month", sum.m); show("eAll", "all time", sum.a);
     $("moneyBtn").textContent = hideMoney ? "Show $" : "Hide $";
     $("moneyBtn").setAttribute("aria-pressed", String(!hideMoney));
@@ -289,6 +312,26 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
     try { localStorage.setItem("booth-hide-money", hideMoney ? "1" : "0"); } catch (e) {}
     render(); if (!$("tallyBox").hidden) tally();
   });
+
+  /* Log a tip the screen can't see (cash, Zelle, crypto, Apple Pay) */
+  let via = "Cash", lastCash = null, toastTimer = null;
+  const openCash = () => { $("cashBox").hidden = false; $("customAmt").value = ""; };
+  const closeCash = () => { $("cashBox").hidden = true; };
+  function logCash(amt) {
+    amt = Math.round(Number(amt) * 100) / 100; if (!(amt > 0)) return;
+    const now = Date.now() / 1000, id = "cash-" + Math.round(now * 1000);
+    hist[id] = { t: now, k: "tip", s: "", a: "", p: 0, $: amt, e: "", pl: true, v: via };
+    saveHist(); lastCash = id; closeCash(); render(); if (!$("tallyBox").hidden) tally();
+    $("toastText").textContent = `Logged ${M(amt)} · ${via}`; $("toast").hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").hidden = true; }, 6000);
+  }
+  $("cashBtn").addEventListener("click", openCash);
+  $("cashClose").addEventListener("click", closeCash);
+  $("viaRow").addEventListener("click", (e) => { const b = e.target.closest("[data-via]"); if (!b) return; via = b.dataset.via;
+    $("viaRow").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
+  document.querySelector(".amts").addEventListener("click", (e) => { const b = e.target.closest("[data-amt]"); if (b) logCash(b.dataset.amt); });
+  $("customForm").addEventListener("submit", (e) => { e.preventDefault(); logCash($("customAmt").value); });
+  $("undoBtn").addEventListener("click", () => { if (lastCash) { delete hist[lastCash]; saveHist(); lastCash = null; render(); if (!$("tallyBox").hidden) tally(); } $("toast").hidden = true; });
 
   /* Tally panel */
   const nightOf = (ts) => { const d = new Date((ts - 6 * 3600) * 1000); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
@@ -313,12 +356,12 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
   }
   $("tallyBtn").addEventListener("click", () => { tally(); $("tallyBox").hidden = false; $("tallyClose").focus(); });
   $("tallyClose").addEventListener("click", () => { $("tallyBox").hidden = true; });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("tallyBox").hidden = true; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { $("tallyBox").hidden = true; $("cashBox").hidden = true; } });
   $("csvBtn").addEventListener("click", () => {
     const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-    const lines = [["Night", "Time", "Type", "Song", "Artist", "Tip pledged", "Tip paid", "Played", "Event"].map(q).join(",")];
+    const lines = [["Night", "Time", "Type", "Song", "Artist", "Tip pledged", "Tip paid", "Paid via", "Played", "Event"].map(q).join(",")];
     Object.values(hist).sort((a, b) => a.t - b.t).forEach((r) => { const d = new Date(r.t * 1000);
-      lines.push([nightOf(r.t), d.toLocaleString(), r.k === "req" ? "Request" : "Tip", r.s, r.a, r.p || "", r.$ || "", r.pl ? "Yes" : "", r.e].map(q).join(",")); });
+      lines.push([nightOf(r.t), d.toLocaleString(), r.k === "req" ? "Request" : "Tip", r.s, r.a, r.p || "", r.$ || "", r.$ ? (r.v || "Venmo") : "", r.k === "req" && r.pl ? "Yes" : "", r.e].map(q).join(",")); });
     const blob = new Blob([lines.join("\n")], { type: "text/csv" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "booth-requests-" + nightOf(Date.now() / 1000) + ".csv";
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
