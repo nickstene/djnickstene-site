@@ -84,6 +84,13 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
 .via button[aria-pressed="true"] { background:var(--green); color:#000; border-color:var(--green); }
 .custom { display:flex; gap:8px; margin-top:4px; }
 .custom input { flex:1; font:inherit; font-size:18px; min-height:48px; padding:8px 12px; border-radius:12px; border:1.5px solid #444; background:#1a1a1a; color:var(--ink); }
+.pinbox { max-width:400px; width:100%; background:#111; border:1.5px solid var(--line); border-radius:18px; padding:22px; text-align:left; }
+.pinbox h1 { font-size:24px; margin:0 0 4px; }
+.pinbox label { display:block; font-size:14px; color:var(--muted); margin:14px 0 6px; }
+.pinbox input { width:100%; font:inherit; font-size:28px; letter-spacing:.5em; text-align:center; min-height:56px; border-radius:12px; border:1.5px solid #444; background:#1a1a1a; color:var(--ink); }
+.pinbox .err { color:#ff8a8a; font-size:14px; min-height:20px; margin:10px 0 0; }
+.pinbox .row { display:flex; gap:8px; justify-content:flex-end; margin-top:10px; flex-wrap:wrap; }
+.linkbtn { background:none; border:0; color:var(--muted); text-decoration:underline; padding:0; min-height:44px; font-size:14px; margin-right:auto; }
 .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:30; background:#10241a; border:2px solid var(--green); border-radius:14px; padding:10px 12px 10px 18px; display:flex; gap:14px; align-items:center; font-weight:600; }
 @media (max-width:560px){ .card { grid-template-columns:1fr; } .actions { flex-direction:row; } .actions button { flex:1; } }
 </style>
@@ -127,6 +134,17 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
     <p style="text-align:right;margin:14px 0 0"><button type="button" id="cashClose">Close</button></p>
   </div>
 </div>
+<div class="overlay" id="pinBox" hidden role="dialog" aria-modal="true" aria-labelledby="pinH">
+  <form class="pinbox" id="pinForm" autocomplete="off">
+    <h1 id="pinH">Enter your PIN</h1>
+    <p class="small" id="pinSub">To show your tip amounts.</p>
+    <label for="pin1" id="pin1L">PIN</label>
+    <input id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">
+    <div id="pin2Wrap" hidden><label for="pin2">Type it again</label><input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"></div>
+    <p class="err" id="pinErr" role="alert"></p>
+    <div class="row"><button type="button" class="linkbtn" id="pinForgot">Forgot PIN?</button><button type="button" id="pinCancel">Cancel</button><button type="submit" class="go" id="pinGo">Unlock</button></div>
+  </form>
+</div>
 <div class="toast" id="toast" hidden role="status"><span id="toastText"></span><button type="button" id="undoBtn">Undo</button></div>
 
 <main>
@@ -161,8 +179,7 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
   }
 
   /* Hide or show dollar amounts (remembered on this computer). Hidden by default so people near the booth can't read them. */
-  let hideMoney = true;
-  try { hideMoney = localStorage.getItem("booth-hide-money") !== "0"; } catch (e) {}
+  let hideMoney = true;   // always locked when the page loads; the PIN unlocks it
   const M = (n) => hideMoney ? "$•••" : "$" + Number(n || 0).toLocaleString();
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const lineAfter = (lines, mark) => { const l = lines.find((x) => x.startsWith(mark)); return l ? l.slice(mark.length).trim() : ""; };
@@ -307,10 +324,41 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
     $("moneyBtn").textContent = hideMoney ? "Show $" : "Hide $";
     $("moneyBtn").setAttribute("aria-pressed", String(!hideMoney));
   }
-  $("moneyBtn").addEventListener("click", () => {
-    hideMoney = !hideMoney;
-    try { localStorage.setItem("booth-hide-money", hideMoney ? "1" : "0"); } catch (e) {}
-    render(); if (!$("tallyBox").hidden) tally();
+  /* PIN lock for Show $. The PIN is set on this computer and stored only as a scrambled hash. */
+  const setMoney = (hide) => { hideMoney = hide; render(); if (!$("tallyBox").hidden) tally(); };
+  const pinHash = async (pin) => { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("djns-booth:" + pin));
+    return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); };
+  const getPin = () => { try { return localStorage.getItem("booth-pin") || ""; } catch (e) { return ""; } };
+  let pinMode = "enter", resetAsk = false;
+  function openPin() {
+    pinMode = getPin() ? "enter" : "create"; resetAsk = false;
+    $("pinH").textContent = pinMode === "create" ? "Create a PIN" : "Enter your PIN";
+    $("pinSub").textContent = pinMode === "create" ? "Pick 4 to 8 digits. You'll need it to show your tip amounts." : "To show your tip amounts.";
+    $("pin1L").textContent = pinMode === "create" ? "New PIN" : "PIN";
+    $("pin2Wrap").hidden = pinMode !== "create"; $("pinForgot").hidden = pinMode === "create";
+    $("pinGo").textContent = pinMode === "create" ? "Save and show" : "Unlock";
+    $("pin1").value = ""; $("pin2").value = ""; $("pinErr").textContent = "";
+    $("pinBox").hidden = false; $("pin1").focus();
+  }
+  const closePin = () => { $("pinBox").hidden = true; };
+  $("moneyBtn").addEventListener("click", () => { if (hideMoney) openPin(); else setMoney(true); });
+  $("pinCancel").addEventListener("click", closePin);
+  $("pinForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const a = $("pin1").value.trim(), b = $("pin2").value.trim();
+    if (!/^\d{4,8}$/.test(a)) { $("pinErr").textContent = "Use 4 to 8 digits."; return; }
+    if (pinMode === "create") {
+      if (a !== b) { $("pinErr").textContent = "Those don't match. Try again."; $("pin2").value = ""; $("pin2").focus(); return; }
+      try { localStorage.setItem("booth-pin", await pinHash(a)); } catch (err) {}
+      closePin(); setMoney(false); return;
+    }
+    if (await pinHash(a) === getPin()) { closePin(); setMoney(false); }
+    else { $("pinErr").textContent = "Wrong PIN."; $("pin1").value = ""; $("pin1").focus(); }
+  });
+  $("pinForgot").addEventListener("click", () => {
+    if (!resetAsk) { resetAsk = true; $("pinErr").textContent = "Tap \u201cForgot PIN?\u201d again to clear it. Your tips stay saved; amounts stay hidden until you set a new PIN."; return; }
+    try { localStorage.removeItem("booth-pin"); } catch (err) {}
+    openPin();
   });
 
   /* Log a tip the screen can't see (cash, Zelle, crypto, Apple Pay) */
@@ -356,7 +404,7 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
   }
   $("tallyBtn").addEventListener("click", () => { tally(); $("tallyBox").hidden = false; $("tallyClose").focus(); });
   $("tallyClose").addEventListener("click", () => { $("tallyBox").hidden = true; });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { $("tallyBox").hidden = true; $("cashBox").hidden = true; } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { $("tallyBox").hidden = true; $("cashBox").hidden = true; $("pinBox").hidden = true; } });
   $("csvBtn").addEventListener("click", () => {
     const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
     const lines = [["Night", "Time", "Type", "Song", "Artist", "Tip pledged", "Tip paid", "Paid via", "Played", "Event"].map(q).join(",")];
