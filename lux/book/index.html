@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Book your event · DJ Nick Stene</title>
+<meta name="description" content="Book DJ Nick Stene for weddings, villa and yacht parties, private and corporate events, at home or as a destination.">
+<meta property="og:title" content="Book DJ Nick Stene">
+<meta property="og:url" content="https://djnickstene.com/book/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap">
+<style>
+/* VOICE: welcoming, quick; one screen, no fuss.
+   IDEA: the first page of a DJ's booking book: pick the night, sign your name.
+   PICTURE: the grid of event cards is the picture; the chosen card goes ink-black.
+   COLOUR and TYPE: the site's ink on paper with gold accent; Montserrat + Pinyon Script.
+   LAYOUT: 640px column; cards 2-up on phones, details below, one big button. */
+:root{color-scheme:light;--ink:#141414;--muted:#5c5c5c;--paper:#fdfcfa;--soft:#f1eee8;--accent:#b08d57;--r:14px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;max-width:960px;margin:0 auto}
+.brand{font-weight:600;letter-spacing:.28em;text-transform:uppercase;font-size:14px;text-decoration:none}
+.top nav a{font-size:13px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;margin-left:18px;font-weight:500}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+header.h{text-align:center;padding:20px 0 14px}
+header.h h1{margin:0;font-family:"Pinyon Script","Snell Roundhand",cursive;font-weight:400;font-size:clamp(48px,14vw,68px);line-height:1.05;color:var(--accent)}
+header.h p{margin:8px 0 0;color:var(--muted);font-size:15.5px;text-wrap:balance}
+h2{font-size:15px;font-weight:600;margin:26px 0 10px}
+h2 span{font-weight:400;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{position:relative;display:flex;flex-direction:column;gap:2px;border:1.5px solid #d8d3c9;border-radius:var(--r);background:#fff;padding:14px 14px 12px;min-height:84px;cursor:pointer}
+.card input{position:absolute;opacity:0;pointer-events:none}
+.card b{font-size:16px;line-height:1.25}
+.card small{font-size:13px;color:var(--muted);line-height:1.35}
+.card:hover{border-color:var(--ink)}
+.card:has(input:checked){background:var(--ink);border-color:var(--ink);color:#fff}
+.card:has(input:checked) small{color:#cfcfcf}
+.card:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.dest{display:flex;gap:12px;align-items:flex-start;border:1.5px solid #d8d3c9;border-radius:var(--r);background:#fff;padding:14px;margin-top:10px;cursor:pointer;position:relative}
+.dest input{position:absolute;opacity:0;pointer-events:none}
+.dest .box{flex:none;width:22px;height:22px;border:1.5px solid #8a8478;border-radius:6px;display:grid;place-items:center;margin-top:2px;background:#fff}
+.dest:has(input:checked){border-color:var(--ink);background:var(--soft)}
+.dest:has(input:checked) .box{background:var(--ink);border-color:var(--ink)}
+.dest:has(input:checked) .box::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.dest:has(input:focus-visible){outline:3px solid var(--accent)}
+.dest small{display:block;color:var(--muted);font-size:13.5px}
+.f{margin:0 0 14px}
+.f label{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+.f label span{font-weight:400;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+input[type=text],input[type=email],input[type=tel],input[type=date],select{width:100%;font-size:16px;line-height:1.4;font-family:inherit;color:var(--ink);background:#fff;border:1.5px solid #cfc9bd;border-radius:10px;padding:12px 14px;min-height:50px}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--ink)}
+input.bad{border-color:#a33}
+.busy{margin:6px 0 0;font-size:14px;color:#8a5a00}
+.avail{border:1.5px solid #e1dcd2;border-radius:var(--r);padding:12px 12px 6px;margin:0 0 14px}
+.avail-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.avail-top b{font-size:15px}
+.avail-nav{width:40px;height:40px;border-radius:50%;border:1.5px solid #cfc9bd;background:transparent;color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.avail-nav:disabled{opacity:.3;cursor:default}
+.avail-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.avail-grid .dow{font-size:12px;color:var(--muted);padding:2px 0}
+.avail-grid button{font:inherit;font-size:14px;min-height:40px;border-radius:10px;border:1.5px solid transparent;background:transparent;color:var(--ink);cursor:pointer;padding:0}
+.avail-grid button:hover{border-color:#cfc9bd}
+.avail-grid button.past{opacity:.3;cursor:default}
+.avail-grid button.booked{background:repeating-linear-gradient(135deg,rgba(195,202,210,.28) 0 6px,rgba(195,202,210,.12) 6px 12px);text-decoration:line-through;cursor:default;color:var(--muted)}
+.avail-grid button.on{border-color:var(--ink);font-weight:600}
+.avail-key{font-size:12.5px;color:var(--muted);margin:8px 2px 4px}
+.avail-grid button.res{border-color:rgba(195,202,210,.55);border-style:dashed}
+.k-res{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;border:1.5px dashed rgba(195,202,210,.9)}
+.avail-note{font-size:13px;color:var(--muted);margin:2px 2px 6px}
+.k-booked{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;background:rgba(195,202,210,.35)}
+html[data-theme="dark"] .avail{border-color:#44413c}
+html[data-theme="dark"] .avail-nav{border-color:#8a8478}
+html[data-theme="dark"] .busy{color:#e3b866}
+select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 fill=%27none%27 stroke=%27%23141414%27 stroke-width=%272%27%3E%3Cpath d=%27m4 6 4 4 4-4%27/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:40px}
+.err{color:#a33;font-size:13.5px;margin:4px 0 0;min-height:0}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.go{width:100%;margin-top:10px;border:0;background:var(--ink);color:#fff;border-radius:var(--r);min-height:64px;font-family:inherit;font-weight:600;font-size:19px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:default}
+.fine{font-size:13.5px;color:var(--muted);text-align:center;margin:12px 0 0;text-wrap:balance}
+.msg{border-radius:var(--r);padding:14px 16px;margin:14px 0 0;font-size:15px}
+.msg.err2{background:#f6e4e4}.msg.warn{background:#f7efdf}.msg.ok{background:#e9f2e6}
+.msg a{font-weight:600}
+footer{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
+@media(max-width:400px){.two{grid-template-columns:minmax(0,1fr)}.top nav a{margin-left:12px}}
+</style>
+<link rel="stylesheet" href="/theme.css?v=6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Jost:wght@300;400;500&family=Bodoni+Moda&display=swap">
+<link rel="stylesheet" href="/lux/lux.css?v=1">
+<script src="/lux/theme.js?v=1"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/lux/"><svg class="mark" viewBox="-160 -160 320 320" aria-hidden="true" focusable="false"><defs><linearGradient id="hdg" gradientUnits="userSpaceOnUse" x1="-160" y1="-160" x2="160" y2="160"><stop offset="0" stop-color="#a6adb6"/><stop offset=".26" stop-color="#ffffff"/><stop offset=".46" stop-color="#c3cad2"/><stop offset=".7" stop-color="#fbfdff"/><stop offset="1" stop-color="#9aa2ac"/></linearGradient></defs><defs><mask id="nshdm" maskUnits="userSpaceOnUse" x="-300" y="-300" width="600" height="600"><rect x="-300" y="-300" width="600" height="600" fill="#fff"/><polygon points="-36.2971636778137,-17 5.696438602969071,-17 36.297163677813685,17 -5.696438602969085,17" fill="#000"/></mask></defs><path d="M -150 -150 H -128 V 150 H -150 Z M 128 -150 H 150 V 150 H 128 Z" fill="url(#hdg)"/><path d="M -150 -150 H -120.00639771921723 L 150 150 H 120.00639771921723 Z" fill="url(#hdg)"/><g mask="url(#nshdm)"><path d="M 102.00 -70.00 A 70 70 0 0 0 102 -70 A 70 70 0 0 0 32 -140 H -32 A 70 70 0 0 0 -102 -70 V -70 A 70 70 0 0 0 -32 0 H 32 A 70 70 0 0 1 102 70 V 70 A 70 70 0 0 1 32 140 H -32 A 70 70 0 0 1 -102 70 A 70 70 0 0 0 -102.00 70.00" fill="none" stroke="#07080a" stroke-width="32"/><path d="M 102.00 -70.00 A 70 70 0 0 0 102 -70 A 70 70 0 0 0 32 -140 H -32 A 70 70 0 0 0 -102 -70 V -70 A 70 70 0 0 0 -32 0 H 32 A 70 70 0 0 1 102 70 V 70 A 70 70 0 0 1 32 140 H -32 A 70 70 0 0 1 -102 70 A 70 70 0 0 0 -102.00 70.00" fill="none" stroke="url(#hdg)" stroke-width="20"/></g></svg><span>Nick Stene</span></a>
+  <nav><a href="/lux/#listen"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Listen</span></a><a href="/lux/shows/"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Shows</span></a><a href="/lux/book/" aria-current="page"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Book</span></a><a href="/lux/tip/"><svg class="nav-ic" viewBox="1 1 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6.6v10.8M14.6 8.9h-3.5a1.75 1.75 0 0 0 0 3.5h1.8a1.75 1.75 0 0 1 0 3.5H9.2"/></svg><span>Tip</span></a></nav>
+</header>
+<main class="wrap">
+  <header class="h">
+    <h1>Book your event</h1>
+    <p>Tell me what you're planning. You'll go straight to your planning form, and I'll be in touch.</p>
+  </header>
+
+  <form id="f" novalidate>
+    <p id="demo" class="msg warn" hidden>Demo mode: nothing is sent. Fill in anything (or tap "Fill sample") and tap Start planning.</p>
+    <button type="button" id="sample" class="go" style="background:#fff;color:var(--ink);border:1.5px solid var(--ink);margin:0 0 10px" hidden>Fill sample details</button>
+    <h2>What are we celebrating?</h2>
+    <div class="cards" role="radiogroup" aria-label="Event type">
+      <label class="card"><input type="radio" name="type" value="wedding"><b>Wedding</b><small>Ceremony, reception or both</small></label>
+      <label class="card"><input type="radio" name="type" value="private"><b>Private party</b><small>Birthday, anniversary, house party</small></label>
+      <label class="card"><input type="radio" name="type" value="villa"><b>Villa party</b><small>Private villa or rental house</small></label>
+      <label class="card"><input type="radio" name="type" value="yacht"><b>Yacht or boat</b><small>Charter, sunset cruise, day sail</small></label>
+      <label class="card"><input type="radio" name="type" value="corporate"><b>Corporate event</b><small>Company party, launch, conference</small></label>
+      <label class="card"><input type="radio" name="type" value="club"><b>Club, bar or restaurant</b><small>Residency, guest set, special night</small></label>
+      <label class="card" style="grid-column:1/-1"><input type="radio" name="type" value="other"><b>Something else</b><small>Tell me about it in the form</small></label>
+    </div>
+    <p class="err" id="e-type"></p>
+    <label class="dest"><input type="checkbox" name="dest" value="yes"><span class="box"></span><span><b>Destination event</b><small>I'd travel or fly in (island, another city or country)</small></span></label>
+
+    <h2>Your details <span>(all required)</span></h2>
+    <div class="f"><label for="name">Full name</label><input id="name" name="name" type="text" autocomplete="name" required><p class="err" id="e-name"></p></div>
+    <div class="f" id="f-org" hidden><label for="org">Company name</label><input id="org" name="org" type="text" autocomplete="organization" placeholder="e.g. Acme Group"><p class="err" id="e-org"></p></div>
+    <div class="two">
+      <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" required><p class="err" id="e-email"></p></div>
+      <div class="f"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Include country code" required><p class="err" id="e-phone"></p></div>
+    </div>
+    <div class="two">
+      <div class="f"><label for="date">Event date</label><input id="date" name="date" type="date" required><p class="err" id="e-date"></p><p class="busy" id="busy" hidden></p></div>
+      <div class="f" id="f-where"><label for="where">Where</label><input id="where" name="where" type="text" placeholder="e.g. Virgin Gorda, BVI"><p class="err" id="e-where"></p></div>
+    </div>
+    <div class="avail" id="avail" hidden>
+      <div class="avail-top"><button type="button" class="avail-nav" id="cal-prev" aria-label="Previous month">‹</button><b id="cal-title"></b><button type="button" class="avail-nav" id="cal-next" aria-label="Next month">›</button></div>
+      <div class="avail-grid" id="cal-grid" role="grid"></div>
+      <p class="avail-key"><span class="k-booked"></span> Booked &nbsp; <span class="k-res"></span> Coco Maya night &nbsp; Tap a day to pick it.</p>
+      <p class="avail-note" id="res-note" hidden></p>
+    </div>
+    <div class="f" id="f-pickup" hidden><label for="pickup">Where will the boat pick you up?</label><select id="pickup"></select>
+      <input id="pickup_other" type="text" placeholder="e.g. our villa's dock at Savannah Bay" aria-label="Pickup spot" style="margin-top:10px" hidden><p class="err" id="e-pickup"></p></div>
+    <div class="trap" aria-hidden="true"><label for="company">Company website</label><input id="company" name="company" type="text" tabindex="-1" autocomplete="off"></div>
+
+    <button class="go" id="go" type="submit">Start planning</button>
+    <div id="msg" aria-live="polite"></div>
+    <p class="fine">Your details go only to Nick. Next you'll see your planning form: about 10 minutes, and it saves as you go.</p>
+  </form>
+</main>
+<footer>Prefer email? <a href="mailto:bookings@djnickstene.com">bookings@djnickstene.com</a> · <a href="/lux/">djnickstene.com</a></footer>
+
+<script>
+{
+const KEY = "b874cb1e-8072-4084-a658-06982c3da762"; // Web3Forms public key (bookings@djnickstene.com)
+const LIVE = /(^|\.)djnickstene\.com$/.test(location.hostname);
+const DEMO = new URLSearchParams(location.search).has("demo");
+const loaded = Date.now();
+const TYPES = {wedding:"Wedding",private:"Private party",villa:"Villa party",yacht:"Yacht or boat party",corporate:"Corporate event",club:"Club, bar or restaurant",other:"Something else"};
+const f = document.getElementById("f"), go = document.getElementById("go"), msg = document.getElementById("msg");
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today = new Date(); $("date").min = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+/* Availability: booked dates come from /booked.json and only ever show as "Booked" */
+let BOOKED = new Set(), RES = []; const DAYN = ["Sundays","Mondays","Tuesdays","Wednesdays","Thursdays","Fridays","Saturdays"]; const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const now0 = new Date(); now0.setHours(0,0,0,0); let calM = new Date(now0.getFullYear(), now0.getMonth(), 1);
+const fmtDay = s => new Date(s+"T12:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+function drawCal(){
+  const y = calM.getFullYear(), m = calM.getMonth(), first = new Date(y,m,1).getDay(), days = new Date(y,m+1,0).getDate(), sel = $("date").value;
+  $("cal-title").textContent = calM.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  $("cal-prev").disabled = y===now0.getFullYear() && m===now0.getMonth();
+  let h = ["S","M","T","W","T","F","S"].map(x=>`<span class="dow">${x}</span>`).join("") + "<span></span>".repeat(first);
+  for (let d=1; d<=days; d++){ const dt = new Date(y,m,d), k = ymd(dt), past = dt < now0, bk = BOOKED.has(k), rs = !bk && RES.includes(dt.getDay());
+    h += `<button type="button" data-d="${k}" class="${past?"past":""} ${bk?"booked":""} ${rs&&!past?"res":""} ${k===sel?"on":""}" ${past||bk?'aria-disabled="true"':""} aria-label="${fmtDay(k)}${bk?", booked":rs?", Coco Maya night":""}">${d}</button>`; }
+  $("cal-grid").innerHTML = h;
+}
+const resNote = () => { const L = RES.map(i=>DAYN[i]); return L.length>1 ? L.slice(0,-1).join(", ")+" and "+L[L.length-1] : L[0]||""; };
+const checkBusy = () => { const v = $("date").value, b = BOOKED.has(v), r = !b && v && RES.includes(new Date(v+"T12:00").getDay());
+  $("busy").hidden = !(b||r);
+  if (b) $("busy").textContent = `Nick's already booked on ${fmtDay(v)}. Pick another date, or send it anyway and he'll suggest options.`;
+  else if (r) $("busy").textContent = `${fmtDay(v)} is a Coco Maya night for Nick. He can take the night off for your event; a small fee applies on top of his regular rate.`;
+  drawCal(); };
+$("cal-prev").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth()-1, 1); drawCal(); };
+$("cal-next").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth()+1, 1); drawCal(); };
+$("cal-grid").addEventListener("click", e => { const b = e.target.closest("button[data-d]"); if (!b || b.classList.contains("past") || b.classList.contains("booked")) return; $("date").value = b.dataset.d; $("e-date").textContent = ""; $("date").classList.remove("bad"); checkBusy(); });
+$("date").addEventListener("input", () => { const v = $("date").value; if (v) calM = new Date(+v.slice(0,4), +v.slice(5,7)-1, 1); checkBusy(); });
+fetch("../booked.json?cb="+Date.now(), {cache:"no-store"}).then(r=>r.json()).then(j=>{ BOOKED = new Set((j.booked||[]).concat((j.shows||[]).map(s=>s.date))); RES = (j.residency&&j.residency.days)||j.residencyDays||[]; }).catch(()=>{}).finally(()=>{ $("avail").hidden = false; if (RES.length) { $("res-note").hidden = false; $("res-note").textContent = `Nick DJs at Coco Maya on ${resNote()}. He can take one of those nights off for your event, for a small fee on top of his regular rate.`; } checkBusy(); });
+/* Yacht or boat: Where becomes a pickup picker (BVI marinas and docks), with Other to type their own */
+const PICKUPS = [["Tortola",["Village Cay Marina, Road Town","The Moorings, Road Town","Nanny Cay Marina","Manuel Reef Marina, Sea Cow's Bay","Soper's Hole, West End","Cane Garden Bay","Hodges Creek Marina, East End","Penn's Landing, Fat Hog's Bay","Trellis Bay, Beef Island"]],
+  ["Virgin Gorda",["Yacht Harbour, Spanish Town","Leverick Bay Marina","Gun Creek","YCCS Marina, North Sound","Oil Nut Bay Marina","Bitter End, North Sound","Saba Rock","Biras Creek"]],
+  ["Other islands",["Scrub Island Marina","Great Harbour, Jost Van Dyke","Peter Island"]]];
+$("pickup").innerHTML = `<option value="">Pick a spot</option>${PICKUPS.map(([isl,l])=>`<optgroup label="${isl}">${l.map(x=>`<option>${esc(x)}, ${isl==="Other islands"?"BVI":esc(isl)}</option>`).join("")}</optgroup>`).join("")}<option value="other">Somewhere else (tell me)</option>`;
+const isBoat = () => f.querySelector('input[name=type]:checked')?.value === "yacht";
+const syncPickup = () => { const pk = $("pickup").value, oth = pk === "other"; $("pickup_other").hidden = !oth; $("where").value = oth ? $("pickup_other").value.trim() : pk; };
+const syncWhere = () => { $("where").placeholder = curType()==="club" ? "Venue name and town or island" : "e.g. " + (WHERE_EX[curType()] || "Virgin Gorda, BVI"); $("f-org").hidden = f.querySelector('input[name=type]:checked')?.value !== "corporate"; const b = isBoat(); $("f-pickup").hidden = !b; $("f-where").hidden = b; if (b) syncPickup(); else if ([...$("pickup").options].some(o=>o.value && o.value === $("where").value)) $("where").value = ""; };
+$("pickup").addEventListener("change", syncPickup); $("pickup_other").addEventListener("input", syncPickup);
+f.addEventListener("change", e => { if (e.target.name === "type") syncWhere(); });
+/* Where examples that fit each event (grey hint for clients; filled in by the demo sample) */
+const WHERE_EX = {wedding:"Mosquito Island, BVI", private:"Cane Garden Bay, Tortola", villa:"A villa at Oil Nut Bay, Virgin Gorda", corporate:"Rosewood Little Dix Bay, Virgin Gorda", other:"Virgin Gorda Yacht Harbour, Spanish Town"};
+const curType = () => f.querySelector('input[name=type]:checked')?.value;
+const sampleWhere = () => { $("org").value = "Acme Group"; $("where").value = ""; if (isBoat()) { $("pickup").value = ""; syncPickup(); } };
+if (DEMO) { $("demo").hidden = false; $("sample").hidden = false; $("sample").onclick = () => { if (!f.querySelector('input[name=type]:checked')) f.querySelector('input[name=type][value=wedding]').checked = true; $("name").value = "Sample Client"; $("email").value = "sample@example.com"; $("phone").value = "+1 555 555 0100"; $("date").value = "2027-05-14"; sampleWhere(); }; }
+try { const p = new URLSearchParams(location.search).get("type"); if (p && TYPES[p]) f.querySelector(`input[name=type][value=${p}]`).checked = true; } catch(e) {}
+syncWhere();
+
+function check(){
+  const d = Object.fromEntries(new FormData(f)); let ok = true;
+  const set = (id, bad, text) => { $("e-"+id).textContent = bad ? text : ""; const el = $(id); if (el) el.classList.toggle("bad", bad); if (bad && ok) { (el||f.querySelector("input[name=type]")).focus(); ok = false; } };
+  set("type", !d.type, "Pick the type of event.");
+  set("name", !/\S+\s+\S+/.test(d.name||""), "Please enter your first and last name.");
+  set("org", d.type==="corporate" && !(d.org||"").trim(), "Please enter the company name.");
+  set("email", !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email||""), "Please enter a valid email.");
+  set("phone", (d.phone||"").replace(/\D/g,"").length < 7, "Please enter a phone number.");
+  set("date", !d.date, "Pick the event date (a best guess is fine).");
+  const noWhere = !DEMO && !(d.where||"").trim();
+  set("where", noWhere && !isBoat(), "Tell me where the event is (a best guess is fine).");
+  set("pickup", noWhere && isBoat(), "Pick where the boat will pick you up, or choose Somewhere else.");
+  return ok ? d : null;
+}
+f.addEventListener("submit", async e => {
+  e.preventDefault(); msg.innerHTML = "";
+  const d = check(); if (!d) return;
+  const q = new URLSearchParams({name:d.name.trim(), email:d.email.trim(), phone:d.phone.trim(), date:d.date, type:d.type});
+  if (d.dest) q.set("dest","yes");
+  if (d.where) q.set("where", d.where.trim());
+  if (d.type==="corporate" && d.org) q.set("org", d.org.trim());
+  const planUrl = "/plan/?" + q.toString();
+  if (!DEMO && (d.company || Date.now() - loaded < 3000)) { msg.innerHTML = `<div class="msg err2">Something went wrong. Please wait a moment and try again.</div>`; return; }
+  if (DEMO) { location.href = planUrl + "&demo=1"; return; }
+  if (!LIVE) { msg.innerHTML = `<div class="msg warn">Preview only: nothing was sent. On djnickstene.com this emails Nick the inquiry, then opens the planning form at <a href="https://djnickstene.com${esc(planUrl)}">${esc(planUrl.slice(0,48))}…</a></div>`; return; }
+  go.disabled = true; go.textContent = "One moment…";
+  try {
+    const r = await fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json",Accept:"application/json"},
+      body: JSON.stringify({access_key:KEY, subject:`New inquiry: ${d.name.trim()} · ${TYPES[d.type]} · ${d.date}`, from_name:"DJ Nick Stene booking page", replyto:d.email.trim(),
+        name:d.name.trim(), email:d.email.trim(), phone:d.phone.trim(), event_type:TYPES[d.type], destination:d.dest?"Yes":"No", event_date:d.date, where:d.where||"", company_name:d.type==="corporate"?(d.org||"").trim():"", planning_link:"https://djnickstene.com"+planUrl, botcheck:""})});
+    const j = await r.json(); if (!j.success) throw new Error(j.message||"failed");
+    location.href = planUrl;
+  } catch(err) {
+    go.disabled = false; go.textContent = "Start planning";
+    msg.innerHTML = `<div class="msg err2">That didn't go through. Check your connection and try again, or email <a href="mailto:bookings@djnickstene.com">bookings@djnickstene.com</a>.</div>`;
+  }
+});
+}
+</script>
+</body>
+</html>

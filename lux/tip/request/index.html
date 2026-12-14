@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Request a song · DJ Nick Stene</title>
+<meta name="description" content="Request a song from DJ Nick Stene, add a shoutout, and tip to move it up the list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="/style.css?v=3">
+<style>
+.req label { display: block; font-weight: 600; font-size: 14px; margin: 0 0 6px; }
+.req label small { font-weight: 500; color: var(--muted); }
+.req input, .req textarea {
+  width: 100%; font: inherit; font-size: 17px; padding: 14px 16px;
+  border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--ink);
+}
+.req textarea { min-height: 84px; resize: vertical; }
+.req input:focus, .req textarea:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+.field { margin-bottom: 16px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 420px) { .two { grid-template-columns: 1fr; } }
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.chip {
+  min-height: 56px; border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff;
+  font: inherit; font-weight: 600; font-size: 17px; cursor: pointer; color: var(--ink);
+}
+.chip small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: .04em; }
+.chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.chip[aria-pressed="true"] small { color: #d9d9d9; }
+.custom-amt { margin-top: 12px; }
+.custom-amt .label-sm { display: block; font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.amts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.amts .chip { min-height: 48px; font-size: 16px; }
+.amt-box { margin-top: 10px; }
+.amt-box input::-webkit-outer-spin-button, .amt-box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.amt-box input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+html[data-theme="dark"] .amt-box input { background: transparent !important; box-shadow: none !important; }
+.chips .chip[data-custom] { border-color: #3d8bfd; box-shadow: inset 0 0 0 1px #3d8bfd; }
+html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border-color: #5b9dff; box-shadow: inset 0 0 0 1px #5b9dff; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .chips .chip[data-custom][aria-pressed="false"] { border-color: #5b9dff; box-shadow: inset 0 0 0 1px #5b9dff; } }
+.amt-box { display: flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--paper, #fff); }
+.amt-box span { font-weight: 700; font-size: 20px; }
+.amt-box input { border: 0 !important; outline: none !important; background: transparent; font: inherit; font-size: 20px; font-weight: 700; width: 100%; min-height: 52px; color: var(--ink); padding: 0 !important; }
+.chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.or { display:flex; align-items:center; gap:14px; margin: 2px 0 14px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; }
+.or::before, .or::after { content:""; flex:1; height:1px; background: var(--line); opacity:.25; }
+.linkhint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.linkhint #linkOk { color: #2e7d4f; font-weight: 600; }
+.hint { font-size: 14px; color: var(--muted); margin: 8px 0 0; text-align: center; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.err { color: #a33; font-size: 14px; margin: 10px 0 0; text-align: center; min-height: 1em; }
+.event { display: inline-block; margin-top: 14px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+.demo { background: var(--soft); border-radius: 10px; padding: 10px 14px; font-size: 13px; text-align: center; margin: 0 0 18px; }
+.done { text-align: center; }
+.done h2 { font-size: 14px; letter-spacing: .3em; text-transform: uppercase; margin: 0 0 6px; }
+.done .song { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+.done .sub { color: var(--muted); margin: 0 0 24px; font-size: 15px; }
+[hidden] { display: none !important; }
+</style>
+<link rel="stylesheet" href="/theme.css?v=6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Jost:wght@300;400;500&family=Bodoni+Moda&display=swap">
+<link rel="stylesheet" href="/lux/lux.css?v=1">
+<script src="/lux/theme.js?v=1"></script>
+</head>
+<body>
+<main class="wrap">
+  <header class="tiphead">
+    <svg class="tipmark" viewBox="-160 -160 320 320" role="img" aria-label="NS monogram"><defs><linearGradient id="tpg" gradientUnits="userSpaceOnUse" x1="-160" y1="-160" x2="160" y2="160"><stop offset="0" stop-color="#a6adb6"/><stop offset=".26" stop-color="#ffffff"/><stop offset=".46" stop-color="#c3cad2"/><stop offset=".7" stop-color="#fbfdff"/><stop offset="1" stop-color="#9aa2ac"/></linearGradient></defs><defs><mask id="nstpm" maskUnits="userSpaceOnUse" x="-300" y="-300" width="600" height="600"><rect x="-300" y="-300" width="600" height="600" fill="#fff"/><polygon points="-36.2971636778137,-17 5.696438602969071,-17 36.297163677813685,17 -5.696438602969085,17" fill="#000"/></mask></defs><path d="M -150 -150 H -128 V 150 H -150 Z M 128 -150 H 150 V 150 H 128 Z" fill="url(#tpg)"/><path d="M -150 -150 H -120.00639771921723 L 150 150 H 120.00639771921723 Z" fill="url(#tpg)"/><g mask="url(#nstpm)"><path d="M 102.00 -70.00 A 70 70 0 0 0 102 -70 A 70 70 0 0 0 32 -140 H -32 A 70 70 0 0 0 -102 -70 V -70 A 70 70 0 0 0 -32 0 H 32 A 70 70 0 0 1 102 70 V 70 A 70 70 0 0 1 32 140 H -32 A 70 70 0 0 1 -102 70 A 70 70 0 0 0 -102.00 70.00" fill="none" stroke="#07080a" stroke-width="32"/><path d="M 102.00 -70.00 A 70 70 0 0 0 102 -70 A 70 70 0 0 0 32 -140 H -32 A 70 70 0 0 0 -102 -70 V -70 A 70 70 0 0 0 -32 0 H 32 A 70 70 0 0 1 102 70 V 70 A 70 70 0 0 1 32 140 H -32 A 70 70 0 0 1 -102 70 A 70 70 0 0 0 -102.00 70.00" fill="none" stroke="url(#tpg)" stroke-width="20"/></g></svg>
+    <h1 style="margin:0;font-weight:inherit">
+      <span class="feeling caps">Request</span>
+      <span class="tipsy script">a song</span>
+    </h1>
+    <span class="event" id="eventTag" hidden></span>
+  </header>
+
+  <p class="demo" id="demoNote" hidden>Preview mode: nothing is sent.</p>
+
+  <!-- Step 1: the request -->
+  <form class="req" id="reqForm" novalidate>
+    <div class="two">
+      <div class="field">
+        <label for="song">Song</label>
+        <input id="song" name="song" autocomplete="off" placeholder="Song title" maxlength="120">
+      </div>
+      <div class="field">
+        <label for="artist">Artist</label>
+        <input id="artist" name="artist" autocomplete="off" placeholder="Who sings it" maxlength="120">
+      </div>
+    </div>
+    <p class="or"><span>or</span></p>
+    <div class="field">
+      <label for="link">Link to the exact version <small>(optional)</small></label>
+      <input id="link" name="link" type="url" inputmode="url" autocomplete="off" maxlength="300" placeholder="Paste an Apple Music, Spotify or YouTube link">
+      <p class="linkhint">In the app, tap <strong>Share</strong> › <strong>Copy Link</strong>, then paste it here. <span id="linkOk"></span></p>
+    </div>
+    <div class="field">
+      <label for="shout">Shoutout or dedication <small>(optional)</small></label>
+      <textarea id="shout" name="shout" maxlength="280" placeholder="“For Maria’s birthday!”"></textarea>
+    </div>
+    <div class="field">
+      <label for="name">Your name <small>(optional)</small></label>
+      <input id="name" name="name" autocomplete="given-name" placeholder="So Nick knows who asked" maxlength="60">
+    </div>
+
+    <div class="trap" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <p class="label" style="margin-top:22px">Move it up the list</p>
+    <div class="chips" role="group" aria-label="Tip amount">
+      <button type="button" class="chip" data-amt="0" aria-pressed="false">$0<small>when it fits</small></button>
+      <button type="button" class="chip" data-amt="5" aria-pressed="false">$5<small>moves it up</small></button>
+      <button type="button" class="chip" data-amt="10" aria-pressed="false">$10<small>top of the list</small></button>
+      <button type="button" class="chip" data-amt="25" data-custom="1" aria-pressed="false">$25+<small>next up</small></button>
+    </div>
+    <div class="custom-amt" id="customWrap" hidden>
+      <p class="label-sm" id="amtsLabel">Make it more</p>
+      <div class="amts" role="group" aria-labelledby="amtsLabel">
+        <button type="button" class="chip" data-v="25" aria-pressed="true">$25</button>
+        <button type="button" class="chip" data-v="50" aria-pressed="false">$50</button>
+        <button type="button" class="chip" data-v="100" aria-pressed="false">$100</button>
+        <button type="button" class="chip" data-v="200" aria-pressed="false">$200</button>
+        <button type="button" class="chip" data-v="other" aria-pressed="false">Other</button>
+      </div>
+      <div class="amt-box" id="otherBox" hidden><span>$</span><input id="customAmt" type="number" inputmode="numeric" min="25" max="5000" step="1" placeholder="Any amount from $25" aria-label="Your tip amount"></div>
+    </div>
+    <p class="hint">Free requests play when they fit the flow of the night. Tipped requests jump the list, and $25+ plays next. If a song doesn’t fit the room, your tip comes back.</p>
+
+    <div style="margin-top:22px">
+      <button class="btn primary" id="sendBtn" type="submit">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+        <span id="sendText">Send request</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <p class="err" id="err" role="alert"></p>
+    </div>
+  </form>
+
+  <!-- Step 2: sent, then tip -->
+  <section class="done" id="done" hidden>
+    <h2>Request sent</h2>
+    <p class="song" id="doneSong"></p>
+    <p class="sub" id="doneSub">Nick has it. Free requests play when they fit the flow of the night.</p>
+
+    <div class="stack" id="tipBox" hidden>
+      <a class="btn primary" id="venmoBtn" href="https://venmo.com/u/nick-stene">
+        <span id="venmoText">Tip with Venmo<small>Song name is already in the note</small></span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+
+      <details class="panel" style="text-align:left">
+        <summary>
+          <span>Tip with Zelle<small>Send from your bank app</small></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <p style="margin:0 0 10px">In your bank’s app, open Zelle and send to:</p>
+          <div class="copyline">
+            <code id="zelle">nickstene@gmail.com</code>
+            <button class="copy" type="button" data-copy="zelle">Copy</button>
+          </div>
+          <p class="note">Put the song name in the memo. It should show the name Nicholas Stene before you send.</p>
+        </div>
+      </details>
+
+      <details class="panel" style="text-align:left">
+        <summary>
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="10" height="17" rx="2"/><path d="M7 18h2"/><path d="M16.5 9.5a4 4 0 0 1 0 5M19 7a7.5 7.5 0 0 1 0 10"/></svg>
+          <span>Tip with iPhone<small>Tap your phone to Nick’s at the booth</small></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <ol>
+          <li>Come to the booth. Nick will hold out his phone.</li>
+          <li>On your iPhone, open <strong>Wallet</strong> and tap your <strong>Apple Cash</strong> card.</li>
+          <li>Tap <strong>Send or Request</strong>, then <strong>Tap to Cash</strong>.</li>
+          <li>Type an amount, tap <strong>Next</strong>, and double-click the side button.</li>
+          <li>Hold the top of your phone against Nick’s phone. Done.</li>
+        </ol>
+        <p class="note">iPhone only, with iOS 18 or later and Apple Cash (US only). No Apple Cash? Use Venmo or Zelle above.</p>
+        </div>
+      </details>
+    </div>
+
+    <p style="margin-top:26px"><a href="#" id="another">Request another song</a></p>
+  </section>
+
+  <p class="label">Feeling tipsy and just want to tip?</p>
+  <div class="stack"><a class="btn" href="/lux/tip/?only=tip"><svg class="brand-icon" viewBox="1 1 22 22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7.4" opacity=".55"/><path d="M12 7.6v8.8M14.2 9.5h-3a1.5 1.5 0 0 0 0 3h1.6a1.5 1.5 0 0 1 0 3H9.8"/></svg><span>Tip jar<small>Venmo, Zelle, Tap to Cash</small></span></a></div>
+</main>
+
+<footer>Thank you for the love. <a href="/lux/">djnickstene.com</a></footer>
+
+<script>
+(function () {
+  var KEY = "b874cb1e-8072-4084-a658-06982c3da762";       // Web3Forms (bookings@djnickstene.com)
+  var VENMO = "nick-stene";
+  var TOPIC = "djns-lt2i2ry7nunlxf5p5ocm";                 // ntfy.sh alert channel (booth screen + phone + watch)
+  var q = new URLSearchParams(location.search);
+  var DEMO = q.get("demo") === "1" || window.REQUEST_PREVIEW === true;
+  var EVENT = (q.get("event") || "").replace(/[-_]+/g, " ").trim().slice(0, 60);
+  var started = Date.now();
+  var amt = 0;
+
+  var $ = function (id) { return document.getElementById(id); };
+  if (DEMO) $("demoNote").hidden = false;
+  if (EVENT) { $("eventTag").textContent = EVENT; $("eventTag").hidden = false; }
+
+  // Tip chips
+  var chips = document.querySelectorAll(".chips .chip");
+  var pick = 25;                                   // the $25+ level: 25, 50, 100, 200 or "other"
+  chips.forEach(function (c) {
+    c.addEventListener("click", function () {
+      chips.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      c.setAttribute("aria-pressed", "true");
+      amt = Number(c.dataset.amt);
+      $("customWrap").hidden = !c.dataset.custom;
+      if (c.dataset.custom) amt = customValue();
+      setSendText();
+    });
+  });
+  var amts = document.querySelectorAll(".amts .chip");
+  amts.forEach(function (a) {
+    a.addEventListener("click", function () {
+      amts.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      a.setAttribute("aria-pressed", "true");
+      pick = a.dataset.v === "other" ? "other" : Number(a.dataset.v);
+      $("otherBox").hidden = pick !== "other";
+      if (pick === "other") { $("customAmt").focus(); }
+      amt = customValue(); setSendText();
+    });
+  });
+  function customValue() {
+    if (pick !== "other") return pick;
+    var v = Math.round(Number($("customAmt").value));
+    return v >= 25 ? Math.min(v, 5000) : 25;
+  }
+  function setSendText() {
+    $("sendText").textContent = amt ? "Send request + $" + amt + " tip" : "Send request";
+  }
+  $("customAmt").addEventListener("input", function () { amt = customValue(); setSendText(); });
+  $("customAmt").addEventListener("blur", function () { if ($("customAmt").value) $("customAmt").value = customValue(); });
+
+  function musicApp(u) {
+    try {
+      var h = new URL(u).hostname.replace(/^www\.|^m\./, "");
+      if (h === "music.apple.com") return "Apple Music";
+      if (h === "open.spotify.com" || h === "spotify.link") return "Spotify";
+      if (h === "youtube.com" || h === "music.youtube.com" || h === "youtu.be") return "YouTube";
+    } catch (e) {}
+    return "";
+  }
+  $("link").addEventListener("input", function () {
+    var a = musicApp(this.value.trim()); $("linkOk").textContent = a ? "\u2713 " + a + " link" : "";
+  });
+
+  function songLine(d) { return d.song ? d.song + (d.artist ? " by " + d.artist : "") : musicApp(d.link) + " link"; }
+
+  $("reqForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var d = { song: f.song.value.trim(), artist: f.artist.value.trim(), shout: f.shout.value.trim(), name: f.name.value.trim() };
+    $("err").textContent = "";
+    d.link = f.link.value.trim();
+    if (!d.song && !d.link) { $("err").textContent = "Add a song title, or paste a link to it."; f.song.focus(); return; }
+    if (d.link && !musicApp(d.link)) { $("err").textContent = "That link isn’t from Apple Music, Spotify or YouTube. Check it, or type the song title instead."; f.link.focus(); return; }
+    if (f.website.value || Date.now() - started < 3000) { showDone(d); return; } // quiet spam drop
+
+    var btn = $("sendBtn"); btn.classList.add("pending");
+    try {
+      if (!DEMO) {
+        // 1) Instant alert: Mac, iPhone, Apple Watch and the booth screen (ntfy.sh)
+        var lines = ["\uD83C\uDFB5 " + songLine(d)];
+        if (d.shout) lines.push("\uD83D\uDCE3 " + d.shout);
+        if (d.name) lines.push("\uD83D\uDE4B " + d.name);
+        if (EVENT) lines.push("\uD83D\uDCCD " + EVENT);
+        if (d.link) lines.push("\uD83D\uDD17 " + d.link);
+        var r = await fetch("https://ntfy.sh/", {
+          method: "POST",
+          body: JSON.stringify({
+            topic: TOPIC,
+            title: amt ? "$" + amt + " TIP PLEDGED \u00B7 Song request" : (d.shout ? "Request + shoutout" : "Song request"),
+            message: lines.join("\n"),
+            priority: amt ? 5 : 4,
+            tags: amt ? ["moneybag", "tip" + amt] : ["musical_note"],
+            click: d.link || undefined
+          })
+        });
+        if (!r.ok) throw new Error("alert failed");
+        // 2) Email record for tipped requests (Web3Forms, free tier)
+        if (amt) {
+          fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              access_key: KEY, subject: "$" + amt + " REQUEST: " + songLine(d) + (EVENT ? " \u00B7 " + EVENT : ""),
+              from_name: "DJ Nick Stene song requests",
+              Song: d.song, Artist: d.artist || "-", "Song link": d.link || "-", Shoutout: d.shout || "-", From: d.name || "-",
+              "Tip pledged": "$" + amt + " (check Venmo/Zelle)", Event: EVENT || "-", botcheck: ""
+            })
+          }).catch(function () {});
+        }
+      }
+      showDone(d);
+    } catch (err) {
+      $("err").textContent = "That didn’t send. Check your signal and try again, or tell Nick at the booth.";
+    } finally { btn.classList.remove("pending"); }
+  });
+
+  function showDone(d) {
+    $("reqForm").hidden = true; $("done").hidden = false;
+    $("doneSong").textContent = d.song ? "“" + d.song + "”" + (d.artist ? " · " + d.artist : "") + (d.link ? " (" + musicApp(d.link) + " link sent)" : "") : "Your " + musicApp(d.link) + " link";
+    if (amt) {
+      $("doneSub").textContent = "Finish your $" + amt + " tip to move it up the list.";
+      var note = "Song request: " + songLine(d) + (d.name ? " (from " + d.name + ")" : "");
+      $("venmoBtn").href = "https://venmo.com/" + VENMO + "?txn=pay&amount=" + amt + "&note=" + encodeURIComponent(note);
+      $("venmoText").innerHTML = "Tip $" + amt + " with Venmo<small>Song name is already in the note</small>";
+      $("tipBox").hidden = false;
+    } else {
+      $("doneSub").textContent = "Nick has it. Free requests play when they fit the flow of the night.";
+      $("tipBox").hidden = true;
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $("another").addEventListener("click", function (e) {
+    e.preventDefault(); $("reqForm").reset(); amts[0].click(); chips.forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); amt = 0; $("customWrap").hidden = true; setSendText();
+    $("done").hidden = true; $("reqForm").hidden = false; started = Date.now(); $("song").focus();
+  });
+
+  // Copy button (same as /tip)
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = $(b.dataset.copy).textContent.trim();
+      var ok = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1800); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, fb); else fb();
+      function fb() { var t = document.createElement("textarea"); t.value = text; t.style.position = "absolute"; t.style.left = "-9999px";
+        document.body.appendChild(t); t.select(); try { document.execCommand("copy"); ok(); } catch (x) {} document.body.removeChild(t); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
