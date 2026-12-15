@@ -187,3 +187,12 @@ html[data-theme="dark"] body .grid .c i { display: block; width: 100%; margin: 0
 }
 html[data-theme="dark"] body .grid { gap: 6px; grid-auto-rows: auto; align-items: start; }
 html[data-theme="dark"] body .grid .c.res { margin: 0 !important; }
+
+/* Plan page */
+html[data-theme="dark"] body .steps { background: #07080a !important; border-bottom-color: #23262b !important; }
+html[data-theme="dark"] body .steps button { border-radius: 2px !important; border: 1px solid #3a3e45 !important; background: #0d0e11 !important; color: #a3a9b1 !important; font-family: "Michroma", sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; padding: 10px 14px; }
+html[data-theme="dark"] body .steps button.done { border-color: #a3a9b1 !important; color: #eef0f3 !important; }
+html[data-theme="dark"] body .steps button.on { background: #e9ecef !important; border-color: #e9ecef !important; color: #07080a !important; }
+html[data-theme="dark"] body .lab, html[data-theme="dark"] body .fl { font-family: "Jost", sans-serif; font-weight: 400; font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: #a3a9b1; }
+html[data-theme="dark"] body .fl span, html[data-theme="dark"] body .lab span { text-transform: none; letter-spacing: .02em; }
+html[data-theme="dark"] body .chip { border-radius: 2px !important; }
