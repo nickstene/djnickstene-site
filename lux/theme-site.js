@@ -1,4 +1,4 @@
-/* Site theme (luxury NS look): always dark, no switch, Back goes to /lux/. */
+/* Site theme (NS Platinum): night by default, sun/moon switch for the day look, Back goes home. */
 /* Dark mode for djnickstene.com.
    Follows the visitor's phone/computer setting until they tap the sun/moon button;
    then their choice is remembered on this device. Loaded in <head> so there's no white flash. */
@@ -7,7 +7,7 @@
   var root = document.documentElement;
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-  function current() { return "dark"; } /* /lux/ is always dark */
+  function current() { return saved() || "dark"; } /* NS Platinum: night look by default; the switch gives the day look */
   function apply(t) {
     root.setAttribute("data-theme", t);
     var b = document.getElementById("themeToggle");
@@ -56,6 +56,6 @@
     });
     document.body.appendChild(a);
   }
-  function start() { addBack(); watchTop(); }
+  function start() { addButton(); addBack(); watchTop(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
