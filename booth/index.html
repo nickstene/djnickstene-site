@@ -7,7 +7,7 @@
 <title>Booth · Requests</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Jost:wght@300;400;500;600&display=swap">
 <style>
 /* Booth screen: dark, huge type, tipped + paid requests on top. Reads the ntfy.sh channel live. */
 :root { --bg:#0d0d0d; --card:#1a1a1a; --ink:#f5f5f5; --muted:#9a9a9a; --gold:#e0b862; --green:#4cd07d; --line:#2c2c2c; }
@@ -93,11 +93,51 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
 .linkbtn { background:none; border:0; color:var(--muted); text-decoration:underline; padding:0; min-height:44px; font-size:14px; margin-right:auto; }
 .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:30; background:#10241a; border:2px solid var(--green); border-radius:14px; padding:10px 12px 10px 18px; display:flex; gap:14px; align-items:center; font-weight:600; }
 @media (max-width:560px){ .card { grid-template-columns:1fr; } .actions { flex-direction:row; } .actions button { flex:1; } }
+
+/* ===== NS Platinum look: matches djnickstene.com. Gold = tip pledged, green = paid (kept for meaning). ===== */
+:root { --bg:#07080a; --card:#0d0e11; --ink:#eef0f3; --muted:#a3a9b1; --line:#23262b; }
+body { font:17px/1.45 "Jost",system-ui,sans-serif; font-weight:400; }
+header { background:#07080a; }
+.brand { font-family:"Michroma",sans-serif; font-weight:400; letter-spacing:.3em; font-size:11.5px; }
+.brand .sep { color:#6d7177; margin:0 .2em; }
+svg.mk { display:block; width:30px; height:30px; color:#e9ecef; flex:none; overflow:visible; }
+svg.mk .mk-g { stroke:#07080a; }
+button, .openbtn, .card, .badge, .stat, .tally, .cash, .pinbox, .empty, .toast, input { border-radius:2px !important; }
+button { font-family:"Jost",sans-serif; font-weight:500; letter-spacing:.04em; border-width:1px; background:#0d0e11; border-color:#3a3e45; }
+button:hover { background:#15171b; border-color:#6d7177; }
+.card { border-width:1px; }
+.card.tip { border-width:1.5px; }
+.card.paid { border-width:1.5px; background:#0e1d15; }
+.song { font-weight:500; letter-spacing:.01em; }
+h2 { font-family:"Michroma",sans-serif; font-weight:400; font-size:11px; letter-spacing:.32em; color:#a3a9b1; }
+.counts { font-family:"Jost",sans-serif; }
+.counts b { font-family:"Michroma",sans-serif; font-weight:400; font-size:19px; }
+.earn .lbl { font-family:"Michroma",sans-serif; font-weight:400; letter-spacing:.3em; font-size:10.5px; }
+.tally-top h1, .cash h1, .pinbox h1 { font-family:"Michroma",sans-serif; font-weight:400; font-size:18px; letter-spacing:.16em; text-transform:uppercase; }
+button.go { background:#e9ecef; color:#07080a; border-color:#e9ecef; }
+button.go:hover { background:#fff; }
+/* Start screen: the NS monogram is the brand, the crossfader rune is the booth's seal */
+#startup { background:radial-gradient(ellipse at 50% 35%, #14161b 0%, #07080a 65%); }
+#startup .panel { display:flex; flex-direction:column; align-items:center; }
+#startup .ns { width:150px; height:150px; display:block; }
+#startup .nm { margin:34px 0 0; font-family:"Michroma",sans-serif; font-size:24px; letter-spacing:.32em; padding-left:.32em; color:#eef0f3; }
+#startup .hair { width:44px; height:1px; background:#6d7177; margin:20px 0 22px; }
+#startup .seal { display:flex; align-items:center; gap:12px; font-family:"Michroma",sans-serif; font-size:11px; letter-spacing:.34em; color:#c9ced5; }
+#startup .seal svg { width:34px; height:34px; color:#d5dae0; }
+#startup .seal svg .mk-g { stroke:#0b0c0f; }
+#startup h1 { font-family:"Michroma",sans-serif; font-weight:400; font-size:15px; letter-spacing:.3em; text-transform:uppercase; margin:38px 0 8px; color:#eef0f3; }
+#startup p { color:#a3a9b1; max-width:420px; }
+#startup button.go { background:#e9ecef; color:#07080a; border-color:#e9ecef; font-family:"Michroma",sans-serif; font-weight:400; font-size:13px; letter-spacing:.3em; padding:14px 40px; text-transform:uppercase; }
+#startup button.go:hover { background:#fff; }
 </style>
 </head>
 <body>
 <div class="overlay" id="startup">
   <div class="panel">
+    <svg class="ns" viewBox="-170 -170 340 340" role="img" aria-label="Nick Stene"><defs><linearGradient id="nsbog" gradientUnits="userSpaceOnUse" x1="-160" y1="-170" x2="150" y2="170"><stop offset="0" stop-color="#959ca6"></stop><stop offset=".18" stop-color="#e9edf1"></stop><stop offset=".27" stop-color="#ffffff"></stop><stop offset=".36" stop-color="#b9c0c8"></stop><stop offset=".47" stop-color="#9aa2ac"></stop><stop offset=".6" stop-color="#d9dee4"></stop><stop offset=".7" stop-color="#ffffff"></stop><stop offset=".82" stop-color="#c2c8cf"></stop><stop offset="1" stop-color="#8f97a1"></stop></linearGradient><filter id="nsbof" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"></feGaussianBlur><feSpecularLighting in="b" surfaceScale="2.2" specularConstant="0.55" specularExponent="28" lighting-color="#ffffff" result="s"><feDistantLight azimuth="235" elevation="42"></feDistantLight></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="si"></feComposite><feDiffuseLighting in="b" surfaceScale="2.2" diffuseConstant="1" lighting-color="#ffffff" result="df"><feDistantLight azimuth="235" elevation="55"></feDistantLight></feDiffuseLighting><feComposite in="SourceGraphic" in2="df" operator="arithmetic" k1="0.18" k2="0.82" k3="0" k4="0" result="shade"></feComposite><feComposite in="shade" in2="si" operator="arithmetic" k1="0" k2="1" k3="0.28" k4="0" result="lit"></feComposite><feComposite in="lit" in2="SourceAlpha" operator="in" result="litin"></feComposite><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="sb"></feGaussianBlur><feOffset dy="4" in="sb" result="so"></feOffset><feFlood flood-color="#000" flood-opacity="0.45"></feFlood><feComposite in2="so" operator="in" result="sh"></feComposite><feMerge><feMergeNode in="sh"></feMergeNode><feMergeNode in="litin"></feMergeNode></feMerge></filter></defs><path d="M -120.006 -150.000 L -150.000 -150.000 L -150.000 150.000 L -128.000 150.000 L -128.000 -125.556 L -110.205 -105.785 Q -105.346 -116.444 -97.826 -125.356 L -120.006 -150.000 Z M 74.426 -112.426 Q 92.000 -94.853 92.000 -70.000 L 112.000 -70.000 Q 112.000 -85.259 106.383 -99.448 Q 100.284 -114.853 88.569 -126.569 Q 76.853 -138.284 61.448 -144.383 Q 47.260 -150.000 32.000 -150.000 L -32.000 -150.000 Q -47.260 -150.000 -61.448 -144.383 Q -76.853 -138.284 -88.569 -126.569 Q -100.284 -114.853 -106.383 -99.448 Q -112.000 -85.259 -112.000 -70.000 Q -112.000 -54.741 -106.383 -40.552 Q -100.284 -25.147 -88.569 -13.431 Q -76.853 -1.716 -61.448 4.383 Q -47.259 10.000 -32.000 10.000 L -11.997 10.000 L -29.997 -10.000 L -32.000 -10.000 Q -56.853 -10.000 -74.426 -27.574 Q -92.000 -45.147 -92.000 -70.000 Q -92.000 -94.853 -74.426 -112.426 Q -56.853 -130.000 -32.000 -130.000 L 32.000 -130.000 Q 56.853 -130.000 74.426 -112.426 Z M 150.000 -150.000 L 128.000 -150.000 L 128.000 125.556 L 110.205 105.785 Q 105.346 116.444 97.826 125.356 L 120.006 150.000 L 150.000 150.000 L 150.000 -150.000 Z M -85.430 -78.257 Q -83.628 -90.933 -76.130 -101.250 L 85.430 78.257 Q 83.628 90.933 76.130 101.250 L -85.430 -78.257 Z M 32.000 10.000 L 29.997 10.000 L 11.997 -10.000 L 32.000 -10.000 Q 47.259 -10.000 61.448 -4.383 Q 76.853 1.716 88.569 13.431 Q 100.284 25.147 106.383 40.552 Q 112.000 54.741 112.000 70.000 Q 112.000 85.259 106.383 99.448 Q 100.284 114.853 88.569 126.569 Q 76.853 138.284 61.448 144.383 Q 47.260 150.000 32.000 150.000 L -32.000 150.000 Q -47.260 150.000 -61.448 144.383 Q -76.853 138.284 -88.569 126.569 Q -100.284 114.853 -106.383 99.448 Q -112.000 85.259 -112.000 70.000 L -92.000 70.000 Q -92.000 94.853 -74.426 112.426 Q -56.853 130.000 -32.000 130.000 L 32.000 130.000 Q 56.853 130.000 74.426 112.426 Q 92.000 94.853 92.000 70.000 Q 92.000 45.147 74.426 27.574 Q 56.853 10.000 32.000 10.000 Z" fill="url(#nsbog)" filter="url(#nsbof)"></path></svg>
+    <p class="nm">NICK STENE</p>
+    <div class="hair"></div>
+    <div class="seal"><svg class="mk seal-r" viewBox="-6 0 112 112" aria-hidden="true" focusable="false"><defs><clipPath id="nclip-seal"><rect x="0" y="0.5" width="100" height="41"></rect></clipPath></defs><g clip-path="url(#nclip-seal)"><path d="M31,41.5 L31,6 L69,36 L69,0.5" fill="none" stroke="currentColor" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="3"></path><path d="M31,38.5 L31,6 L69,36 L69,3.5" fill="none" class="mk-g" stroke-width="2.4" stroke-linejoin="miter" stroke-miterlimit="3"></path></g><path d="M69,81 V72 H31 V81 L69,93 V102 H31 V93" fill="none" stroke="currentColor" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="3"></path><path d="M69,78 V72 H31 V81 L69,93 V102 H31 V96" fill="none" class="mk-g" stroke-width="2.4" stroke-linejoin="miter" stroke-miterlimit="3"></path><rect x="18" y="52.2" width="64" height="3.6" rx="1.8" fill="currentColor"></rect><polygon points="7,54 13,50.3 13,57.7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="miter"></polygon><polygon points="93,54 87,50.3 87,57.7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="miter"></polygon><rect x="44.5" y="44.5" width="11" height="19" rx="1.8" fill="currentColor"></rect><line x1="50" y1="46.5" x2="50" y2="61.5" class="mk-g" stroke-width="2"></line></svg><span>BOOTH</span></div>
     <h1>Start the night</h1>
     <p>Turns on the chime and keeps this screen awake. Leave this tab open while you play.</p>
     <button class="go" id="startBtn" type="button">Start</button>
@@ -105,7 +145,7 @@ table.nights td.n { text-align:right; font-variant-numeric:tabular-nums; } table
 </div>
 
 <header>
-  <span class="brand">Booth · Requests</span>
+  <span class="brand" style="display:flex;align-items:center;gap:12px"><svg class="mk" viewBox="-6 0 112 112" aria-hidden="true" focusable="false"><defs><clipPath id="nclip-mk"><rect x="0" y="0.5" width="100" height="41"></rect></clipPath></defs><g clip-path="url(#nclip-mk)"><path d="M31,41.5 L31,6 L69,36 L69,0.5" fill="none" stroke="currentColor" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="3"></path><path d="M31,38.5 L31,6 L69,36 L69,3.5" fill="none" class="mk-g" stroke-width="2.4" stroke-linejoin="miter" stroke-miterlimit="3"></path></g><path d="M69,81 V72 H31 V81 L69,93 V102 H31 V93" fill="none" stroke="currentColor" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="3"></path><path d="M69,78 V72 H31 V81 L69,93 V102 H31 V96" fill="none" class="mk-g" stroke-width="2.4" stroke-linejoin="miter" stroke-miterlimit="3"></path><rect x="18" y="52.2" width="64" height="3.6" rx="1.8" fill="currentColor"></rect><polygon points="7,54 13,50.3 13,57.7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="miter"></polygon><polygon points="93,54 87,50.3 87,57.7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="miter"></polygon><rect x="44.5" y="44.5" width="11" height="19" rx="1.8" fill="currentColor"></rect><line x1="50" y1="46.5" x2="50" y2="61.5" class="mk-g" stroke-width="2"></line></svg><span>Booth<span class="sep">·</span>Requests</span></span>
   <span class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></span>
   <span class="counts"><span><b id="nTip">0</b> tipped</span><span><b id="nReq">0</b> waiting</span><span><b id="nPaid">$0</b> paid tonight</span></span>
   <span class="btns"><button type="button" id="tallyBtn">Tally</button><button type="button" id="testBtn">Send a test</button></span>
