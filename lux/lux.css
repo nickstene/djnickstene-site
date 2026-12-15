@@ -175,3 +175,6 @@ html[data-theme="dark"] body details.panel summary > span small, html[data-theme
   html[data-theme="dark"] body .top nav a { flex: none; padding: 13px 0; font-size: 10.5px; letter-spacing: .26em; }
 }
 .lux-hero .lux-cta .lux-btn { min-width: 236px; }
+/* Shows calendar: dark, readable text on the platinum show days */
+html[data-theme="dark"] body .grid .c.show { color: #07080a !important; font-weight: 500; }
+html[data-theme="dark"] body .grid .c.show i { color: #1c1f24 !important; font-weight: 500; opacity: 1; }
