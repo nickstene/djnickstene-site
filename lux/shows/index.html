@@ -177,7 +177,7 @@ function drawCal(){
 }
 $("prev").onclick = () => { cm = new Date(cm.getFullYear(), cm.getMonth()-1, 1); drawCal(); };
 $("nxt").onclick = () => { cm = new Date(cm.getFullYear(), cm.getMonth()+1, 1); drawCal(); };
-fetch("../booked.json?cb="+Date.now(), {cache:"no-store"}).then(r=>r.json()).then(j => {
+fetch("/booked.json?cb="+Date.now(), {cache:"no-store"}).then(r=>r.json()).then(j => {
   RES = j.residency || (j.residencyDays ? {name:"Coco Maya", place:"Virgin Gorda, BVI", days:j.residencyDays} : null);
   SHOWS = (j.shows||[]).concat((j.booked||[]).map(date=>({date, title:"Private event", private:true})));
   if (RES) $("k1").textContent = RES.name + " night";
