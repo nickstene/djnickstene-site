@@ -122,3 +122,56 @@ html[data-theme="dark"] body .top nav a[aria-current] { color: #fff !important; 
 .row .btn { padding-left: 14px; padding-right: 14px; gap: 10px; }
 .row .btn > span { font-size: 12px; letter-spacing: .12em; }
 @media (max-width: 520px) { .row { grid-template-columns: 1fr !important; } }
+
+/* ===== Polish pass 2: one square, hairline, platinum system everywhere ===== */
+html[data-theme="dark"] { --r: 2px; --radius: 2px; }
+::selection { background: #c3cad2; color: #07080a; }
+html[data-theme="dark"] body a:focus-visible, html[data-theme="dark"] body button:focus-visible, html[data-theme="dark"] body input:focus-visible { outline: 1px solid #e9ecef; outline-offset: 3px; }
+
+/* Arrows and pagers: square, outlined, identical */
+html[data-theme="dark"] body .qarrow, html[data-theme="dark"] body .pager button, html[data-theme="dark"] body .cal-nav, html[data-theme="dark"] body .avail-nav {
+  border-radius: 2px !important; background: #07080a !important; color: #eef0f3 !important; border: 1px solid #6d7177 !important; box-shadow: none !important; font-size: 18px; }
+html[data-theme="dark"] body .qarrow:hover, html[data-theme="dark"] body .pager button:hover:not(:disabled), html[data-theme="dark"] body .cal-nav:hover:not(:disabled), html[data-theme="dark"] body .avail-nav:hover:not(:disabled) { background: #e9ecef !important; color: #07080a !important; border-color: #e9ecef !important; }
+html[data-theme="dark"] body .pager button:disabled { opacity: .25; }
+.pager span { font-family: "Michroma", sans-serif; font-size: 10.5px; letter-spacing: .3em; }
+
+/* Section labels and field labels */
+html[data-theme="dark"] body main h2 { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 11.5px; letter-spacing: .3em; text-transform: uppercase; color: #c9ced5; }
+html[data-theme="dark"] body label[for], html[data-theme="dark"] body .lbl { font-family: "Jost", sans-serif; font-weight: 400; font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: #a3a9b1; }
+html[data-theme="dark"] body label[for] small, html[data-theme="dark"] body label[for] span { text-transform: none; letter-spacing: .02em; }
+html[data-theme="dark"] body input, html[data-theme="dark"] body textarea, html[data-theme="dark"] body select { font-weight: 300; color: #eef0f3; }
+html[data-theme="dark"] body ::placeholder { color: #6f757d; }
+
+/* Book page: event cards, destination, availability, submit */
+html[data-theme="dark"] body .card, html[data-theme="dark"] body .dest { background: #0d0e11 !important; border: 1px solid #23262b !important; border-radius: 2px !important; }
+html[data-theme="dark"] body .card:hover, html[data-theme="dark"] body .dest:hover { border-color: #6d7177 !important; }
+html[data-theme="dark"] body .card b, html[data-theme="dark"] body .dest b { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+html[data-theme="dark"] body .card small, html[data-theme="dark"] body .dest small, html[data-theme="dark"] body .dest span { color: #a3a9b1 !important; font-weight: 300; }
+html[data-theme="dark"] body .card:has(input:checked), html[data-theme="dark"] body .dest:has(input:checked) { background: #e9ecef !important; border-color: #e9ecef !important; color: #07080a !important; }
+html[data-theme="dark"] body .card:has(input:checked) small, html[data-theme="dark"] body .dest:has(input:checked) small, html[data-theme="dark"] body .dest:has(input:checked) span { color: #3d4148 !important; }
+html[data-theme="dark"] body .box { border-radius: 1px !important; border: 1px solid #a3a9b1 !important; background: transparent !important; }
+html[data-theme="dark"] body .avail { border: 1px solid #23262b !important; background: #0b0c0f; }
+html[data-theme="dark"] body .avail b, html[data-theme="dark"] body .avail-top b { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+html[data-theme="dark"] body .busy { color: #eef0f3 !important; }
+html[data-theme="dark"] body .k-booked { background: rgba(195,202,210,.3) !important; border-radius: 1px !important; }
+html[data-theme="dark"] body .k-res { border: 1px dashed #a3a9b1 !important; border-radius: 1px !important; }
+html[data-theme="dark"] body .go { background: #e9ecef !important; color: #07080a !important; border-radius: 2px !important; font-family: "Michroma", sans-serif !important; font-weight: 400 !important; font-size: 13px !important; letter-spacing: .28em; text-transform: uppercase; }
+html[data-theme="dark"] body .go:hover { background: #fff !important; }
+html[data-theme="dark"] body .msg { border-radius: 2px !important; }
+
+/* Tip page */
+html[data-theme="dark"] body .cashcard { border: 1px dashed #6d7177 !important; border-radius: 2px !important; background: #0b0c0f; }
+html[data-theme="dark"] body .cashcard b, html[data-theme="dark"] body .cashcard strong { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; }
+html[data-theme="dark"] body .howto { border-radius: 2px !important; background: #0d0e11 !important; border: 1px solid #23262b; }
+html[data-theme="dark"] body .qrbox { border-radius: 2px !important; }
+html[data-theme="dark"] body details.panel summary b, html[data-theme="dark"] body details.panel summary strong { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+
+/* Footers and small links */
+footer a { text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: #6d7177; }
+html[data-theme="dark"] body details.panel summary > span, html[data-theme="dark"] body .cashcard > span { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+html[data-theme="dark"] body details.panel summary > span small, html[data-theme="dark"] body .cashcard > span small { display: block; font-family: "Jost", sans-serif; font-weight: 300; font-size: 14px; letter-spacing: .02em; text-transform: none; color: #a3a9b1; margin-top: 4px; }
+@media (max-width: 560px) {
+  html[data-theme="dark"] body .top nav { justify-content: space-between; margin: 6px 0 0; }
+  html[data-theme="dark"] body .top nav a { flex: none; padding: 13px 0; font-size: 10.5px; letter-spacing: .26em; }
+}
+.lux-hero .lux-cta .lux-btn { min-width: 236px; }
