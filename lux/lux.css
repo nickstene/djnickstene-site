@@ -24,7 +24,9 @@ html[data-theme="dark"] .theme-switch .ts-knob { background: #e9ecef !important;
 /* Hero lockup */
 .lux-hero { text-align: center; padding: 64px 0 34px; }
 .lux-hero .mark { width: min(220px, 52vw); height: auto; margin: 0 auto; display: block; }
-.lux-hero h1 { margin: 44px 0 0; font-family: "Michroma", sans-serif; font-weight: 400; font-size: clamp(26px, 7vw, 44px); letter-spacing: .32em; padding-left: .32em; line-height: 1.1; color: var(--ink); }
+/* NICK STENE always side by side: sized to the screen width (about 15% to spare on an iPhone), up to 44px */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.lux-hero h1 { margin: 44px 0 0; font-family: "Michroma", sans-serif; font-weight: 400; font-size: min(44px, 6.2vw); white-space: nowrap; letter-spacing: .32em; padding-left: .32em; line-height: 1.1; color: var(--ink); }
 .lux-hero .hair { width: 44px; height: 1px; background: #6d7177; margin: 24px auto 0; }
 .lux-hero .est { margin: 18px 0 0; font-family: "Michroma", sans-serif; font-size: 11px; letter-spacing: .42em; padding-left: .42em; color: var(--muted); }
 .lux-hero .years { margin: 40px 0 0; font-size: clamp(18px, 4.6vw, 22px); color: #dfe3e8; }
