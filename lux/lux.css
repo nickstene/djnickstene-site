@@ -201,6 +201,12 @@ html[data-theme="dark"] body .lab, html[data-theme="dark"] body .fl { font-famil
 html[data-theme="dark"] body .fl span, html[data-theme="dark"] body .lab span { text-transform: none; letter-spacing: .02em; }
 html[data-theme="dark"] body .chip { border-radius: 2px !important; }
 
+/* NS Monogram intro (home page): hidden until /lux/intro.js takes over, so nothing flashes */
+html.ns-intro .lux-hero .mk > g, html.ns-intro .lux-hero h1, html.ns-intro .lux-hero .est, html.ns-intro .lux-hero .years, html.ns-intro .lux-hero .tag, html.ns-intro .lux-hero .based, html.ns-intro .lux-hero .lux-cta { opacity: 0; }
+html.ns-intro .lux-hero .hair { width: 0; }
+.lux-hero .mk { overflow: visible; }
+.lux-hero .hair { margin-left: auto; margin-right: auto; }
+
 
 /* ===== NS Platinum · DAY look (generated from the night rules above: same layout, light paper, graphite ink) ===== */
 /* Luxury NS look for djnickstene.com/lux/ — a trial copy. Loaded last; always dark.
@@ -360,3 +366,5 @@ html[data-theme="light"] .lux-hero .est, html[data-theme="light"] .lux-hero p.ta
 html[data-theme="light"] .lux-hero .years { color: #24272b; }
 html[data-theme="light"] .theme-switch { border-color: #8d9096 !important; background: #f6f5f2 !important; color: #17191c !important; }
 html[data-theme="light"] .theme-switch .ts-knob { background: #17191c !important; }
+html[data-theme="light"] .lux-hero .mk .ghost { stroke: #24272b; }
+html[data-theme="light"] .lux-hero .mk .sweep { display: none; }
