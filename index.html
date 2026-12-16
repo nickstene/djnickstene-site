@@ -16,8 +16,8 @@
 <link rel="stylesheet" href="/theme.css?v=6">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Jost:wght@300;400;500&family=Bodoni+Moda&display=swap">
 <link rel="stylesheet" href="/lux/lux.css?v=12">
-<script>/* NS intro: decide before anything paints. ?intro replays it. */try{if(/[?&]intro\b/.test(location.search))sessionStorage.removeItem("ns-intro");if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("ns-intro"))document.documentElement.classList.add("ns-intro")}catch(e){}</script>
-<script src="/lux/intro.js?v=4" defer></script>
+<script>/* NS intro: plays on every load (refresh included); decided before anything paints. Reduced-motion visitors see the finished logo. */try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("ns-intro")}catch(e){}</script>
+<script src="/lux/intro.js?v=5" defer></script>
 <script src="/lux/theme-site.js?v=2"></script>
 </head>
 <body>

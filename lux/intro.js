@@ -1,5 +1,5 @@
 /* NS Monogram intro for the home page (NS Platinum).
-   Plays once per visit: the outline traces in, the platinum fills (stems, then the
+   Plays on every load of the home page (refresh included): the outline traces in, the platinum fills (stems, then the
    diagonal and the S from both ends), light crosses the metal, then the name settles.
    Skipped for reduced motion. A tap, key or scroll finishes it at once. */
 (function () {
@@ -7,7 +7,6 @@
   if (!H.classList.contains("ns-intro")) return;
   var hero = document.querySelector(".lux-hero"), mk = hero && hero.querySelector(".mk");
   if (!mk) { H.classList.remove("ns-intro"); return; }
-  try { sessionStorage.setItem("ns-intro", "1"); } catch (e) {}
   var q = function (s) { return mk.querySelector(s); }, qa = function (s) { return mk.querySelectorAll(s); };
   var cl = function (x) { return Math.max(0, Math.min(1, x)); }, seg = function (t, a, b) { return cl((t - a) / (b - a)); };
   var io = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }, oc = function (x) { return 1 - Math.pow(1 - x, 3); };
