@@ -3,9 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shows · DJ Nick Stene</title>
-<meta name="description" content="Where DJ Nick Stene is playing: his regular nights at Coco Maya on Virgin Gorda, upcoming shows, and open dates for your event.">
+<title>Shows · DJ Nick Stene at Coco Maya, Virgin Gorda</title>
+<meta name="description" content="Where DJ Nick Stene is playing: his regular nights at Coco Maya on Virgin Gorda, BVI, upcoming shows, and open dates for your event.">
 <meta property="og:title" content="Shows · DJ Nick Stene">
+<link rel="canonical" href="https://djnickstene.com/shows/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DJ Nick Stene">
+<meta property="og:image" content="https://djnickstene.com/img/og-ns.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NS monogram in platinum with NICK STENE, EST. 1997">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://djnickstene.com/shows/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -180,6 +188,17 @@ fetch("../booked.json?cb="+Date.now(), {cache:"no-store"}).then(r=>r.json()).the
   RES = j.residency || (j.residencyDays ? {name:"Coco Maya", place:"Virgin Gorda, BVI", days:j.residencyDays} : null);
   SHOWS = (j.shows||[]).concat((j.booked||[]).map(date=>({date, title:"Private event", private:true})));
   if (RES) $("k1").textContent = RES.name + " night";
+  /* search engines: list public upcoming shows as events (private and unlisted dates are never included) */
+  try {
+    const t0 = ymd(new Date()), ev = SHOWS.filter(x => !x.private && x.date >= t0).map(x => {
+      const pl = String(x.place||"").split("·").map(t=>t.trim()).filter(Boolean), where = pl.length ? pl[pl.length-1] : "Virgin Gorda, BVI";
+      return {"@context":"https://schema.org","@type":"MusicEvent","name":`DJ Nick Stene at ${x.title}${pl.length>1?" · "+pl[0]:""}`,"startDate":x.date,
+        "eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode",
+        "location":{"@type":"Place","name":x.title,"address":{"@type":"PostalAddress","addressLocality":where.split(",")[0].trim(),"addressCountry":/BVI|British Virgin/i.test(where)?"VG":where}},
+        "performer":{"@type":"Person","name":"Nick Stene","url":"https://djnickstene.com/"},"organizer":{"@type":"Organization","name":x.title},
+        "image":["https://djnickstene.com/img/og-ns.jpg"],"url":"https://djnickstene.com/shows/"}; });
+    if (ev.length) { const sc = document.createElement("script"); sc.type = "application/ld+json"; sc.textContent = JSON.stringify(ev); document.head.appendChild(sc); }
+  } catch (e) {}
 }).catch(()=>{}).finally(() => { drawNext(); drawRes(); drawList(); drawCal(); });
 }
 </script>

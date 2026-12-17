@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /booth/
+Disallow: /plan/
+Disallow: /r/
+Disallow: /lux/index.html
+Disallow: /lux/book/
+Disallow: /lux/shows/
+Disallow: /lux/tip/
+Disallow: /tools/
+
+Sitemap: https://djnickstene.com/sitemap.xml
