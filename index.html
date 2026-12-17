@@ -15,7 +15,7 @@
 <link rel="preload" href="/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/theme.css?v=6">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Jost:wght@300;400;500&family=Bodoni+Moda&display=swap">
-<link rel="stylesheet" href="/lux/lux.css?v=13">
+<link rel="stylesheet" href="/lux/lux.css?v=14">
 <script>/* NS intro: plays on every load (refresh included); decided before anything paints. Reduced-motion visitors see the finished logo. */try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("ns-intro")}catch(e){}</script>
 <script src="/lux/intro.js?v=5" defer></script>
 <script src="/lux/home-fx.js?v=2" defer></script>
@@ -160,7 +160,6 @@
   <section class="words" id="kind-words" aria-labelledby="words-h">
     <h2 id="words-h">Kind words</h2>
     <div class="qwrap">
-    <button type="button" class="qarrow prev" id="qPrev" aria-label="Previous testimonial" aria-controls="quotes">&lsaquo;</button>
     <div class="quotes" id="quotes" tabindex="0" aria-label="Testimonials, scroll sideways for more">
       <figure class="quote">
         <blockquote>
@@ -193,9 +192,12 @@
         <figcaption><b>Salina &amp; Mario</b><span>Wedding, 2016</span></figcaption>
       </figure>
     </div>
-    <button type="button" class="qarrow next" id="qNext" aria-label="Next testimonial" aria-controls="quotes">&rsaquo;</button>
     </div>
-    <p class="qnum" id="qNum" aria-live="polite">1 / 4</p>
+    <div class="pager" aria-label="Browse testimonials">
+      <button type="button" id="qPrev" aria-label="Previous testimonial" aria-controls="quotes">&lsaquo;</button>
+      <span id="qNum" aria-live="polite">1 / 4</span>
+      <button type="button" id="qNext" aria-label="Next testimonial" aria-controls="quotes">&rsaquo;</button>
+    </div>
   </section>
 
   <hr class="rule">

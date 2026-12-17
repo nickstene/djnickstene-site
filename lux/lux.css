@@ -405,3 +405,6 @@ html.fx .ns-rv.in { opacity: 1; transform: none; }
   html.fx .ns-rv { opacity: 1; transform: none; }
 }
 
+
+/* Kind words: arrows sit under the card beside the count, the same pager as Photos (17 Dec 2026) */
+.words .qwrap { padding-bottom: 0; }
