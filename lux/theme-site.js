@@ -59,3 +59,27 @@
   function start() { addButton(); addBack(); watchTop(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
+
+/* NS Monogram glint (17 Dec 2026): light crosses the small platinum marks in the top bar and the footer,
+   the same sweep as the home intro and the Gmail photo. CSS in lux.css ("Monogram glint"). Night look only;
+   reduced-motion visitors see the still mark. */
+(function () {
+  function add() {
+    var marks = document.querySelectorAll("header.top .brand svg.mark, footer.lux-foot svg.mark");
+    [].forEach.call(marks, function (svg, k) {
+      var shape = svg.querySelector("path[fill^='url']"); if (!shape || svg.querySelector(".glint")) return;
+      var NS = "http://www.w3.org/2000/svg", id = "nsgl" + k;
+      var defs = svg.querySelector("defs") || svg.insertBefore(document.createElementNS(NS, "defs"), svg.firstChild);
+      defs.insertAdjacentHTML("beforeend",
+        '<linearGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" x1="-75" y1="0" x2="75" y2="0" gradientTransform="rotate(28)">' +
+        '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+        '<clipPath id="' + id + 'c"><path d="' + shape.getAttribute("d") + '"/></clipPath>');
+      var g = document.createElementNS(NS, "g");
+      g.setAttribute("clip-path", "url(#" + id + "c)"); g.setAttribute("class", "glint-wrap");
+      g.innerHTML = '<rect class="glint" x="-400" y="-400" width="800" height="800" fill="url(#' + id + 'g)"/>';
+      svg.appendChild(g);
+      if (svg.closest("footer")) svg.classList.add("glint-late");
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+})();

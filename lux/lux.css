@@ -408,3 +408,11 @@ html.fx .ns-rv.in { opacity: 1; transform: none; }
 
 /* Kind words: arrows sit under the card beside the count, the same pager as Photos (17 Dec 2026) */
 .words .qwrap { padding-bottom: 0; }
+
+/* Monogram glint (17 Dec 2026): the small marks in the top bar and footer catch the light every 7 s */
+.glint-wrap { mix-blend-mode: screen; pointer-events: none; }
+.glint { opacity: 0; transform: translateX(-300px); animation: ns-glint 7s cubic-bezier(.55,0,.45,1) 1.2s infinite; }
+.glint-late .glint { animation-delay: 4.7s; }
+@keyframes ns-glint { 0% { transform: translateX(-300px); opacity: .85; } 18% { transform: translateX(300px); opacity: .85; } 18.01%, 100% { transform: translateX(300px); opacity: 0; } }
+html[data-theme="light"] .glint-wrap { display: none; }
+@media (prefers-reduced-motion: reduce) { .glint { animation: none; } }
