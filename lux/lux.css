@@ -370,3 +370,38 @@ html[data-theme="light"] .theme-switch { border-color: #8d9096 !important; backg
 html[data-theme="light"] .theme-switch .ts-knob { background: #17191c !important; }
 html[data-theme="light"] .lux-hero .mk .ghost { stroke: #24272b; }
 html[data-theme="light"] .lux-hero .mk .sweep { display: none; }
+
+/* ===== NS Platinum home effects (17 Dec 2026): chrome-edge Book button, liquid-metal hero background, scroll-in sections ===== */
+/* 1. Chrome-edge Book button: a slow platinum light runs around the border */
+@property --nsa { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes ns-orbit { to { --nsa: 360deg; } }
+.lux-hero .lux-btn.solid { position: relative; border-color: transparent; }
+.lux-hero .lux-btn.solid::before {
+  content: ""; position: absolute; inset: -2px; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--nsa), #5d636b 0deg, #8f97a1 40deg, #ffffff 62deg, #c2c8cf 80deg, #5d636b 120deg, #3a3e45 180deg, #5d636b 220deg, #8f97a1 260deg, #ffffff 282deg, #c2c8cf 300deg, #5d636b 340deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: ns-orbit 5s linear infinite;
+}
+.lux-hero .lux-btn.solid::after {
+  content: ""; position: absolute; inset: -10px; pointer-events: none; z-index: -1; opacity: .35; filter: blur(10px);
+  background: conic-gradient(from var(--nsa), transparent 40deg, #ffffff 62deg, transparent 90deg, transparent 220deg, #ffffff 282deg, transparent 310deg);
+  animation: ns-orbit 5s linear infinite;
+}
+
+/* 2. Liquid-metal background behind the logo */
+.lux-hero { position: relative; isolation: isolate; }
+#ns-metal { position: absolute; left: 50%; top: 0; width: 100vw; height: 100%; transform: translateX(-50%); z-index: -1; pointer-events: none; opacity: 0; transition: opacity 2.4s ease;
+  -webkit-mask: radial-gradient(ellipse 60% 55% at 50% 38%, #000 25%, transparent 100%); mask: radial-gradient(ellipse 60% 55% at 50% 38%, #000 25%, transparent 100%); }
+#ns-metal.on { opacity: .55; }
+html[data-theme="light"] #ns-metal { display: none; } /* the day look stays clean paper */
+
+/* 4. Scroll-in headings and sections */
+html.fx .ns-rv { opacity: 0; transform: translateY(18px); transition: opacity 1s ease, transform 1s cubic-bezier(.2,.7,.2,1); }
+html.fx .ns-rv.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lux-hero .lux-btn.solid::before, .lux-hero .lux-btn.solid::after { animation: none; }
+  html.fx .ns-rv { opacity: 1; transform: none; }
+}
+
