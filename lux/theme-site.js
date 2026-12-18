@@ -83,3 +83,22 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
 })();
+
+/* Selected boxes (18 Dec 2026): mark the chosen card, Destination box or chip with .is-picked, so the chrome
+   edge in lux.css shows in every browser (Safari can miss styles drawn from :has(input:checked)). */
+(function () {
+  var SEL = ".card, .dest, .chip";
+  function sync(root) {
+    [].forEach.call((root || document).querySelectorAll(SEL), function (box) {
+      var inp = box.querySelector("input[type=radio], input[type=checkbox]");
+      if (inp) box.classList.toggle("is-picked", inp.checked);
+    });
+  }
+  document.addEventListener("change", function (e) {
+    var t = e.target; if (!t || !t.matches || !t.matches("input[type=radio], input[type=checkbox]")) return;
+    sync(t.form || document);
+  }, true);
+  function start() { sync(); setTimeout(sync, 400); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  window.nsSyncPicked = sync;
+})();
