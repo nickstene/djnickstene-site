@@ -416,3 +416,18 @@ html.fx .ns-rv.in { opacity: 1; transform: none; }
 @keyframes ns-glint { 0% { transform: translateX(-300px); opacity: .85; } 18% { transform: translateX(300px); opacity: .85; } 18.01%, 100% { transform: translateX(300px); opacity: 0; } }
 html[data-theme="light"] .glint-wrap { display: none; }
 @media (prefers-reduced-motion: reduce) { .glint { animation: none; } }
+
+/* Selected boxes get the chrome edge (18 Dec 2026): the same slow platinum light as the home page's
+   Book your event button runs around any chosen card, Destination event box or chip, with a soft glow. */
+.card:has(input:checked), .dest:has(input:checked), .chip:has(input:checked) { position: relative; border-color: transparent !important; box-shadow: 0 0 18px rgba(233, 236, 239, .16), 0 0 2px rgba(233, 236, 239, .35); }
+.card:has(input:checked)::before, .dest:has(input:checked)::before, .chip:has(input:checked)::before {
+  content: ""; position: absolute; inset: -2px; padding: 2px; border-radius: 3px; pointer-events: none;
+  background: conic-gradient(from var(--nsa), #5d636b 0deg, #8f97a1 40deg, #ffffff 62deg, #c2c8cf 80deg, #5d636b 120deg, #3a3e45 180deg, #5d636b 220deg, #8f97a1 260deg, #ffffff 282deg, #c2c8cf 300deg, #5d636b 340deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: ns-orbit 5s linear infinite;
+}
+html[data-theme="light"] .card:has(input:checked), html[data-theme="light"] .dest:has(input:checked), html[data-theme="light"] .chip:has(input:checked) { box-shadow: 0 0 14px rgba(23, 25, 28, .14); }
+@media (prefers-reduced-motion: reduce) { .card:has(input:checked)::before, .dest:has(input:checked)::before, .chip:has(input:checked)::before { animation: none; } }
+html[data-theme="light"] body .chip:has(input:checked) { background: #17191c !important; color: #f6f5f2 !important; }
+html[data-theme="dark"] body .chip:has(input:checked) { background: #e9ecef !important; color: #07080a !important; }
