@@ -196,7 +196,7 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
 (function () {
   var KEY = "b874cb1e-8072-4084-a658-06982c3da762";       // Web3Forms (bookings@djnickstene.com)
   var VENMO = "nick-stene";
-  var TOPIC = "djns-lt2i2ry7nunlxf5p5ocm";                 // ntfy.sh alert channel (booth screen + phone + watch)
+  var RELAY = "https://script.google.com/macros/s/AKfycbw0SPD2eDsRlq-wVykts3CgHP1zs7aL6fCaTZSrJ9weSIhlChfM-QUtpOSZYrHdy01bog/exec";                               // Apps Script web app that forwards alerts to ntfy.sh
   var q = new URLSearchParams(location.search);
   var DEMO = q.get("demo") === "1" || window.REQUEST_PREVIEW === true;
   var EVENT = (q.get("event") || "").replace(/[-_]+/g, " ").trim().slice(0, 60);
@@ -276,10 +276,11 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
         if (d.name) lines.push("\uD83D\uDE4B " + d.name);
         if (EVENT) lines.push("\uD83D\uDCCD " + EVENT);
         if (d.link) lines.push("\uD83D\uDD17 " + d.link);
-        var r = await fetch("https://ntfy.sh/", {
+        // ntfy.sh stopped taking messages from web pages on 16 Dec 2026, so the alert goes through Nick's
+        // Google Apps Script relay (tools/request-relay.gs), which forwards it to the booth channel.
+        var r = await fetch(RELAY, {
           method: "POST",
           body: JSON.stringify({
-            topic: TOPIC,
             title: amt ? "$" + amt + " TIP PLEDGED \u00B7 Song request" : (d.shout ? "Request + shoutout" : "Song request"),
             message: lines.join("\n"),
             priority: amt ? 5 : 4,
@@ -287,7 +288,8 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
             click: d.link || undefined
           })
         });
-        if (!r.ok) throw new Error("alert failed");
+        var rj = r.ok ? await r.json().catch(function () { return {}; }) : {};
+        if (!rj.ok) throw new Error("alert failed");
         // 2) Email record for tipped requests (Web3Forms, free tier)
         if (amt) {
           fetch("https://api.web3forms.com/submit", {

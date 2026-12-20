@@ -343,8 +343,9 @@ button.go:hover { background:#fff; }
     keepAwake(); chime(false); $("startup").hidden = true;
   });
 
+  const RELAY = "https://script.google.com/macros/s/AKfycbw0SPD2eDsRlq-wVykts3CgHP1zs7aL6fCaTZSrJ9weSIhlChfM-QUtpOSZYrHdy01bog/exec"; // Apps Script relay (ntfy.sh no longer takes posts from web pages)
   $("testBtn").addEventListener("click", () => {
-    fetch("https://ntfy.sh/", { method: "POST", body: JSON.stringify({ topic: TOPIC, title: "$10 TIP PLEDGED · Song request",
+    fetch(RELAY, { method: "POST", body: JSON.stringify({ title: "$10 TIP PLEDGED · Song request",
       message: "\u{1F3B5} September by Earth, Wind & Fire\n\u{1F4E3} Happy birthday Maria!\n\u{1F64B} Test guest", priority: 5, tags: ["moneybag", "tip10", "test"] }) });
   });
 
