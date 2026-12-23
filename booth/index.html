@@ -309,8 +309,10 @@ button.go:hover { background:#fff; }
     });
   }
 
+  const seen = new Set();
   function handle(m) {
-    if (m.event !== "message" || items.has(m.id)) return;
+    if (m.event !== "message" || seen.has(m.id) || seen.has(m.sequence_id || m.id)) return;   // each alert counts once, even after a reconnect or a resend
+    seen.add(m.id); if (m.sequence_id) seen.add(m.sequence_id);
     if ((m.tags || []).includes("booking")) return;   // NEW BOOKING alerts share this channel; they're for the phone, not the booth
     const isNew = m.time >= opened - 5;
     const x = parse(m);
