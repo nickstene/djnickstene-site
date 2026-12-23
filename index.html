@@ -23,7 +23,7 @@
 <link rel="preload" href="/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/theme.css?v=6">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Jost:wght@300;400;500&family=Bodoni+Moda&display=swap">
-<link rel="stylesheet" href="/lux/lux.css?v=17">
+<link rel="stylesheet" href="/lux/lux.css?v=18">
 <script>/* NS intro: plays on every load (refresh included); decided before anything paints. Reduced-motion visitors see the finished logo. */try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("ns-intro")}catch(e){}</script>
 <script src="/lux/intro.js?v=5" defer></script>
 <script src="/lux/home-fx.js?v=2" defer></script>
@@ -315,6 +315,8 @@ document.querySelectorAll(".dj-years").forEach(function(e){e.textContent=new Dat
   var cards = box.querySelectorAll(".quote"), num = document.getElementById("qNum");
   function idx(){ return Math.round(box.scrollLeft / box.clientWidth); }
   function fit(){ var c = cards[idx()]; if (c) box.style.height = c.offsetHeight + "px"; }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);   // the card grows once the site fonts load: measure again
+  if (window.ResizeObserver) cards.forEach(function (c) { new ResizeObserver(fit).observe(c); });
   window.addEventListener("resize", fit);
   box.querySelectorAll(".more").forEach(function(b){ b.addEventListener("click", function(){ setTimeout(fit, 0); }); });
   function upd(){ var i = idx(); fit(); num.textContent = (i+1) + " / " + cards.length; }

@@ -62,8 +62,37 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
 </style>
 <link rel="stylesheet" href="/theme.css?v=6">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Jost:wght@300;400;500&family=Bodoni+Moda&display=swap">
-<link rel="stylesheet" href="/lux/lux.css?v=17">
+<link rel="stylesheet" href="/lux/lux.css?v=18">
 <script src="/lux/theme-site.js?v=4"></script>
+<style>
+/* Request page layout, on top of the shared platinum edge in lux.css */
+.how { padding: 24px 22px; margin: 0 0 34px; }
+.how h2 { font-size: 12px; letter-spacing: .3em; padding-left: .3em; text-align: center; margin: 0 0 20px; }
+.how ol { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 15px; }
+.how li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: center; font-size: 17px; line-height: 1.4; }
+.how li::before { content: counter(s); width: 34px; height: 34px; border: 1px solid #6d7177; border-radius: 2px; display: grid; place-items: center; font-family: "Michroma", sans-serif; font-size: 12px; }
+.how p { margin: 20px 0 0; padding-top: 18px; border-top: 1px solid var(--line); text-align: center; font-size: 16px; text-wrap: balance; }
+.field { margin-bottom: 22px; }
+.req input, .req textarea { min-height: 54px; }
+.linkhint { font-size: 14.5px; }
+.or { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 10.5px; margin: 4px 0 20px; }
+.or::before, .or::after { opacity: 1; }
+.chips, .amts { gap: 10px; }
+.req .chip { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 14px; min-height: 72px; padding: 0 2px; }
+.req .chip small { font-family: "Jost", sans-serif; font-weight: 300; font-size: 13px; letter-spacing: 0; margin-top: 6px; white-space: nowrap; }
+.req .amts .chip { min-height: 54px; font-size: 12px; }
+.custom-amt { margin-top: 20px; }
+.custom-amt .label-sm { font-family: "Michroma", sans-serif; font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; text-align: center; margin-bottom: 12px; }
+.hint { font-size: 15.5px; margin-top: 22px; text-wrap: balance; }
+.label { text-wrap: balance; }
+#sendBtn, #venmoBtn { justify-content: center; text-align: center; min-height: 60px; }
+#sendBtn > svg, #venmoBtn > svg { display: none; }
+#sendBtn > span, #venmoBtn > span { font-size: 12px; letter-spacing: .2em; padding-left: .2em; }
+.done h2 { font-size: 13px; }
+.done .song { font-weight: 400; font-size: 26px; margin: 12px 0; text-wrap: balance; }
+.done .sub { font-size: 17px; text-wrap: balance; }
+@media (max-width: 374px) { .chips { gap: 7px; } .req .chip { font-size: 12.5px; } .req .chip small { font-size: 12px; } }
+</style>
 </head>
 <body>
 <main class="wrap">
@@ -77,6 +106,16 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
   </header>
 
   <p class="demo" id="demoNote" hidden>Preview mode: nothing is sent.</p>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+    <ol>
+      <li>Fill out your song request.</li>
+      <li>Submit your tip.</li>
+      <li>Hang tight while your tip goes through and Nick gets notified.</li>
+    </ol>
+    <p>Songs requested with a tip get played sooner.</p>
+  </section>
 
   <!-- Step 1: the request -->
   <form class="req" id="reqForm" novalidate>
@@ -92,24 +131,24 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
     </div>
     <p class="or"><span>or</span></p>
     <div class="field">
-      <label for="link">Link to the exact version <small>(optional)</small></label>
-      <input id="link" name="link" type="url" inputmode="url" autocomplete="off" maxlength="300" placeholder="Paste an Apple Music, Spotify or YouTube link">
+      <label for="link">Link to the exact version <span class="opt">Optional</span></label>
+      <input id="link" name="link" type="url" inputmode="url" autocomplete="off" maxlength="300" placeholder="Apple Music, Spotify or YouTube">
       <p class="linkhint">In the app, tap <strong>Share</strong> › <strong>Copy Link</strong>, then paste it here. <span id="linkOk"></span></p>
     </div>
     <div class="field">
-      <label for="shout">Shoutout or dedication <small>(optional)</small></label>
+      <label for="shout">Shoutout or dedication <span class="opt">Optional</span></label>
       <textarea id="shout" name="shout" maxlength="280" placeholder="“For Maria’s birthday!”"></textarea>
     </div>
     <div class="field">
-      <label for="name">Your name <small>(optional)</small></label>
+      <label for="name">Your name <span class="opt">Optional</span></label>
       <input id="name" name="name" autocomplete="given-name" placeholder="So Nick knows who asked" maxlength="60">
     </div>
 
     <div class="trap" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
 
-    <p class="label" style="margin-top:22px">Move it up the list</p>
+    <p class="label" style="margin-top:22px">Tip your DJ</p>
     <div class="chips" role="group" aria-label="Tip amount">
-      <button type="button" class="chip" data-amt="0" aria-pressed="false">$0<small>when it fits</small></button>
+      <button type="button" class="chip" data-amt="0" aria-pressed="false">No tip<small>when it fits</small></button>
       <button type="button" class="chip" data-amt="5" aria-pressed="false">$5<small>moves it up</small></button>
       <button type="button" class="chip" data-amt="10" aria-pressed="false">$10<small>top of the list</small></button>
       <button type="button" class="chip" data-amt="25" data-custom="1" aria-pressed="false">$25+<small>next up</small></button>
@@ -132,7 +171,7 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
         <button type="button" class="chip pay" data-pay="zelle" aria-pressed="false">Zelle</button>
       </div>
     </div>
-    <p class="hint">Free requests play when they fit the flow of the night. Tipped requests jump the list, and $25+ plays next. If a song doesn’t fit the room, your tip comes back.</p>
+    <p class="hint">Every request is welcome. If your song doesn’t fit the room, your tip comes back.</p>
 
     <div style="margin-top:22px">
       <button class="btn primary" id="sendBtn" type="submit">
@@ -230,8 +269,7 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
   function setSendText() {
     $("payWrap").hidden = !amt;
     $("sendText").textContent = !amt ? "Send request"
-      : pay === "venmo" ? "Send + pay $" + amt + " on Venmo"
-      : "Send, then pay $" + amt + " by Zelle";
+      : "Tip $" + amt + " with " + (pay === "venmo" ? "Venmo" : "Zelle");
   }
   var pays = document.querySelectorAll(".chip.pay");
   pays.forEach(function (b) {
@@ -312,13 +350,13 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
   });
 
   function showDone(d) {
-    $("reqForm").hidden = true; $("done").hidden = false;
+    $("how").hidden = $("reqForm").hidden = true; $("done").hidden = false;
     $("doneSong").textContent = d.song ? "“" + d.song + "”" + (d.artist ? " · " + d.artist : "") + (d.link ? " (" + musicApp(d.link) + " link sent)" : "") : "Your " + musicApp(d.link) + " link";
     $("zellePanel").open = false;
     if (amt) {
-      $("doneH").textContent = "Almost done: pay your $" + amt + " tip";
-      $("doneSub").textContent = pay === "venmo" ? "Opening Venmo with your $" + amt + " tip filled in. Didn’t open? Tap the button below."
-        : "Send $" + amt + " by Zelle (below) to move your song up the list.";
+      $("doneH").textContent = "Great choice";
+      $("doneSub").textContent = pay === "venmo" ? "Venmo is opening with your $" + amt + " tip filled in. You can also tap the button below."
+        : "Here’s where to send your $" + amt + " tip with Zelle.";
       if (pay === "zelle") $("zellePanel").open = true;
       var note = "Song request: " + songLine(d) + (d.name ? " (from " + d.name + ")" : "");
       $("venmoBtn").href = "https://venmo.com/" + VENMO + "?txn=pay&amount=" + amt + "&note=" + encodeURIComponent(note);
@@ -335,7 +373,7 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
 
   $("another").addEventListener("click", function (e) {
     e.preventDefault(); $("reqForm").reset(); amts[0].click(); pays[0].click(); chips.forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); amt = 0; $("customWrap").hidden = true; setSendText();
-    $("done").hidden = true; $("reqForm").hidden = false; started = Date.now(); $("song").focus();
+    $("done").hidden = true; $("how").hidden = $("reqForm").hidden = false; started = Date.now(); $("song").focus();
   });
 
   // Copy button (same as /tip)

@@ -454,3 +454,62 @@ html[data-theme="light"] .join-field input { background: #ffffff; border-color: 
 html[data-theme="light"] .join-field input:focus { border-color: #17191c; box-shadow: 0 0 0 1px #17191c; }
 html[data-theme="light"] .join-msg.err { color: #a33; }
 @media (prefers-reduced-motion: reduce) { .join-btn::before { animation: none; } }
+
+
+/* ===== Platinum edge, site-wide (23 Dec 2026) =====
+   One rule for every page, so nothing falls back to a flat grey outline:
+   - running light: the main button on a page, and whatever the visitor has chosen
+   - brushed edge (still): every other box, panel and button
+   - dashed boxes stay dashed: they mean something (cash, Coco Maya nights)
+   A new page gets this by using the shared class names below. */
+html[data-theme="dark"] { --fill: #0d0e11; --fill-hover: #17191d; --pick: #e9ecef; --pick-ink: #07080a; --pick-soft: #3d4148;
+  --brushed: linear-gradient(115deg, #4a4f57 0%, #8f97a1 18%, #eef0f3 30%, #7b828c 44%, #3a3e45 62%, #a9b0b9 82%, #5d636b 100%); }
+html[data-theme="light"] { --fill: #ffffff; --fill-hover: #f0eeea; --pick: #17191c; --pick-ink: #f6f5f2; --pick-soft: #c9c6bf;
+  --brushed: linear-gradient(115deg, #b9bcc0 0%, #7d828a 20%, #2b2e33 34%, #9a9ea5 50%, #cfd0d2 66%, #6d7177 86%, #b9bcc0 100%); }
+.wrap, .cta { isolation: isolate; }
+
+html[data-theme] body :is(.btn:not(.primary), .lux-btn:not(.solid), details.panel, .panel, .copy, .card, .dest, .chip, .review, .quote, .next, .cta, .cal, .avail, .howto, .how, .moment, .key:not(.cal *), .steps button, .use, .skip, .pager button, .cal-nav, .avail-nav) {
+  border: 1px solid transparent !important; border-radius: 2px !important; box-shadow: none !important;
+  background: linear-gradient(var(--fill), var(--fill)) padding-box, var(--brushed) border-box !important; }
+@media (hover: hover) {
+  html[data-theme] body :is(.btn:not(.primary), .lux-btn:not(.solid), .copy, .card, .dest, .chip, .steps button, .use, .skip, .pager button, .cal-nav, .avail-nav):hover:not(:disabled, .is-picked, .on, .picked, [aria-pressed="true"], :has(input:checked)) { --fill: var(--fill-hover); color: var(--ink) !important; } }
+
+/* chosen: solid platinum (graphite by day) with the running light */
+html[data-theme] body :is(.card.is-picked, .dest.is-picked, .chip.is-picked, .card:has(input:checked), .dest:has(input:checked), .chip:has(input:checked), .chip[aria-pressed="true"], .steps button.on, .use.picked) {
+  --fill: var(--pick) !important; color: var(--pick-ink) !important; position: relative; box-shadow: 0 0 18px rgba(233, 236, 239, .16) !important; }
+html[data-theme="light"] body :is(.card.is-picked, .dest.is-picked, .chip.is-picked, .chip[aria-pressed="true"], .steps button.on, .use.picked) { box-shadow: 0 0 14px rgba(23, 25, 28, .14) !important; }
+html[data-theme] body .chip[aria-pressed="true"] small { color: var(--pick-soft) !important; }
+
+/* running light: main buttons and chosen buttons */
+:is(.btn.primary, .go:not(#sample), .cta a, .chip[aria-pressed="true"]) { position: relative; }
+html[data-theme] body :is(.btn.primary, .go:not(#sample), .cta a) { border: 1px solid transparent !important; }
+:is(.btn.primary, .go:not(#sample), .cta a, .chip[aria-pressed="true"])::before {
+  content: ""; position: absolute; inset: -2px; padding: 2px; border-radius: 3px; pointer-events: none;
+  background: conic-gradient(from var(--nsa), #5d636b 0deg, #8f97a1 40deg, #ffffff 62deg, #c2c8cf 80deg, #5d636b 120deg, #3a3e45 180deg, #5d636b 220deg, #8f97a1 260deg, #ffffff 282deg, #c2c8cf 300deg, #5d636b 340deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: ns-orbit 5s linear infinite; }
+:is(.btn.primary, .go:not(#sample), .cta a)::after {
+  content: ""; position: absolute; inset: -10px; pointer-events: none; z-index: -1; opacity: .35; filter: blur(10px);
+  background: conic-gradient(from var(--nsa), transparent 40deg, #ffffff 62deg, transparent 90deg, transparent 220deg, #ffffff 282deg, transparent 310deg);
+  animation: ns-orbit 5s linear infinite; }
+html[data-theme="light"] :is(.btn.primary, .go, .cta a)::after { display: none; }
+@media (prefers-reduced-motion: reduce) { :is(.btn.primary, .go, .cta a, .chip)::before, :is(.btn.primary, .go, .cta a)::after { animation: none !important; } }
+
+/* fields light up platinum when you're in them */
+html[data-theme="dark"] body :is(input, select, textarea):focus { box-shadow: 0 0 0 1px #c3cad2, 0 0 18px rgba(233, 236, 239, .12); }
+html[data-theme="light"] body :is(input, select, textarea):focus { box-shadow: 0 0 0 1px #17191c; }
+
+/* Plan: Next and Back in the same lettering as every other button */
+html[data-theme] body .nav .btn { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+html[data-theme] body .chip:not([data-amt]):not([data-v]):not([data-pay]) { font-weight: 400; }
+html[data-theme] body header.h p { padding: 0 12px; text-wrap: balance; }
+html[data-theme] body .dest:not(.is-picked):not(:has(input:checked)) b { color: var(--ink) !important; }
+/* "Optional" reads at a glance: bright, outlined, on the right of its label */
+html[data-theme] body label:has(> .opt) { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html[data-theme] body .opt { flex: none; font-family: "Jost", sans-serif; font-weight: 500 !important; font-size: 13px; line-height: 1; letter-spacing: .06em !important; text-transform: none; color: var(--ink) !important; border: 1px solid #8d9299; border-radius: 2px; padding: 6px 9px; }
+html[data-theme] body .fl span, html[data-theme] body .lab span { font-size: 14px; color: var(--ink) !important; }
+/* Plan: listen links, ratings and moment titles join the same system */
+html[data-theme] body .sugs a.ls, html[data-theme] body .tri { border: 1px solid transparent !important; border-radius: 2px !important; color: var(--ink) !important; background: linear-gradient(var(--fill), var(--fill)) padding-box, var(--brushed) border-box !important; }
+html[data-theme] body section.step .sub { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 11px; letter-spacing: .24em; }
+html[data-theme] body .moment .top b, html[data-theme] body .key > b { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 13px; letter-spacing: .1em; }
