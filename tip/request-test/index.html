@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request a song · DJ Nick Stene</title>
+<meta name="description" content="Request a song from DJ Nick Stene, add a shoutout, and tip to move it up the list.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="/style.css?v=3">
+<style>
+.req label { display: block; font-weight: 600; font-size: 14px; margin: 0 0 6px; }
+.req label small { font-weight: 500; color: var(--muted); }
+.req input, .req textarea {
+  width: 100%; font: inherit; font-size: 17px; padding: 14px 16px;
+  border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--ink);
+}
+.req textarea { min-height: 84px; resize: vertical; }
+.req input:focus, .req textarea:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+.field { margin-bottom: 16px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 420px) { .two { grid-template-columns: 1fr; } }
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.chip {
+  min-height: 56px; border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff;
+  font: inherit; font-weight: 600; font-size: 17px; cursor: pointer; color: var(--ink);
+}
+.chip small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: .04em; }
+.chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.chip[aria-pressed="true"] small { color: #d9d9d9; }
+.custom-amt { margin-top: 12px; }
+.custom-amt .label-sm { display: block; font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.amts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.amts .chip { min-height: 48px; font-size: 16px; }
+.amt-box { margin-top: 10px; }
+.amt-box input::-webkit-outer-spin-button, .amt-box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.amt-box input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+html[data-theme="dark"] .amt-box input { background: transparent !important; box-shadow: none !important; }
+.chips .chip[data-custom] { border-color: #3d8bfd; box-shadow: inset 0 0 0 1px #3d8bfd; }
+html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border-color: #5b9dff; box-shadow: inset 0 0 0 1px #5b9dff; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .chips .chip[data-custom][aria-pressed="false"] { border-color: #5b9dff; box-shadow: inset 0 0 0 1px #5b9dff; } }
+.amt-box { display: flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--paper, #fff); }
+.amt-box span { font-weight: 700; font-size: 20px; }
+.amt-box input { border: 0 !important; outline: none !important; background: transparent; font: inherit; font-size: 20px; font-weight: 700; width: 100%; min-height: 52px; color: var(--ink); padding: 0 !important; }
+.chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.or { display:flex; align-items:center; gap:14px; margin: 2px 0 14px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; }
+.or::before, .or::after { content:""; flex:1; height:1px; background: var(--line); opacity:.25; }
+.linkhint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.linkhint #linkOk { color: #2e7d4f; font-weight: 600; }
+.hint { font-size: 14px; color: var(--muted); margin: 8px 0 0; text-align: center; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.err { color: #a33; font-size: 14px; margin: 10px 0 0; text-align: center; min-height: 1em; }
+.event { display: inline-block; margin-top: 14px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+.demo { background: var(--soft); border-radius: 10px; padding: 10px 14px; font-size: 13px; text-align: center; margin: 0 0 18px; }
+.done { text-align: center; }
+.done h2 { font-size: 14px; letter-spacing: .3em; text-transform: uppercase; margin: 0 0 6px; }
+.done .song { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+.done .sub { color: var(--muted); margin: 0 0 24px; font-size: 15px; }
+[hidden] { display: none !important; }
+</style>
+<link rel="stylesheet" href="/theme.css?v=6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Jost:wght@300;400;500&family=Bodoni+Moda&display=swap">
+<link rel="stylesheet" href="/lux/lux.css?v=21">
+<script src="/lux/theme-site.js?v=4"></script>
+<style>
+/* Request page layout, on top of the shared platinum edge in lux.css */
+.how { padding: 24px 22px; margin: 0 0 34px; }
+.how h2 { font-size: 12px; letter-spacing: .3em; padding-left: .3em; text-align: center; margin: 0 0 20px; }
+.how ol { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 15px; }
+.how li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: center; font-size: 17px; line-height: 1.4; }
+.how li::before { content: counter(s); width: 34px; height: 34px; border: 1px solid #6d7177; border-radius: 2px; display: grid; place-items: center; font-family: "Michroma", sans-serif; font-size: 12px; }
+.how p { margin: 20px 0 0; padding-top: 18px; border-top: 1px solid var(--line); text-align: center; font-size: 16px; text-wrap: balance; }
+.field { margin-bottom: 22px; }
+.req input, .req textarea { min-height: 54px; }
+.linkhint { font-size: 14.5px; }
+.or { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 10.5px; margin: 4px 0 20px; }
+.or::before, .or::after { opacity: 1; }
+.chips, .amts { gap: 10px; }
+.req .chip { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 14px; min-height: 72px; padding: 0 2px; }
+.req .chip small { font-family: "Jost", sans-serif; font-weight: 300; font-size: 13px; letter-spacing: 0; margin-top: 6px; white-space: nowrap; }
+.req .amts .chip { min-height: 54px; font-size: 12px; }
+.custom-amt { margin-top: 20px; }
+.custom-amt .label-sm { font-family: "Michroma", sans-serif; font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; text-align: center; margin-bottom: 12px; }
+.hint { font-size: 15.5px; margin-top: 22px; text-wrap: balance; }
+.label { text-wrap: balance; }
+#sendBtn, #venmoBtn { justify-content: center; text-align: center; min-height: 60px; }
+#sendBtn > svg, #venmoBtn > svg { display: none; }
+#sendBtn > span, #venmoBtn > span { font-size: 12px; letter-spacing: .2em; padding-left: .2em; }
+.done h2 { font-size: 13px; }
+.done .song { font-weight: 400; font-size: 26px; margin: 12px 0; text-wrap: balance; }
+.done .sub { font-size: 17px; text-wrap: balance; }
+#tipBox { gap: 18px; }
+.wait { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 0; color: var(--muted); font-size: 16px; }
+.wait i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .wait i { animation: none; } }
+.sim { min-height: 48px; border: 1px dashed currentColor; border-radius: 2px; background: none; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+@media (max-width: 374px) { .chips { gap: 7px; } .req .chip { font-size: 12.5px; } .req .chip small { font-size: 12px; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p style="margin:48px auto 0;padding:10px 16px;border:1px dashed currentColor;border-radius:2px;text-align:center;font-size:15px">Test page. Payments here are real.</p>
+  <header class="tiphead">
+    <svg class="tipmark" viewBox="-170 -170 340 340" aria-hidden="true" focusable="false"><defs><linearGradient id="nstpg" gradientUnits="userSpaceOnUse" x1="-160" y1="-170" x2="150" y2="170"><stop offset="0" stop-color="#959ca6"></stop><stop offset=".18" stop-color="#e9edf1"></stop><stop offset=".27" stop-color="#ffffff"></stop><stop offset=".36" stop-color="#b9c0c8"></stop><stop offset=".47" stop-color="#9aa2ac"></stop><stop offset=".6" stop-color="#d9dee4"></stop><stop offset=".7" stop-color="#ffffff"></stop><stop offset=".82" stop-color="#c2c8cf"></stop><stop offset="1" stop-color="#8f97a1"></stop></linearGradient><filter id="nstpf" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"></feGaussianBlur><feSpecularLighting in="b" surfaceScale="2.2" specularConstant="0.55" specularExponent="28" lighting-color="#ffffff" result="s"><feDistantLight azimuth="235" elevation="42"></feDistantLight></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="si"></feComposite><feDiffuseLighting in="b" surfaceScale="2.2" diffuseConstant="1" lighting-color="#ffffff" result="df"><feDistantLight azimuth="235" elevation="55"></feDistantLight></feDiffuseLighting><feComposite in="SourceGraphic" in2="df" operator="arithmetic" k1="0.18" k2="0.82" k3="0" k4="0" result="shade"></feComposite><feComposite in="shade" in2="si" operator="arithmetic" k1="0" k2="1" k3="0.28" k4="0" result="lit"></feComposite><feComposite in="lit" in2="SourceAlpha" operator="in" result="litin"></feComposite><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="sb"></feGaussianBlur><feOffset dy="4" in="sb" result="so"></feOffset><feFlood flood-color="#000" flood-opacity="0.45"></feFlood><feComposite in2="so" operator="in" result="sh"></feComposite><feMerge><feMergeNode in="sh"></feMergeNode><feMergeNode in="litin"></feMergeNode></feMerge></filter></defs><path d="M -120.006 -150.000 L -150.000 -150.000 L -150.000 150.000 L -128.000 150.000 L -128.000 -125.556 L -110.205 -105.785 Q -105.346 -116.444 -97.826 -125.356 L -120.006 -150.000 Z M 74.426 -112.426 Q 92.000 -94.853 92.000 -70.000 L 112.000 -70.000 Q 112.000 -85.259 106.383 -99.448 Q 100.284 -114.853 88.569 -126.569 Q 76.853 -138.284 61.448 -144.383 Q 47.260 -150.000 32.000 -150.000 L -32.000 -150.000 Q -47.260 -150.000 -61.448 -144.383 Q -76.853 -138.284 -88.569 -126.569 Q -100.284 -114.853 -106.383 -99.448 Q -112.000 -85.259 -112.000 -70.000 Q -112.000 -54.741 -106.383 -40.552 Q -100.284 -25.147 -88.569 -13.431 Q -76.853 -1.716 -61.448 4.383 Q -47.259 10.000 -32.000 10.000 L -11.997 10.000 L -29.997 -10.000 L -32.000 -10.000 Q -56.853 -10.000 -74.426 -27.574 Q -92.000 -45.147 -92.000 -70.000 Q -92.000 -94.853 -74.426 -112.426 Q -56.853 -130.000 -32.000 -130.000 L 32.000 -130.000 Q 56.853 -130.000 74.426 -112.426 Z M 150.000 -150.000 L 128.000 -150.000 L 128.000 125.556 L 110.205 105.785 Q 105.346 116.444 97.826 125.356 L 120.006 150.000 L 150.000 150.000 L 150.000 -150.000 Z M -85.430 -78.257 Q -83.628 -90.933 -76.130 -101.250 L 85.430 78.257 Q 83.628 90.933 76.130 101.250 L -85.430 -78.257 Z M 32.000 10.000 L 29.997 10.000 L 11.997 -10.000 L 32.000 -10.000 Q 47.259 -10.000 61.448 -4.383 Q 76.853 1.716 88.569 13.431 Q 100.284 25.147 106.383 40.552 Q 112.000 54.741 112.000 70.000 Q 112.000 85.259 106.383 99.448 Q 100.284 114.853 88.569 126.569 Q 76.853 138.284 61.448 144.383 Q 47.260 150.000 32.000 150.000 L -32.000 150.000 Q -47.260 150.000 -61.448 144.383 Q -76.853 138.284 -88.569 126.569 Q -100.284 114.853 -106.383 99.448 Q -112.000 85.259 -112.000 70.000 L -92.000 70.000 Q -92.000 94.853 -74.426 112.426 Q -56.853 130.000 -32.000 130.000 L 32.000 130.000 Q 56.853 130.000 74.426 112.426 Q 92.000 94.853 92.000 70.000 Q 92.000 45.147 74.426 27.574 Q 56.853 10.000 32.000 10.000 Z" fill="url(#nstpg)" filter="url(#nstpf)"></path></svg>
+    <h1 style="margin:0;font-weight:inherit">
+      <span class="feeling caps">Request</span>
+      <span class="tipsy script">a song</span>
+    </h1>
+    <span class="event" id="eventTag" hidden></span>
+  </header>
+
+  <p class="demo" id="demoNote" hidden>Preview mode: nothing is sent.</p>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+    <ol>
+      <li>Fill out your song request.</li>
+      <li>Submit your tip.</li>
+      <li>Hang tight while your tip goes through and Nick gets notified.</li>
+    </ol>
+    <p>Songs requested with a tip get played sooner.</p>
+  </section>
+
+  <!-- Step 1: the request -->
+  <form class="req" id="reqForm" novalidate>
+    <div class="two">
+      <div class="field">
+        <label for="song">Song</label>
+        <input id="song" name="song" autocomplete="off" placeholder="Song title" maxlength="120">
+      </div>
+      <div class="field">
+        <label for="artist">Artist</label>
+        <input id="artist" name="artist" autocomplete="off" placeholder="Who sings it" maxlength="120">
+      </div>
+    </div>
+    <p class="or"><span>or</span></p>
+    <div class="field">
+      <label for="link">Link to the exact version <span class="opt">Optional</span></label>
+      <input id="link" name="link" type="url" inputmode="url" autocomplete="off" maxlength="300" placeholder="Apple Music, Spotify or YouTube">
+      <p class="linkhint">In the app, tap <strong>Share</strong> › <strong>Copy Link</strong>, then paste it here. <span id="linkOk"></span></p>
+    </div>
+    <div class="field">
+      <label for="shout">Shoutout or dedication <span class="opt">Optional</span></label>
+      <textarea id="shout" name="shout" maxlength="280" placeholder="“For Maria’s birthday!”"></textarea>
+    </div>
+    <div class="field">
+      <label for="name">Your name <span class="opt">Optional</span></label>
+      <input id="name" name="name" autocomplete="given-name" placeholder="So Nick knows who asked" maxlength="60">
+    </div>
+
+    <div class="trap" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <p class="label" style="margin-top:22px">Tip your DJ</p>
+    <div class="chips" role="group" aria-label="Tip amount">
+      <button type="button" class="chip" data-amt="0" aria-pressed="false">No tip<small>when it fits</small></button>
+      <button type="button" class="chip" data-amt="5" aria-pressed="false">$5<small>moves it up</small></button>
+      <button type="button" class="chip" data-amt="10" aria-pressed="false">$10<small>top of the list</small></button>
+      <button type="button" class="chip" data-amt="25" data-custom="1" aria-pressed="false">$25+<small>next up</small></button>
+    </div>
+    <div class="custom-amt" id="customWrap" hidden>
+      <p class="label-sm" id="amtsLabel">Make it more</p>
+      <div class="amts" role="group" aria-labelledby="amtsLabel">
+        <button type="button" class="chip" data-v="25" aria-pressed="true">$25</button>
+        <button type="button" class="chip" data-v="50" aria-pressed="false">$50</button>
+        <button type="button" class="chip" data-v="100" aria-pressed="false">$100</button>
+        <button type="button" class="chip" data-v="200" aria-pressed="false">$200</button>
+        <button type="button" class="chip" data-v="other" aria-pressed="false">Other</button>
+      </div>
+      <div class="amt-box" id="otherBox" hidden><span>$</span><input id="customAmt" type="number" inputmode="numeric" min="25" max="5000" step="1" placeholder="Any amount from $25" aria-label="Your tip amount"></div>
+    </div>
+    <div class="custom-amt" id="payWrap" hidden>
+      <p class="label-sm" id="payLabel">Pay with</p>
+      <div class="amts" role="group" aria-labelledby="payLabel" style="grid-template-columns:repeat(3,1fr)">
+        <button type="button" class="chip pay" data-pay="venmo" aria-pressed="true">Venmo</button>
+        <button type="button" class="chip pay" data-pay="zelle" aria-pressed="false">Zelle</button>
+        <button type="button" class="chip pay" data-pay="paypal" aria-pressed="false">PayPal</button>
+      </div>
+    </div>
+    <p class="hint">Every request is welcome. If your song doesn’t fit the room, your tip comes back.</p>
+
+    <div style="margin-top:22px">
+      <button class="btn primary" id="sendBtn" type="submit">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+        <span id="sendText">Send request</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <p class="err" id="err" role="alert"></p>
+    </div>
+  </form>
+
+  <!-- Step 2: tip, then thank you -->
+  <section class="done" id="done" hidden aria-live="polite">
+    <h2 id="doneH"></h2>
+    <p class="song" id="doneSong"></p>
+    <p class="sub" id="doneSub"></p>
+    <div class="stack" id="tipBox" hidden>
+      <a class="btn primary" id="venmoBtn" href="#"><span id="venmoText"></span></a>
+      <div class="panel" id="zelleBox" style="padding:20px" hidden>
+        <p style="margin:0 0 12px">In your bank’s app, open Zelle and send exactly:</p>
+        <div class="copyline"><code id="zAmt"></code><button class="copy" type="button" data-copy="zAmt">Copy</button></div>
+        <p style="margin:14px 0 12px">to</p>
+        <div class="copyline"><code id="zelle">nickstene@gmail.com</code><button class="copy" type="button" data-copy="zelle">Copy</button></div>
+        <p class="note">You’ll see the name Nicholas Stene before you send.<span id="cents"></span></p>
+      </div>
+      <p class="wait" id="wait"><i></i><span id="waitText">Hang tight while your tip comes through</span></p>
+      <p style="margin:0"><a href="#" id="noTip">Send my song without a tip</a></p>
+      <button class="sim" id="sim" type="button" hidden>Preview only: tap to see the tip arrive</button>
+    </div>
+    <p style="margin-top:26px"><a href="#" id="another">Request another song</a></p>
+  </section>
+
+  <p class="label">Feeling tipsy and just want to tip?</p>
+  <div class="stack"><a class="btn" href="/tip/?only=tip"><svg class="brand-icon" viewBox="1 1 22 22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7.4" opacity=".55"/><path d="M12 7.6v8.8M14.2 9.5h-3a1.5 1.5 0 0 0 0 3h1.6a1.5 1.5 0 0 1 0 3H9.8"/></svg><span>Tip jar<small>Venmo, Zelle, Tap to Cash</small></span></a></div>
+</main>
+
+<footer class="lux-foot"><svg class="mark" viewBox="-170 -170 340 340" aria-hidden="true" focusable="false"><defs><linearGradient id="nsftg" gradientUnits="userSpaceOnUse" x1="-160" y1="-170" x2="150" y2="170"><stop offset="0" stop-color="#959ca6"></stop><stop offset=".18" stop-color="#e9edf1"></stop><stop offset=".27" stop-color="#ffffff"></stop><stop offset=".36" stop-color="#b9c0c8"></stop><stop offset=".47" stop-color="#9aa2ac"></stop><stop offset=".6" stop-color="#d9dee4"></stop><stop offset=".7" stop-color="#ffffff"></stop><stop offset=".82" stop-color="#c2c8cf"></stop><stop offset="1" stop-color="#8f97a1"></stop></linearGradient><filter id="nsftf" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"></feGaussianBlur><feSpecularLighting in="b" surfaceScale="2.2" specularConstant="0.55" specularExponent="28" lighting-color="#ffffff" result="s"><feDistantLight azimuth="235" elevation="42"></feDistantLight></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="si"></feComposite><feDiffuseLighting in="b" surfaceScale="2.2" diffuseConstant="1" lighting-color="#ffffff" result="df"><feDistantLight azimuth="235" elevation="55"></feDistantLight></feDiffuseLighting><feComposite in="SourceGraphic" in2="df" operator="arithmetic" k1="0.18" k2="0.82" k3="0" k4="0" result="shade"></feComposite><feComposite in="shade" in2="si" operator="arithmetic" k1="0" k2="1" k3="0.28" k4="0" result="lit"></feComposite><feComposite in="lit" in2="SourceAlpha" operator="in" result="litin"></feComposite><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="sb"></feGaussianBlur><feOffset dy="4" in="sb" result="so"></feOffset><feFlood flood-color="#000" flood-opacity="0.45"></feFlood><feComposite in2="so" operator="in" result="sh"></feComposite><feMerge><feMergeNode in="sh"></feMergeNode><feMergeNode in="litin"></feMergeNode></feMerge></filter></defs><path d="M -120.006 -150.000 L -150.000 -150.000 L -150.000 150.000 L -128.000 150.000 L -128.000 -125.556 L -110.205 -105.785 Q -105.346 -116.444 -97.826 -125.356 L -120.006 -150.000 Z M 74.426 -112.426 Q 92.000 -94.853 92.000 -70.000 L 112.000 -70.000 Q 112.000 -85.259 106.383 -99.448 Q 100.284 -114.853 88.569 -126.569 Q 76.853 -138.284 61.448 -144.383 Q 47.260 -150.000 32.000 -150.000 L -32.000 -150.000 Q -47.260 -150.000 -61.448 -144.383 Q -76.853 -138.284 -88.569 -126.569 Q -100.284 -114.853 -106.383 -99.448 Q -112.000 -85.259 -112.000 -70.000 Q -112.000 -54.741 -106.383 -40.552 Q -100.284 -25.147 -88.569 -13.431 Q -76.853 -1.716 -61.448 4.383 Q -47.259 10.000 -32.000 10.000 L -11.997 10.000 L -29.997 -10.000 L -32.000 -10.000 Q -56.853 -10.000 -74.426 -27.574 Q -92.000 -45.147 -92.000 -70.000 Q -92.000 -94.853 -74.426 -112.426 Q -56.853 -130.000 -32.000 -130.000 L 32.000 -130.000 Q 56.853 -130.000 74.426 -112.426 Z M 150.000 -150.000 L 128.000 -150.000 L 128.000 125.556 L 110.205 105.785 Q 105.346 116.444 97.826 125.356 L 120.006 150.000 L 150.000 150.000 L 150.000 -150.000 Z M -85.430 -78.257 Q -83.628 -90.933 -76.130 -101.250 L 85.430 78.257 Q 83.628 90.933 76.130 101.250 L -85.430 -78.257 Z M 32.000 10.000 L 29.997 10.000 L 11.997 -10.000 L 32.000 -10.000 Q 47.259 -10.000 61.448 -4.383 Q 76.853 1.716 88.569 13.431 Q 100.284 25.147 106.383 40.552 Q 112.000 54.741 112.000 70.000 Q 112.000 85.259 106.383 99.448 Q 100.284 114.853 88.569 126.569 Q 76.853 138.284 61.448 144.383 Q 47.260 150.000 32.000 150.000 L -32.000 150.000 Q -47.260 150.000 -61.448 144.383 Q -76.853 138.284 -88.569 126.569 Q -100.284 114.853 -106.383 99.448 Q -112.000 85.259 -112.000 70.000 L -92.000 70.000 Q -92.000 94.853 -74.426 112.426 Q -56.853 130.000 -32.000 130.000 L 32.000 130.000 Q 56.853 130.000 74.426 112.426 Q 92.000 94.853 92.000 70.000 Q 92.000 45.147 74.426 27.574 Q 56.853 10.000 32.000 10.000 Z" fill="url(#nsftg)" filter="url(#nsftf)"></path></svg><span>Thank you for the love. <a href="/">djnickstene.com</a></span></footer>
+
+<script>
+(function () {
+  var KEY = "b874cb1e-8072-4084-a658-06982c3da762";       // Web3Forms (bookings@djnickstene.com)
+  var VENMO = "nick-stene";
+  var PAYWALL = "https://script.google.com/macros/s/AKfycbzihD-TZjxSoHqTOo6UfJ5APbTM2MlN_4HjCjFf1QIvb5Mrfsz28SIjE3ZCUlsYxBCz/exec";                    // tools/paywall.gs web app
+  var RELAY = "https://script.google.com/macros/s/AKfycbw0SPD2eDsRlq-wVykts3CgHP1zs7aL6fCaTZSrJ9weSIhlChfM-QUtpOSZYrHdy01bog/exec";                               // Apps Script web app that forwards alerts to ntfy.sh
+  var q = new URLSearchParams(location.search);
+  var DEMO = q.get("demo") === "1" || window.REQUEST_PREVIEW === true;
+  var EVENT = (q.get("event") || "").replace(/[-_]+/g, " ").trim().slice(0, 60);
+  var started = Date.now();
+  var amt = 0;
+  var NAMES = { paypal: "PayPal", zelle: "Zelle", venmo: "Venmo" };
+  var pay = "venmo";                               // how a tipped request pays: venmo opens Venmo right after sending
+
+  var $ = function (id) { return document.getElementById(id); };
+  if (DEMO) $("demoNote").hidden = false;
+  if (EVENT) { $("eventTag").textContent = EVENT; $("eventTag").hidden = false; }
+
+  // Tip chips
+  var chips = document.querySelectorAll(".chips .chip");
+  var pick = 25;                                   // the $25+ level: 25, 50, 100, 200 or "other"
+  chips.forEach(function (c) {
+    c.addEventListener("click", function () {
+      chips.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      c.setAttribute("aria-pressed", "true");
+      amt = Number(c.dataset.amt);
+      $("customWrap").hidden = !c.dataset.custom;
+      if (c.dataset.custom) amt = customValue();
+      setSendText();
+    });
+  });
+  var amts = document.querySelectorAll(".amts .chip:not(.pay)");
+  amts.forEach(function (a) {
+    a.addEventListener("click", function () {
+      amts.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      a.setAttribute("aria-pressed", "true");
+      pick = a.dataset.v === "other" ? "other" : Number(a.dataset.v);
+      $("otherBox").hidden = pick !== "other";
+      if (pick === "other") { $("customAmt").focus(); }
+      amt = customValue(); setSendText();
+    });
+  });
+  function customValue() {
+    if (pick !== "other") return pick;
+    var v = Math.round(Number($("customAmt").value));
+    return v >= 25 ? Math.min(v, 5000) : 25;
+  }
+  function setSendText() {
+    $("payWrap").hidden = !amt;
+    $("sendText").textContent = !amt ? "Send request"
+      : "Tip $" + amt + " with " + NAMES[pay];
+  }
+  var pays = document.querySelectorAll(".chip.pay");
+  pays.forEach(function (b) {
+    b.addEventListener("click", function () {
+      pays.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", "true"); pay = b.dataset.pay; setSendText();
+    });
+  });
+  $("customAmt").addEventListener("input", function () { amt = customValue(); setSendText(); });
+  $("customAmt").addEventListener("blur", function () { if ($("customAmt").value) $("customAmt").value = customValue(); });
+
+  function musicApp(u) {
+    try {
+      var h = new URL(u).hostname.replace(/^www\.|^m\./, "");
+      if (h === "music.apple.com") return "Apple Music";
+      if (h === "open.spotify.com" || h === "spotify.link") return "Spotify";
+      if (h === "youtube.com" || h === "music.youtube.com" || h === "youtu.be") return "YouTube";
+    } catch (e) {}
+    return "";
+  }
+  $("link").addEventListener("input", function () {
+    var a = musicApp(this.value.trim()); $("linkOk").textContent = a ? "\u2713 " + a + " link" : "";
+  });
+
+  function songLine(d) { return d.song ? d.song + (d.artist ? " by " + d.artist : "") : musicApp(d.link) + " link"; }
+
+  $("reqForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var d = { song: f.song.value.trim(), artist: f.artist.value.trim(), shout: f.shout.value.trim(), name: f.name.value.trim() };
+    $("err").textContent = "";
+    d.link = f.link.value.trim();
+    if (!d.song && !d.link) { $("err").textContent = "Add a song title, or paste a link to it."; f.song.focus(); return; }
+    if (d.link && !musicApp(d.link)) { $("err").textContent = "That link isn’t from Apple Music, Spotify or YouTube. Check it, or type the song title instead."; f.link.focus(); return; }
+    if (f.website.value || Date.now() - started < 3000) { thanks(d, 0); return; } // quiet spam drop
+
+    var btn = $("sendBtn"); btn.classList.add("pending");
+    try {
+      if (amt) {
+        var r = await call({ a: "hold", song: d.song, artist: d.artist, link: d.link, shout: d.shout, name: d.name, event: EVENT, tip: amt, via: pay });
+        if (!r.ok) throw new Error("hold failed");
+        cur = { d: d, id: r.id, code: r.code, due: r.due, tip: amt, pay: pay, paypal: r.paypal, t: Date.now() };
+        keep(cur); showTip(true);
+      } else {
+        if (!DEMO) await sendFree(d);
+        thanks(d, 0);
+      }
+    } catch (err) {
+      $("err").textContent = "That didn’t send. Check your signal and try again, or tell Nick at the booth.";
+    } finally { btn.classList.remove("pending"); }
+  });
+
+  /* ---------- the paywall: a tipped request waits until its tip arrives ---------- */
+  var cur = null, timer = null, KEEP = "djns-request";
+  var mock = null;                                  // demo: a pretend paywall inside the page
+  async function call(o) {
+    if (DEMO) {
+      if (o.a === "hold") { mock = { state: "waiting", paid: 0 }; return { ok: true, id: "DEMO", code: "K7Q2", due: o.tip.toFixed(2), paypal: "" }; }
+      if (o.a === "free") mock.state = "free";
+      return { ok: true, state: mock ? mock.state : "gone", paid: mock ? mock.paid : 0 };
+    }
+    var r = await fetch(PAYWALL, { method: "POST", body: JSON.stringify(o) });
+    if (!r.ok) throw new Error("network"); return r.json();
+  }
+  function keep(c) { try { c ? sessionStorage.setItem(KEEP, JSON.stringify(c)) : sessionStorage.removeItem(KEEP); } catch (e) {} }
+  async function sendFree(d) {                      // same path as today's free requests
+    var lines = ["\uD83C\uDFB5 " + songLine(d)];
+    if (d.shout) lines.push("\uD83D\uDCE3 " + d.shout);
+    if (d.name) lines.push("\uD83D\uDE4B " + d.name);
+    if (EVENT) lines.push("\uD83D\uDCCD " + EVENT);
+    if (d.link) lines.push("\uD83D\uDD17 " + d.link);
+    var r = await fetch(RELAY, { method: "POST", body: JSON.stringify({ title: "TEST " + (d.shout ? "Request + shoutout" : "Song request"), message: lines.join("\n"), priority: 4, tags: ["musical_note"], click: d.link || undefined }) });
+    var j = r.ok ? await r.json().catch(function () { return {}; }) : {};
+    if (!j.ok) throw new Error("alert failed");
+  }
+  function panel(d) {
+    $("how").hidden = $("reqForm").hidden = true; $("done").hidden = false;
+    $("doneSong").textContent = d.song ? "“" + d.song + "”" + (d.artist ? " · " + d.artist : "") : "Your " + musicApp(d.link) + " link";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function thanks(d, paid) {
+    clearInterval(timer); timer = null; keep(null); panel(d);
+    $("tipBox").hidden = true;
+    $("doneH").textContent = "Thank you" + (d.name ? ", " + d.name : "");
+    $("doneSub").textContent = paid ? "Your $" + (paid % 1 ? paid.toFixed(2) : paid) + " tip came through, and Nick has your song. Enjoy the night!"
+      : "Nick has your song. He’ll play it when it fits the flow of the night.";
+  }
+  function payLink(c) {
+    if (c.pay === "venmo") return "https://venmo.com/" + VENMO + "?txn=pay&amount=" + c.due + "&note=" + encodeURIComponent("Song request " + c.code + ": " + songLine(c.d));
+    return "https://www.paypal.com/cgi-bin/webscr?" + new URLSearchParams({ cmd: "_xclick", business: c.paypal, item_name: "Tip for DJ Nick Stene", amount: c.due, currency_code: "USD", custom: c.id, no_shipping: "1", no_note: "1", notify_url: PAYWALL, "return": location.origin + location.pathname, cancel_return: location.origin + location.pathname });
+  }
+  function showTip(open) {
+    panel(cur.d);
+    var z = cur.pay === "zelle", app = NAMES[cur.pay];
+    $("doneH").textContent = "Great choice";
+    $("doneSub").textContent = z ? "Your song goes to Nick along with your tip." : app + " is opening with your tip filled in. Your song goes to Nick along with it.";
+    $("venmoBtn").hidden = z; $("zelleBox").hidden = !z; $("tipBox").hidden = false; $("sim").hidden = !DEMO;
+    $("zAmt").textContent = "$" + cur.due;
+    $("cents").textContent = cur.due.slice(-2) !== "00" ? " The extra cents tell Nick this tip is yours." : "";
+    $("waitText").textContent = "Hang tight while your tip comes through";
+    if (!z) {
+      $("venmoText").innerHTML = "Open " + app + "<small>$" + cur.due.replace(".00", "") + " is filled in</small>";
+      if (DEMO) $("venmoBtn").removeAttribute("href"); else { $("venmoBtn").href = payLink(cur); if (open) setTimeout(function () { location.href = $("venmoBtn").href; }, 700); }
+    }
+    clearInterval(timer); timer = setInterval(check, 4000); 
+  }
+  async function check() {
+    if (!cur || document.hidden) return;
+    var c = cur, s; try { s = await call({ a: "status", id: c.id }); } catch (e) { return; }
+    if (c !== cur || !timer) return;
+    if (s.state === "paid") { thanks(c.d, s.paid); cur = null; }
+    else if (s.state === "free") { thanks(c.d, 0); cur = null; }
+    else if (s.state === "gone") { clearInterval(timer); timer = null; keep(null); $("another").click(); }
+    else if (Date.now() - c.t > 120000) $("waitText").textContent = "Still on its way. You can close this page: your song reaches Nick when your tip does.";
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+  window.addEventListener("pageshow", function () { if (timer) check(); });
+  $("sim").addEventListener("click", function () { mock.state = "paid"; mock.paid = Number(cur.due); check(); });
+  $("noTip").addEventListener("click", async function (e) {
+    e.preventDefault(); var c = cur; if (!c) return;
+    try { var s = await call({ a: "free", id: c.id }); if (!s.ok) throw 0; thanks(c.d, s.state === "paid" ? s.paid : 0); cur = null; }
+    catch (x) { $("waitText").textContent = "That didn’t send. Check your signal and try again."; }
+  });
+  try { var saved = JSON.parse(sessionStorage.getItem(KEEP) || "null"); if (saved && !DEMO && Date.now() - saved.t < 3 * 3600000) { cur = saved; showTip(false); check(); } } catch (e) {}
+
+  $("another").addEventListener("click", function (e) {
+    e.preventDefault(); clearInterval(timer); timer = null; cur = null; keep(null); $("reqForm").reset(); amts[0].click(); pays[0].click(); chips.forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); amt = 0; $("customWrap").hidden = true; setSendText();
+    $("done").hidden = true; $("how").hidden = $("reqForm").hidden = false; started = Date.now(); $("song").focus();
+  });
+
+  // Copy button (same as /tip)
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = $(b.dataset.copy).textContent.trim();
+      var ok = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1800); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, fb); else fb();
+      function fb() { var t = document.createElement("textarea"); t.value = text; t.style.position = "absolute"; t.style.left = "-9999px";
+        document.body.appendChild(t); t.select(); try { document.execCommand("copy"); ok(); } catch (x) {} document.body.removeChild(t); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
