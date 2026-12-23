@@ -63,6 +63,9 @@ function checkVenmoNow() {
       var head = cut > -1 ? body.slice(0, cut) : '';
       var n = head.match(/paid you \$ ?[\d,]+\.? ?\d{0,2}\s*([^|]*)$/i);
       var note = n ? n[1].trim().slice(0, 200) : '';
+      // Venmo turns the spaces of the pre-filled note into plus signs ("Song+request:+Make+Believe"): put them back,
+      // or the strip and booth page can't match a title of more than one word.
+      if (/^song\+request:/i.test(note)) note = note.replace(/\+/g, ' ');
       if (!push({
         title: '💰 PAID $' + amountText + ' · Venmo',
         message: 'From: ' + from + '\nNote: ' + (note || '(no note)'),
