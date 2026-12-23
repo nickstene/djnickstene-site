@@ -526,3 +526,14 @@ html[data-theme] body .dest { align-items: center; gap: 16px; padding: 18px; mar
 html[data-theme] body .dest .box { margin-top: 0; }
 html[data-theme] body .dest small { font-size: 14.5px; margin-top: 4px; }
 @media (max-width: 430px) { html[data-theme] body .card { padding: 16px 8px; } html[data-theme] body .card b { letter-spacing: .1em; } }
+
+/* "What happens next" under the Start planning button (same family as How it works on Request) */
+html[data-theme] body .how.after { margin: 30px 0 0; padding: 26px 24px 22px; }
+.how.after h2 { text-align: center; padding-left: .3em; margin: 0 0 22px !important; }
+.how.after ol { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 22px; }
+.how.after li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 16px; font-size: 16.5px; line-height: 1.5; color: var(--muted); }
+.how.after li::before { content: counter(s); width: 34px; height: 34px; border: 1px solid #6d7177; border-radius: 2px; display: grid; place-items: center; font-family: "Michroma", sans-serif; font-size: 12px; color: var(--ink); }
+.how.after li span { text-wrap: pretty; }
+html[data-theme] body .how.after li b { display: block; font-family: "Michroma", sans-serif; font-weight: 400; font-size: 12px; letter-spacing: .16em; line-height: 1.5; text-transform: uppercase; color: var(--ink); margin: 0 0 5px; }
+.how.after p { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--line, #3a3e45); text-align: center; font-size: 15.5px; color: var(--muted); }
+@media (min-width: 620px) { .how.after ol { grid-template-columns: 1fr 1fr; gap: 28px; } }
