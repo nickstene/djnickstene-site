@@ -513,3 +513,16 @@ html[data-theme] body .fl span, html[data-theme] body .lab span { font-size: 14p
 html[data-theme] body .sugs a.ls, html[data-theme] body .tri { border: 1px solid transparent !important; border-radius: 2px !important; color: var(--ink) !important; background: linear-gradient(var(--fill), var(--fill)) padding-box, var(--brushed) border-box !important; }
 html[data-theme] body section.step .sub { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 11px; letter-spacing: .24em; }
 html[data-theme] body .moment .top b, html[data-theme] body .key > b { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 13px; letter-spacing: .1em; }
+
+/* Book: event tiles (23 Dec 2026). Short labels you pick from are centered both ways, like the tip boxes on Request;
+   anything you read down or fill in (fields, lists, the checkbox row) stays left-aligned. */
+html[data-theme] body .cards { gap: 12px; }
+html[data-theme] body .card { align-items: center; justify-content: center; text-align: center; gap: 8px; min-height: 104px; padding: 18px 14px; }
+html[data-theme] body .card b { line-height: 1.45; text-wrap: balance; }
+html[data-theme] body .card small { font-size: 14.5px; line-height: 1.35; text-wrap: balance; }
+html[data-theme] body .cards .card:last-child { min-height: 88px; }
+html[data-theme] body h2:has(+ .cards) { text-align: center; padding-left: .3em; margin: 34px 0 18px; }
+html[data-theme] body .dest { align-items: center; gap: 16px; padding: 18px; margin-top: 12px; }
+html[data-theme] body .dest .box { margin-top: 0; }
+html[data-theme] body .dest small { font-size: 14.5px; margin-top: 4px; }
+@media (max-width: 430px) { html[data-theme] body .card { padding: 16px 8px; } html[data-theme] body .card b { letter-spacing: .1em; } }
