@@ -23,7 +23,7 @@
 <link rel="preload" href="/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/theme.css?v=6">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Jost:wght@300;400;500&family=Bodoni+Moda&display=swap">
-<link rel="stylesheet" href="/lux/lux.css?v=20">
+<link rel="stylesheet" href="/lux/lux.css?v=21">
 <script>/* NS intro: plays on every load (refresh included); decided before anything paints. Reduced-motion visitors see the finished logo. */try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("ns-intro")}catch(e){}</script>
 <script src="/lux/intro.js?v=5" defer></script>
 <script src="/lux/home-fx.js?v=2" defer></script>
@@ -267,8 +267,11 @@ document.querySelectorAll(".dj-years").forEach(function(e){e.textContent=new Dat
 <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
   <img id="lbImg" alt="">
   <button type="button" class="lb-btn lb-close" id="lbClose" aria-label="Close">&times;</button>
-  <button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="Previous photo">&lsaquo;</button>
-  <button type="button" class="lb-btn lb-next" id="lbNext" aria-label="Next photo">&rsaquo;</button>
+  <div class="pager lb-pager">
+    <button type="button" id="lbPrev" aria-label="Previous photo">&lsaquo;</button>
+    <span id="lbNum" aria-live="polite"></span>
+    <button type="button" id="lbNext" aria-label="Next photo">&rsaquo;</button>
+  </div>
 </dialog>
 <script>
 (() => {
@@ -287,7 +290,7 @@ document.querySelectorAll(".dj-years").forEach(function(e){e.textContent=new Dat
   document.getElementById("pgPrev").onclick = () => showPage(page - 1);
   document.getElementById("pgNext").onclick = () => showPage(page + 1);
   showPage(0);
-  function show(i) { at = (i + A.length) % A.length; img.src = A[at].href; img.alt = A[at].querySelector("img").alt; }
+  function show(i) { at = (i + A.length) % A.length; img.src = A[at].href; img.alt = A[at].querySelector("img").alt; document.getElementById("lbNum").textContent = (at + 1) + " / " + A.length; }
   g.addEventListener("click", (e) => {
     const a = e.target.closest("a"); if (!a || !lb.showModal) return;
     e.preventDefault(); show(A.indexOf(a)); lb.showModal();

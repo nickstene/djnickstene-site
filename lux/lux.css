@@ -537,3 +537,77 @@ html[data-theme] body .how.after { margin: 30px 0 0; padding: 26px 24px 22px; }
 html[data-theme] body .how.after li b { display: block; font-family: "Michroma", sans-serif; font-weight: 400; font-size: 12px; letter-spacing: .16em; line-height: 1.5; text-transform: uppercase; color: var(--ink); margin: 0 0 5px; }
 .how.after p { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--line, #3a3e45); text-align: center; font-size: 15.5px; color: var(--muted); }
 @media (min-width: 620px) { .how.after ol { grid-template-columns: 1fr 1fr; gap: 28px; } }
+
+/* ===== One layout rule on every page (23 Dec 2026) =====
+   Centered: page titles, section headings and their one-line intro, short choices, calendar keys, footers.
+   Left: anything you read down or fill in (paragraphs, lists, fields and their labels, rows with an icon). */
+html[data-theme] body main h2:not(.next h2), html[data-theme] body h3.sec, html[data-theme] body section.step > h2 {
+  text-align: center; font-family: "Michroma", sans-serif; font-weight: 400; font-size: 13px; line-height: 1.6; letter-spacing: .3em; padding-left: .3em; text-transform: uppercase; color: var(--ink); }
+html[data-theme] body h3.sec { margin: 44px 0 18px; }
+html[data-theme] body .cards ~ h2, html[data-theme] body .dest ~ h2 { margin: 44px 0 20px; }
+html[data-theme] body main h2 span { color: var(--muted); }
+html[data-theme] body section.step { padding-top: 34px; }
+html[data-theme] body section.step > p.lead { text-align: center; text-wrap: balance; margin: 6px 0 28px; font-size: 16px; }
+html[data-theme] body section.step .sub { text-align: center; padding-left: .24em; margin: 36px 0 16px; color: var(--ink); }
+html[data-theme] body .key > b, html[data-theme] body .howto-t { display: block; text-align: center; font-family: "Michroma", sans-serif; font-weight: 400; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; margin: 4px 0 16px; }
+html[data-theme] body section.step .key, html[data-theme] body .howto { padding: 20px 20px 14px; }
+html[data-theme] body .cal .key { display: flex; flex-wrap: wrap; justify-content: center; text-align: center; }
+html[data-theme] body .avail-key, html[data-theme] body .avail-note { text-align: center; text-wrap: balance; }
+html[data-theme] body .avail-key { margin: 14px 2px 6px; }
+html[data-theme] body #sum > p { text-align: center; margin: 0; }
+
+/* page titles: one size, one line on a computer */
+html[data-theme] body header.h h1 { padding-left: .22em; }
+@media (min-width: 700px) { html[data-theme] body header.h h1 { font-size: 33px !important; letter-spacing: .2em; padding-left: .2em; white-space: nowrap; } }
+
+/* Plan: same mark on top as Tip and Request, and a step bar that fits */
+header.h .tipmark { display: block; width: 76px; height: 76px; margin: 0 auto 22px; }
+@media (min-width: 700px) { html[data-theme] body .steps button { flex: 1 1 auto; padding: 8px 4px; font-size: 9.5px !important; letter-spacing: .06em !important; } }
+html[data-theme] body .nav > .btn:not(.primary):not(#back) { flex: 1; }
+
+/* Plan: the last brown, round and extra-bold leftovers */
+html[data-theme] body .tri button { background: transparent !important; color: var(--ink) !important; font-weight: 400; border-color: #3a3e45 !important; min-width: 52px; }
+html[data-theme] body .tri button.on { background: var(--pick) !important; color: var(--pick-ink) !important; }
+html[data-theme] body .addmust { display: block; margin: 14px auto 0; border: 1px dashed #8d9299 !important; border-radius: 2px !important; background: transparent !important; color: var(--ink) !important; font-weight: 400; }
+html[data-theme] body :is(.sugs a.ls, .use, .copy, .copyline code, .coin h3, .songs .s) { font-weight: 500; }
+html[data-theme] body .songs .s::before { font-weight: 400; }
+html[data-theme] body .sugs a.ls, html[data-theme] body .use { min-height: 40px; padding: 6px 13px; }
+html[data-theme="dark"] body .msg { background: #121418 !important; border: 1px solid #3a3e45; }
+html[data-theme] body .moment .top { align-items: center; }
+html[data-theme] body .avail-grid button { border-radius: 2px; }
+
+/* footer: the same mark on every page */
+html[data-theme] body .lux-foot { padding: 56px 20px 48px; text-align: center; line-height: 1.9; }
+html[data-theme] body .lux-foot span { text-wrap: balance; }
+@media (max-width: 520px) { html[data-theme] body .grid .c { align-items: center; justify-content: center; } }
+html[data-theme] body main h2, html[data-theme] body .cta p { text-wrap: balance; }
+html[data-theme] body .nav .btn { line-height: 1.5; padding: 14px 16px; }
+html[data-theme="light"] body .msg { background: #fff !important; border: 1px solid #c9c6bf; }
+.lux-foot .sep { font-style: normal; }
+@media (max-width: 600px) {
+  html[data-theme] body main h2:not(.next h2), html[data-theme] body h3.sec, html[data-theme] body section.step > h2 { font-size: 12.5px; letter-spacing: .2em; padding-left: .2em; }
+  .lux-foot .sep { display: none; }
+  .lux-foot span a { display: table; margin: 4px auto 0; }
+  html[data-theme] body .sugs a.ls, html[data-theme] body .use { padding: 6px 9px; }
+  html[data-theme] body .sugs li { gap: 6px; }
+}
+html[data-theme] body .label { text-wrap: balance; }
+html[data-theme] body .done .tick { border-radius: 2px; background: var(--pick); color: var(--pick-ink); }
+
+/* Enlarged photo: the same square, brushed-metal arrows and count as Photos and Kind words, under the photo so nothing covers it.
+   The viewer is always dark, so it keeps the night metal in the day look too. */
+.lightbox { --ink: #eef0f3; --fill: #0d0e11; --fill-hover: #17191d;
+  --brushed: linear-gradient(115deg, #4a4f57 0%, #8f97a1 18%, #eef0f3 30%, #7b828c 44%, #3a3e45 62%, #a9b0b9 82%, #5d636b 100%); height: 100dvh; max-height: 100dvh; background: rgba(7, 8, 10, .97); }
+html[data-theme="light"] .lightbox { --ink: #eef0f3; --fill: #0d0e11; --fill-hover: #17191d; }
+.lightbox img { border-radius: 2px; max-width: min(94vw, 1400px); max-height: calc(100dvh - 176px); }
+html[data-theme] body .lightbox .pager { margin-top: 22px; }
+html[data-theme] body .lightbox .pager span { min-width: 84px; color: #c9ced5; }
+html[data-theme] body .lightbox :is(.pager button, .lb-close) { width: 48px; height: 48px; padding: 0 0 3px; display: grid; place-items: center; font-size: 22px; line-height: 1; color: #eef0f3 !important; border: 1px solid transparent !important; border-radius: 2px !important; cursor: pointer;
+  background: linear-gradient(var(--fill), var(--fill)) padding-box, var(--brushed) border-box !important; }
+html[data-theme] body .lightbox :is(.pager button, .lb-close):hover { --fill: var(--fill-hover); }
+html[data-theme] body .lightbox :is(.pager button, .lb-close):focus-visible { outline: 1px solid #e9ecef; outline-offset: 3px; }
+.lb-close { top: max(16px, env(safe-area-inset-top)); right: 16px; }
+/* controls stay put from photo to photo, whatever its shape */
+.lightbox[open] { box-sizing: border-box; padding: 80px 0 112px; }
+.lightbox img { max-height: 100%; min-height: 0; }
+html[data-theme] body .lightbox .pager { position: absolute; left: 0; right: 0; bottom: max(32px, env(safe-area-inset-bottom)); margin: 0; }
