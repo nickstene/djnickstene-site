@@ -493,7 +493,7 @@ function thanks(demo){
   const d = document.createElement("section"); d.className = "done"; d.setAttribute("role","status");
   d.innerHTML = `<div class="tick"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2>You're all set${first?", "+esc(first):""}!</h2>
-    <p>Your plan${when?" for "+esc(when):""} is with Nick. He'll call you as soon as possible for your personal consultation.</p>
+    <p>Your plan${when?" for "+esc(when):""} is with Nick. Once he’s reviewed it, he’ll call as soon as his schedule allows for your personal consultation.</p>
     <p>Keep a copy for your records, or email bookings@djnickstene.com anytime with changes.</p>
     ${demo?'<p class="demo-note">Demo mode: this is what clients see after sending. Nothing was sent.</p>':""}
     <div class="nav"><button type="button" class="btn" id="dprint">Print or save as PDF</button><button type="button" class="btn" id="dcopy">Copy answers</button></div>
