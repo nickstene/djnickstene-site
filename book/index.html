@@ -189,13 +189,13 @@ const resNote = () => { const L = RES.map(i=>DAYN[i]); return L.length>1 ? L.sli
 const checkBusy = () => { const v = $("date").value, b = BOOKED.has(v), r = !b && v && RES.includes(new Date(v+"T12:00").getDay());
   $("busy").hidden = !(b||r);
   if (b) $("busy").textContent = `Nick's already booked on ${fmtDay(v)}. Pick another date, or send it anyway and he'll suggest options.`;
-  else if (r) $("busy").textContent = `${fmtDay(v)} is a Coco Maya night for Nick. He can take the night off for your event; a small fee applies on top of his regular rate.`;
+  else if (r) $("busy").textContent = `${fmtDay(v)} is a Coco Maya night for Nick, but he may be available for your event with enough notice. Send your details and he'll let you know.`;
   drawCal(); };
 $("cal-prev").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth()-1, 1); drawCal(); };
 $("cal-next").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth()+1, 1); drawCal(); };
 $("cal-grid").addEventListener("click", e => { const b = e.target.closest("button[data-d]"); if (!b || b.classList.contains("past") || b.classList.contains("booked")) return; $("date").value = b.dataset.d; $("e-date").textContent = ""; $("date").classList.remove("bad"); checkBusy(); });
 $("date").addEventListener("input", () => { const v = $("date").value; if (v) calM = new Date(+v.slice(0,4), +v.slice(5,7)-1, 1); checkBusy(); });
-fetch("../booked.json?cb="+Date.now(), {cache:"no-store"}).then(r=>r.json()).then(j=>{ BOOKED = new Set((j.booked||[]).concat((j.shows||[]).map(s=>s.date))); RES = (j.residency&&j.residency.days)||j.residencyDays||[]; }).catch(()=>{}).finally(()=>{ $("avail").hidden = false; if (RES.length) { $("res-note").hidden = false; $("res-note").textContent = `Nick DJs at Coco Maya on ${resNote()}. He can take one of those nights off for your event, for a small fee on top of his regular rate.`; } checkBusy(); });
+fetch("../booked.json?cb="+Date.now(), {cache:"no-store"}).then(r=>r.json()).then(j=>{ BOOKED = new Set((j.booked||[]).concat((j.shows||[]).map(s=>s.date))); RES = (j.residency&&j.residency.days)||j.residencyDays||[]; }).catch(()=>{}).finally(()=>{ $("avail").hidden = false; if (RES.length) { $("res-note").hidden = false; $("res-note").textContent = `Nick DJs at Coco Maya on ${resNote()}, but may be available for your event with enough notice.`; } checkBusy(); });
 /* Yacht or boat: Where becomes a pickup picker (BVI marinas and docks), with Other to type their own */
 const PICKUPS = [["Tortola",["Village Cay Marina, Road Town","The Moorings, Road Town","Nanny Cay Marina","Manuel Reef Marina, Sea Cow's Bay","Soper's Hole, West End","Cane Garden Bay","Hodges Creek Marina, East End","Penn's Landing, Fat Hog's Bay","Trellis Bay, Beef Island"]],
   ["Virgin Gorda",["Yacht Harbour, Spanish Town","Leverick Bay Marina","Gun Creek","YCCS Marina, North Sound","Oil Nut Bay Marina","Bitter End, North Sound","Saba Rock","Biras Creek"]],
