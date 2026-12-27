@@ -21,6 +21,7 @@
  * Stop: run stop(), or delete the project.
  */
 var RELAY = 'https://script.google.com/macros/s/AKfycbw0SPD2eDsRlq-wVykts3CgHP1zs7aL6fCaTZSrJ9weSIhlChfM-QUtpOSZYrHdy01bog/exec';
+var PAYWALL = 'https://script.google.com/macros/s/AKfycbzihD-TZjxSoHqTOo6UfJ5APbTM2MlN_4HjCjFf1QIvb5Mrfsz28SIjE3ZCUlsYxBCz/exec';
 var LABEL = 'DJ tip alerted';
 var BOOK_LABEL = 'DJ booking alerted';
 
@@ -35,6 +36,14 @@ function push(alert) {
     console.warn('Alert not sent: ' + e);
     return false;
   }
+}
+
+/** Did the tip paywall already send this payment to the booth with its song? If it can't answer, no: a repeat beats a lost tip. */
+function handledByPaywall(id) {
+  try {
+    var r = UrlFetchApp.fetch(PAYWALL, { method: 'post', contentType: 'text/plain', payload: JSON.stringify({ a: 'venmo', msg: id }), muteHttpExceptions: true, timeoutSeconds: 40 });
+    return r.getResponseCode() === 200 && JSON.parse(r.getContentText()).matched === true;
+  } catch (e) { console.warn('Paywall did not answer: ' + e); return false; }
 }
 
 function checkVenmo() {
@@ -54,6 +63,7 @@ function checkVenmoNow() {
       // "Kirsten Dudley paid you $200.00" or "The Hunters paid $15.00 to your Venmo account..."
       var m = subject.match(/^(.+?) paid (?:you )?\$([\d,]+(?:\.\d{2})?)/);
       if (!m) return;
+      if (handledByPaywall(msg.getId())) return;
       var from = m[1].trim();
       var amount = Number(m[2].replace(/,/g, ''));
       var amountText = amount % 1 === 0 ? String(amount) : amount.toFixed(2);
@@ -65,7 +75,8 @@ function checkVenmoNow() {
       var note = n ? n[1].trim().slice(0, 200) : '';
       // Venmo turns the spaces of the pre-filled note into plus signs ("Song+request:+Make+Believe"): put them back,
       // or the strip and booth page can't match a title of more than one word.
-      if (/^song\+request:/i.test(note)) note = note.replace(/\+/g, ' ');
+      if (/^song\+request[:+]/i.test(note)) note = note.replace(/\+/g, ' ');
+      note = note.replace(/^(song request) [A-Z0-9]{4}:/i, '$1:');   // drop the request page's short code
       if (!push({
         title: '💰 PAID $' + amountText + ' · Venmo',
         message: 'From: ' + from + '\nNote: ' + (note || '(no note)'),

@@ -91,6 +91,12 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
 .done h2 { font-size: 13px; }
 .done .song { font-weight: 400; font-size: 26px; margin: 12px 0; text-wrap: balance; }
 .done .sub { font-size: 17px; text-wrap: balance; }
+#tipBox { gap: 18px; }
+.wait { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 0; color: var(--muted); font-size: 16px; }
+.wait i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .wait i { animation: none; } }
+.sim { min-height: 48px; border: 1px dashed currentColor; border-radius: 2px; background: none; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
 @media (max-width: 374px) { .chips { gap: 7px; } .req .chip { font-size: 12.5px; } .req .chip small { font-size: 12px; } }
 </style>
 </head>
@@ -166,9 +172,10 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
     </div>
     <div class="custom-amt" id="payWrap" hidden>
       <p class="label-sm" id="payLabel">Pay with</p>
-      <div class="amts" role="group" aria-labelledby="payLabel" style="grid-template-columns:repeat(2,1fr)">
+      <div class="amts" role="group" aria-labelledby="payLabel" style="grid-template-columns:repeat(3,1fr)">
         <button type="button" class="chip pay" data-pay="venmo" aria-pressed="true">Venmo</button>
         <button type="button" class="chip pay" data-pay="zelle" aria-pressed="false">Zelle</button>
+        <button type="button" class="chip pay" data-pay="paypal" aria-pressed="false">PayPal</button>
       </div>
     </div>
     <p class="hint">Every request is welcome. If your song doesn’t fit the room, your tip comes back.</p>
@@ -183,35 +190,24 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
     </div>
   </form>
 
-  <!-- Step 2: sent, then tip -->
-  <section class="done" id="done" hidden>
-    <h2 id="doneH">Request sent</h2>
+  <!-- Step 2: tip, then thank you -->
+  <section class="done" id="done" hidden aria-live="polite">
+    <h2 id="doneH"></h2>
     <p class="song" id="doneSong"></p>
-    <p class="sub" id="doneSub">Nick has it. Free requests play when they fit the flow of the night.</p>
-
+    <p class="sub" id="doneSub"></p>
     <div class="stack" id="tipBox" hidden>
-      <a class="btn primary" id="venmoBtn" href="https://venmo.com/u/nick-stene">
-        <span id="venmoText">Tip with Venmo<small>Song name is already in the note</small></span>
-        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </a>
-
-      <details class="panel" id="zellePanel" style="text-align:left">
-        <summary>
-          <span>Tip with Zelle<small>Send from your bank app</small></span>
-          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </summary>
-        <div class="body">
-          <p style="margin:0 0 10px">In your bank’s app, open Zelle and send to:</p>
-          <div class="copyline">
-            <code id="zelle">nickstene@gmail.com</code>
-            <button class="copy" type="button" data-copy="zelle">Copy</button>
-          </div>
-          <p class="note">Put the song name in the memo. It should show the name Nicholas Stene before you send.</p>
-        </div>
-      </details>
-
+      <a class="btn primary" id="venmoBtn" href="#"><span id="venmoText"></span></a>
+      <div class="panel" id="zelleBox" style="padding:20px" hidden>
+        <p style="margin:0 0 12px">In your bank’s app, open Zelle and send exactly:</p>
+        <div class="copyline"><code id="zAmt"></code><button class="copy" type="button" data-copy="zAmt">Copy</button></div>
+        <p style="margin:14px 0 12px">to</p>
+        <div class="copyline"><code id="zelle">nickstene@gmail.com</code><button class="copy" type="button" data-copy="zelle">Copy</button></div>
+        <p class="note">You’ll see the name Nicholas Stene before you send.<span id="cents"></span></p>
+      </div>
+      <p class="wait" id="wait"><i></i><span id="waitText">Hang tight while your tip comes through</span></p>
+      <p style="margin:0"><a href="#" id="noTip">Send my song without a tip</a></p>
+      <button class="sim" id="sim" type="button" hidden>Preview only: tap to see the tip arrive</button>
     </div>
-
     <p style="margin-top:26px"><a href="#" id="another">Request another song</a></p>
   </section>
 
@@ -225,12 +221,14 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
 (function () {
   var KEY = "b874cb1e-8072-4084-a658-06982c3da762";       // Web3Forms (bookings@djnickstene.com)
   var VENMO = "nick-stene";
+  var PAYWALL = "https://script.google.com/macros/s/AKfycbzihD-TZjxSoHqTOo6UfJ5APbTM2MlN_4HjCjFf1QIvb5Mrfsz28SIjE3ZCUlsYxBCz/exec";                    // tools/paywall.gs web app
   var RELAY = "https://script.google.com/macros/s/AKfycbw0SPD2eDsRlq-wVykts3CgHP1zs7aL6fCaTZSrJ9weSIhlChfM-QUtpOSZYrHdy01bog/exec";                               // Apps Script web app that forwards alerts to ntfy.sh
   var q = new URLSearchParams(location.search);
   var DEMO = q.get("demo") === "1" || window.REQUEST_PREVIEW === true;
   var EVENT = (q.get("event") || "").replace(/[-_]+/g, " ").trim().slice(0, 60);
   var started = Date.now();
   var amt = 0;
+  var NAMES = { paypal: "PayPal", zelle: "Zelle", venmo: "Venmo" };
   var pay = "venmo";                               // how a tipped request pays: venmo opens Venmo right after sending
 
   var $ = function (id) { return document.getElementById(id); };
@@ -269,7 +267,7 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
   function setSendText() {
     $("payWrap").hidden = !amt;
     $("sendText").textContent = !amt ? "Send request"
-      : "Tip $" + amt + " with " + (pay === "venmo" ? "Venmo" : "Zelle");
+      : "Tip $" + amt + " with " + NAMES[pay];
   }
   var pays = document.querySelectorAll(".chip.pay");
   pays.forEach(function (b) {
@@ -304,75 +302,112 @@ html[data-theme="dark"] .chips .chip[data-custom][aria-pressed="false"] { border
     d.link = f.link.value.trim();
     if (!d.song && !d.link) { $("err").textContent = "Add a song title, or paste a link to it."; f.song.focus(); return; }
     if (d.link && !musicApp(d.link)) { $("err").textContent = "That link isn’t from Apple Music, Spotify or YouTube. Check it, or type the song title instead."; f.link.focus(); return; }
-    if (f.website.value || Date.now() - started < 3000) { showDone(d); return; } // quiet spam drop
+    if (f.website.value || Date.now() - started < 3000) { thanks(d, 0); return; } // quiet spam drop
 
     var btn = $("sendBtn"); btn.classList.add("pending");
     try {
-      if (!DEMO) {
-        // 1) Instant alert: Mac, iPhone, Apple Watch and the booth screen (ntfy.sh)
-        var lines = ["\uD83C\uDFB5 " + songLine(d)];
-        if (d.shout) lines.push("\uD83D\uDCE3 " + d.shout);
-        if (d.name) lines.push("\uD83D\uDE4B " + d.name);
-        if (EVENT) lines.push("\uD83D\uDCCD " + EVENT);
-        if (d.link) lines.push("\uD83D\uDD17 " + d.link);
-        // ntfy.sh stopped taking messages from web pages on 16 Dec 2026, so the alert goes through Nick's
-        // Google Apps Script relay (tools/request-relay.gs), which forwards it to the booth channel.
-        var r = await fetch(RELAY, {
-          method: "POST",
-          body: JSON.stringify({
-            title: amt ? "$" + amt + " TIP PLEDGED \u00B7 Song request" : (d.shout ? "Request + shoutout" : "Song request"),
-            message: lines.join("\n"),
-            priority: amt ? 5 : 4,
-            tags: amt ? ["moneybag", "tip" + amt] : ["musical_note"],
-            click: d.link || undefined
-          })
-        });
-        var rj = r.ok ? await r.json().catch(function () { return {}; }) : {};
-        if (!rj.ok) throw new Error("alert failed");
-        // 2) Email record for tipped requests (Web3Forms, free tier)
-        if (amt) {
-          fetch("https://api.web3forms.com/submit", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({
-              access_key: KEY, subject: "$" + amt + " REQUEST: " + songLine(d) + (EVENT ? " \u00B7 " + EVENT : ""),
-              from_name: "DJ Nick Stene song requests",
-              Song: d.song, Artist: d.artist || "-", "Song link": d.link || "-", Shoutout: d.shout || "-", From: d.name || "-",
-              "Tip pledged": "$" + amt + " (check Venmo/Zelle)", Event: EVENT || "-", botcheck: ""
-            })
-          }).catch(function () {});
-        }
+      if (amt) {
+        var r = await call({ a: "hold", song: d.song, artist: d.artist, link: d.link, shout: d.shout, name: d.name, event: EVENT, tip: amt, via: pay });
+        if (!r.ok) throw new Error("hold failed");
+        cur = { d: d, id: r.id, code: r.code, due: r.due, tip: amt, pay: pay, paypal: r.paypal, t: Date.now() };
+        if (!DEMO) record(cur);
+        keep(cur); showTip(true);
+      } else {
+        if (!DEMO) await sendFree(d);
+        thanks(d, 0);
       }
-      showDone(d);
     } catch (err) {
       $("err").textContent = "That didn’t send. Check your signal and try again, or tell Nick at the booth.";
     } finally { btn.classList.remove("pending"); }
   });
 
-  function showDone(d) {
-    $("how").hidden = $("reqForm").hidden = true; $("done").hidden = false;
-    $("doneSong").textContent = d.song ? "“" + d.song + "”" + (d.artist ? " · " + d.artist : "") + (d.link ? " (" + musicApp(d.link) + " link sent)" : "") : "Your " + musicApp(d.link) + " link";
-    $("zellePanel").open = false;
-    if (amt) {
-      $("doneH").textContent = "Great choice";
-      $("doneSub").textContent = pay === "venmo" ? "Venmo is opening with your $" + amt + " tip filled in. You can also tap the button below."
-        : "Here’s where to send your $" + amt + " tip with Zelle.";
-      if (pay === "zelle") $("zellePanel").open = true;
-      var note = "Song request: " + songLine(d) + (d.name ? " (from " + d.name + ")" : "");
-      $("venmoBtn").href = "https://venmo.com/" + VENMO + "?txn=pay&amount=" + amt + "&note=" + encodeURIComponent(note);
-      $("venmoText").innerHTML = "Tip $" + amt + " with Venmo<small>Song name is already in the note</small>";
-      $("tipBox").hidden = false;
-      if (pay === "venmo" && !DEMO) { var go = $("venmoBtn").href; setTimeout(function () { location.href = go; }, 700); }
-    } else {
-      $("doneH").textContent = "Request sent";
-      $("doneSub").textContent = "Nick has it. Free requests play when they fit the flow of the night.";
-      $("tipBox").hidden = true;
+  /* ---------- the paywall: a tipped request waits until its tip arrives ---------- */
+  var cur = null, timer = null, KEEP = "djns-request";
+  var mock = null;                                  // demo: a pretend paywall inside the page
+  async function call(o) {
+    if (DEMO) {
+      if (o.a === "hold") { mock = { state: "waiting", paid: 0 }; return { ok: true, id: "DEMO", code: "K7Q2", due: o.tip.toFixed(2), paypal: "" }; }
+      if (o.a === "free") mock.state = "free";
+      return { ok: true, state: mock ? mock.state : "gone", paid: mock ? mock.paid : 0 };
     }
+    var r = await fetch(PAYWALL, { method: "POST", body: JSON.stringify(o) });
+    if (!r.ok) throw new Error("network"); return r.json();
+  }
+  function keep(c) { try { c ? sessionStorage.setItem(KEEP, JSON.stringify(c)) : sessionStorage.removeItem(KEEP); } catch (e) {} }
+  function record(c) {                              // email record of every tipped request, so none is ever lost
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        access_key: KEY, subject: "$" + c.tip + " REQUEST: " + songLine(c.d) + (EVENT ? " \u00B7 " + EVENT : ""),
+        from_name: "DJ Nick Stene song requests",
+        Song: c.d.song || "-", Artist: c.d.artist || "-", "Song link": c.d.link || "-", Shoutout: c.d.shout || "-", From: c.d.name || "-",
+        Tip: "$" + c.due + " with " + NAMES[c.pay] + " (chosen, not confirmed)", Code: c.code, Event: EVENT || "-", botcheck: ""
+      })
+    }).catch(function () {});
+  }
+  async function sendFree(d) {                      // same path as today's free requests
+    var lines = ["\uD83C\uDFB5 " + songLine(d)];
+    if (d.shout) lines.push("\uD83D\uDCE3 " + d.shout);
+    if (d.name) lines.push("\uD83D\uDE4B " + d.name);
+    if (EVENT) lines.push("\uD83D\uDCCD " + EVENT);
+    if (d.link) lines.push("\uD83D\uDD17 " + d.link);
+    var r = await fetch(RELAY, { method: "POST", body: JSON.stringify({ title: d.shout ? "Request + shoutout" : "Song request", message: lines.join("\n"), priority: 4, tags: ["musical_note"], click: d.link || undefined }) });
+    var j = r.ok ? await r.json().catch(function () { return {}; }) : {};
+    if (!j.ok) throw new Error("alert failed");
+  }
+  function panel(d) {
+    $("how").hidden = $("reqForm").hidden = true; $("done").hidden = false;
+    $("doneSong").textContent = d.song ? "“" + d.song + "”" + (d.artist ? " · " + d.artist : "") : "Your " + musicApp(d.link) + " link";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  function thanks(d, paid) {
+    clearInterval(timer); timer = null; keep(null); panel(d);
+    $("tipBox").hidden = true;
+    $("doneH").textContent = "Thank you" + (d.name ? ", " + d.name : "");
+    $("doneSub").textContent = paid ? "Your $" + (paid % 1 ? paid.toFixed(2) : paid) + " tip came through, and Nick has your song. Enjoy the night!"
+      : "Nick has your song. He’ll play it when it fits the flow of the night.";
+  }
+  function payLink(c) {
+    if (c.pay === "venmo") return "https://venmo.com/" + VENMO + "?txn=pay&amount=" + c.due + "&note=" + encodeURIComponent("Song request " + c.code + ": " + songLine(c.d));
+    return "https://www.paypal.com/cgi-bin/webscr?" + new URLSearchParams({ cmd: "_xclick", business: c.paypal, item_name: "Tip for DJ Nick Stene", amount: c.due, currency_code: "USD", custom: c.id, no_shipping: "1", no_note: "1", notify_url: PAYWALL, "return": location.origin + location.pathname, cancel_return: location.origin + location.pathname });
+  }
+  function showTip(open) {
+    panel(cur.d);
+    var z = cur.pay === "zelle", app = NAMES[cur.pay];
+    $("doneH").textContent = "Great choice";
+    $("doneSub").textContent = z ? "Your song goes to Nick along with your tip." : app + " is opening with your tip filled in. Your song goes to Nick along with it.";
+    $("venmoBtn").hidden = z; $("zelleBox").hidden = !z; $("tipBox").hidden = false; $("sim").hidden = !DEMO;
+    $("zAmt").textContent = "$" + cur.due;
+    $("cents").textContent = cur.due.slice(-2) !== "00" ? " The extra cents tell Nick this tip is yours." : "";
+    $("waitText").textContent = "Hang tight while your tip comes through";
+    if (!z) {
+      $("venmoText").innerHTML = "Open " + app + "<small>$" + cur.due.replace(".00", "") + " is filled in</small>";
+      if (DEMO) $("venmoBtn").removeAttribute("href"); else { $("venmoBtn").href = payLink(cur); if (open) setTimeout(function () { location.href = $("venmoBtn").href; }, 700); }
+    }
+    clearInterval(timer); timer = setInterval(check, 4000); 
+  }
+  async function check() {
+    if (!cur || document.hidden) return;
+    var c = cur, s; try { s = await call({ a: "status", id: c.id }); } catch (e) { return; }
+    if (c !== cur || !timer) return;
+    if (s.state === "paid") { thanks(c.d, s.paid); cur = null; }
+    else if (s.state === "free") { thanks(c.d, 0); cur = null; }
+    else if (s.state === "gone") { clearInterval(timer); timer = null; keep(null); $("another").click(); }
+    else if (Date.now() - c.t > 120000) $("waitText").textContent = "Still on its way. You can close this page: your song reaches Nick when your tip does.";
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+  window.addEventListener("pageshow", function () { if (timer) check(); });
+  $("sim").addEventListener("click", function () { mock.state = "paid"; mock.paid = Number(cur.due); check(); });
+  $("noTip").addEventListener("click", async function (e) {
+    e.preventDefault(); var c = cur; if (!c) return;
+    try { var s = await call({ a: "free", id: c.id }); if (!s.ok) throw 0; thanks(c.d, s.state === "paid" ? s.paid : 0); cur = null; }
+    catch (x) { $("waitText").textContent = "That didn’t send. Check your signal and try again."; }
+  });
+  try { var saved = JSON.parse(sessionStorage.getItem(KEEP) || "null"); if (saved && !DEMO && Date.now() - saved.t < 3 * 3600000) { cur = saved; showTip(false); check(); } } catch (e) {}
 
   $("another").addEventListener("click", function (e) {
-    e.preventDefault(); $("reqForm").reset(); amts[0].click(); pays[0].click(); chips.forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); amt = 0; $("customWrap").hidden = true; setSendText();
+    e.preventDefault(); clearInterval(timer); timer = null; cur = null; keep(null); $("reqForm").reset(); amts[0].click(); pays[0].click(); chips.forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); amt = 0; $("customWrap").hidden = true; setSendText();
     $("done").hidden = true; $("how").hidden = $("reqForm").hidden = false; started = Date.now(); $("song").focus();
   });
 
