@@ -242,7 +242,7 @@ button.go:hover { background:#fff; }
     const parts = songRaw.split(" by ");
     return { kind: "req", id: m.id, time: m.time, line: songRaw, song: parts[0], artist: parts.slice(1).join(" by "),
       shout: lineAfter(lines, "\u{1F4E3}"), name: lineAfter(lines, "\u{1F64B}"), event: lineAfter(lines, "\u{1F4CD}"), link: safeLink(lineAfter(lines, "\u{1F517}")),
-      pledge: tipTag ? Number(tipTag.slice(3)) : 0, paid: 0, test: tags.includes("test") };
+      pledge: tipTag ? Number(tipTag.slice(3)) : 0, unseen: lineAfter(lines, "\u23F3"), paid: 0, test: tags.includes("test") };
   }
 
   function applyPaid(p) {
@@ -263,6 +263,7 @@ button.go:hover { background:#fff; }
     let badge = "";
     if (it.paid) badge = `<span class="badge ok">PAID ${M(it.paid)} · ${esc(it.via)}</span>`;
     else if (it.pledge) badge = `<span class="badge pledge">${M(it.pledge)} pledged · not paid yet</span>`;
+    else if (it.unseen) badge = `<span class="badge pledge">${esc(it.unseen.replace(/\$([\d.]+)/, (_, n) => M(Number(n))))}</span>`;
     const isDone = !!done[it.id];
     if (it.kind === "tip") {
       return `<div class="${cls}" data-id="${esc(it.id)}"><div>${badge}<div class="song">Tip from ${esc(it.payer || "someone")}</div>
